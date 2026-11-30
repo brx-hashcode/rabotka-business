@@ -1,3 +1,4 @@
+import { formatMoney } from "#/features/money/money";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import type { LabelsT } from "#/i18n/translator";
 import frLabels from "#/i18n/messages/fr/labels.json";
@@ -112,7 +113,11 @@ export const statusClass = (status: string) => STATUS_CLASS[status] ?? "bg-card 
 /** Whether the date is the day of the work (a mission) or a closing date. */
 export const isDatedMission = (t: EmploymentType) => t === "MISSION";
 
+/** Rabotka's own amounts (fees, wallet): always FCFA. */
 export const fcfa = (n: number, locale: Locale = "fr") => `${n.toLocaleString(INTL_LOCALE[locale])} FCFA`;
+
+/** An offer's pay, in its own currency (« 15 000 FCFA », « 50 $ »). */
+export const offerPay = (n: number, currency: string, locale: Locale = "fr") => formatMoney(n, currency, locale);
 
 export function offerDate(iso: string | null, type: EmploymentType, t: LabelsT, locale: Locale): string | null {
   if (!iso) return null;

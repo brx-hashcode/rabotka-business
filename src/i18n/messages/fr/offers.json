@@ -474,9 +474,10 @@
       "country": "Choisissez le pays",
       "city": "Choisissez la ville",
       "questions": "Complétez ou retirez les questions signalées.",
-      "amount": "Entre 1 000 et 1 000 000 FCFA",
+      "amount": "Entre {min} et {max}",
       "flow": "Précisez le rythme de paiement",
-      "future": "Choisissez une date et une heure à venir"
+      "future": "Choisissez une date et une heure à venir",
+      "amountPositive": "Le montant doit être positif"
     },
     "offer": "L'offre",
     "noMoreDrafts": "Plus de rédactions par l'IA{date, select, none {} other { jusqu'au {date}}} : {pack, select, yes {ajoutez un pack de rédactions ou changez de formule} other {changez de formule}} pour en avoir davantage.",
@@ -507,7 +508,8 @@
     "addressPlaceholder": "Quartier, rue, repère",
     "positionsAndPay": "Postes et rémunération",
     "quantity": "Nombre de personnes",
-    "amount": "Montant (FCFA)",
+    "amount": "Montant ({currency})",
+    "currency": "Devise",
     "flow": "Rythme de paiement",
     "note": "Note pour les candidats",
     "notePlaceholder": "Tenue, matériel à apporter, horaires…",

@@ -45,6 +45,8 @@ export type CareersQuestion = {
 export type CareersOffer = CareersOfferSummary & {
   description: string;
   amount: number | null;
+  /** The currency `amount` is in (USD in the DRC, XAF/XOF in the CFA zone). */
+  currency: string;
   paymentFlow: PaymentFlow | null;
   categoryName: string | null;
   questions: CareersQuestion[];

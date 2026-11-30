@@ -24,6 +24,8 @@ export type OfferListItem = {
   scheduledAt: string | null;
   employmentType: EmploymentType;
   amount: number | null;
+  /** The currency `amount` is in: the organisation's country's (USD in the DRC). */
+  currency: string;
   paymentFlow: PaymentFlow | null;
   isRemote: boolean;
   city: string | null;
@@ -139,12 +141,21 @@ export type OfferInput = {
   address?: string;
   quantity: number;
   amount?: number | null;
+  /** The pay's currency: the job country's (default) or USD. */
+  currency?: string;
   payment_flow?: PaymentFlow | null;
   note?: string;
   category_id: string;
   /** Replaces the offer's questions; omitted leaves them alone. */
   questions?: OfferQuestion[];
 };
+
+/**
+ * What an offer's pay may be: the currencies it may be in for the job's
+ * country (its own and USD), the one in use, and the FCFA bounds the backend
+ * converted into it.
+ */
+export type AmountRules = { currency: string; min: number; max: number; choices: string[] };
 
 /** `nameEn`: the trade in English, when the admin gave one. */
 export type JobCategory = { id: string; name: string; slug: string; nameEn: string | null };
@@ -160,6 +171,7 @@ function toListItem(o: Raw): OfferListItem {
     scheduledAt: str(o.scheduled_at),
     employmentType: (o.employment_type as EmploymentType) ?? "MISSION",
     amount: o.amount == null ? null : Number(o.amount),
+    currency: str(o.currency) ?? "XAF",
     paymentFlow: (o.payment_flow as PaymentFlow | null) ?? null,
     isRemote: Boolean(o.is_remote),
     city: str(o.city),
@@ -271,6 +283,14 @@ class OfferController extends BusinessBaseController {
     };
   }
 
+  /** For the job's country (none: a remote job) and the currency picked, if any. */
+  amountRules(opts: { country?: string; currency?: string } = {}): Promise<AmountRules> {
+    const qs = new URLSearchParams();
+    if (opts.country) qs.set("country", opts.country);
+    if (opts.currency) qs.set("currency", opts.currency);
+    return this.get(`/job-offers/amount-rules${qs.size ? `?${qs}` : ""}`);
+  }
+
   create(input: OfferInput): Promise<{ id: string; reference: string }> {
     return this.post("/job-offers", input as unknown as Record<string, unknown>);
   }
@@ -310,6 +330,7 @@ export const getOffer = controller.detail.bind(controller);
 export const getOfferApplicants = controller.applicants.bind(controller);
 export const listReceivedApplications = controller.received.bind(controller);
 export const createOffer = controller.create.bind(controller);
+export const getAmountRules = controller.amountRules.bind(controller);
 export const updateOffer = controller.update.bind(controller);
 export const deleteOffer = controller.remove.bind(controller);
 export const closeOffer = controller.close.bind(controller);

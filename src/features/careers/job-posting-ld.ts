@@ -70,7 +70,8 @@ export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: 
       ? {
           baseSalary: {
             "@type": "MonetaryAmount",
-            currency: "XAF",
+            // The offer's own currency (USD in the DRC); XAF for an older one.
+            currency: offer.currency ?? "XAF",
             value: { "@type": "QuantitativeValue", value: offer.amount, unitText: unit },
           },
         }

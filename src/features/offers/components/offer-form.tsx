@@ -2,12 +2,12 @@
 
 import { useTradeName } from "#/lib/api/use-trade-name";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBriefcase, IconCalendarEvent, IconWand } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { Form, FormControl, FormField, FormItem, FormMessage } from "#/components/ui/form";
@@ -20,7 +20,16 @@ import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-control
 import { trialLocks } from "#/features/subscription/trial-lock";
 import { offerWriterOutOfReach, PACKS_HREF } from "#/features/subscription/packs";
 import { usePackOnSale } from "#/features/subscription/use-packs";
-import { getJobCategories, type EmploymentType, type Offer, type OfferInput, type PaymentFlow } from "#/lib/api/offer-controller";
+import {
+  getAmountRules,
+  getJobCategories,
+  type AmountRules,
+  type EmploymentType,
+  type Offer,
+  type OfferInput,
+  type PaymentFlow,
+} from "#/lib/api/offer-controller";
+import { currencyLabel, formatMoney, isCfa } from "#/features/money/money";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { contentLocale } from "#/i18n/content";
 import type { Translator } from "#/i18n/translator";
@@ -44,7 +53,7 @@ const END_OF_DAY = "23:59";
 const DESCRIPTION_MIN = 20;
 const DESCRIPTION_MAX = 2500;
 /** The offer's fields, with the reader's sentences (offers.form.v.*). */
-const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
+const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: AmountRules | null) => {
   const range = t("description", {
     min: DESCRIPTION_MIN.toLocaleString(INTL_LOCALE[locale]),
     max: DESCRIPTION_MAX.toLocaleString(INTL_LOCALE[locale]),
@@ -65,6 +74,7 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
       .trim()
       .refine((v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 100, t("quantity")),
     amount: z.string().trim(),
+    currency: z.string(),
     paymentFlow: z.string(),
     categoryId: z.string().min(1, t("category")),
     note: z.string().trim().max(500, t("note")),
@@ -95,8 +105,16 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
     }
     if (d.amount) {
       const n = Number(d.amount);
-      if (!Number.isFinite(n) || n < 1000 || n > 1_000_000) {
-        ctx.addIssue({ code: "custom", path: ["amount"], message: t("amount") });
+      // The bounds are the backend's, in the offer's currency; it checks them
+      // again on save. Before they arrive, any positive pay.
+      if (!Number.isFinite(n) || n <= 0 || (rules && (n < rules.min || n > rules.max))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["amount"],
+          message: rules
+            ? t("amount", { min: formatMoney(rules.min, rules.currency, locale), max: formatMoney(rules.max, rules.currency, locale) })
+            : t("amountPositive"),
+        });
       }
       if (!d.paymentFlow) ctx.addIssue({ code: "custom", path: ["paymentFlow"], message: t("flow") });
     }
@@ -130,6 +148,7 @@ export function offerFormValues(offer?: Offer, home?: { countryCode?: string | n
     quantity: String(offer?.quantity ?? 1),
     amount: offer?.amount ? String(offer.amount) : "",
     paymentFlow: offer?.paymentFlow ?? "",
+    currency: offer?.currency ?? "",
     categoryId: offer?.categoryId ?? "",
     note: offer?.note ?? "",
     questions: offer?.questions ?? [],
@@ -161,6 +180,7 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
     quantity: Number(v.quantity),
     amount: v.amount ? Number(v.amount) : null,
     payment_flow: v.amount ? (v.paymentFlow as PaymentFlow) : null,
+    ...(v.currency ? { currency: v.currency } : {}),
     ...(v.note ? { note: v.note } : {}),
     category_id: v.categoryId,
     questions: cleanQuestions(v.questions),
@@ -195,14 +215,38 @@ export function OfferForm({
   const whyNot = useWhyNot();
   const tv = useTranslations("offers.form.v");
   const locale = useLocale() as Locale;
-  const schema = useMemo(() => offerSchema(tv, locale), [tv, locale]);
+  // The schema depends on the pay's rules, which depend on the form's own
+  // « Pays »: the resolver reads the latest schema through a ref.
+  const schemaRef = useRef(offerSchema(tv, locale, null));
   const form = useForm<OfferFormValues>({
-    resolver: zodResolver(schema),
+    resolver: (values, context, options) => zodResolver(schemaRef.current)(values, context, options),
     defaultValues,
   });
+  const pickedCurrency = useWatch({ control: form.control, name: "currency" });
   const type = useWatch({ control: form.control, name: "employmentType" }) as EmploymentType;
   const remote = useWatch({ control: form.control, name: "isRemote" });
   const country = useWatch({ control: form.control, name: "countryCode" });
+  // The pay's currency: the job country's own or dollars, as the backend lists
+  // them (« Pays » decides; a remote job, the organisation's), with its
+  // bounds. Nothing is computed here.
+  const ruleCountry = remote ? "" : country;
+  const { data: rules } = useQuery({
+    queryKey: ["offer-amount-rules", ruleCountry, pickedCurrency],
+    queryFn: () => getAmountRules({ country: ruleCountry, currency: pickedCurrency }),
+    staleTime: 30 * 60 * 1000,
+    placeholderData: keepPreviousData,
+  });
+  const currency = rules?.currency ?? (pickedCurrency || "XAF");
+  const schema = useMemo(() => offerSchema(tv, locale, rules ?? null), [tv, locale, rules]);
+  useEffect(() => {
+    schemaRef.current = schema;
+  }, [schema]);
+  // A currency the new country does not offer falls back to its own.
+  useEffect(() => {
+    if (rules && rules.currency !== pickedCurrency && (!pickedCurrency || !rules.choices.includes(pickedCurrency))) {
+      form.setValue("currency", rules.currency);
+    }
+  }, [rules, pickedCurrency, form]);
   const city = useWatch({ control: form.control, name: "city" });
   // What the offer is written in: its ready-made questions follow it.
   const title = useWatch({ control: form.control, name: "title" });
@@ -452,7 +496,27 @@ export function OfferForm({
 
           <Section title={t("positionsAndPay")}>
             <TextField control={form.control} name="quantity" label={t("quantity")} type="number" min={1} max={100} />
-            <TextField control={form.control} name="amount" label={t("amount")} optional type="number" min={1000} placeholder="15000" />
+            <TextField
+              control={form.control}
+              name="amount"
+              label={t("amount", { currency: currencyLabel(currency, locale) })}
+              optional
+              type="number"
+              min={rules?.min}
+              step="any"
+              placeholder={isCfa(currency) ? "15000" : undefined}
+            />
+            {rules && rules.choices.length > 1 && (
+              <Choice
+                control={form.control}
+                name="currency"
+                label={t("currency")}
+                options={rules.choices.map((c) => ({
+                  value: c,
+                  label: isCfa(c) ? "FCFA" : `${currencyLabel(c, locale)} · ${c}`,
+                }))}
+              />
+            )}
             {amount && (
               <Choice
                 control={form.control}
@@ -504,6 +568,7 @@ export function OfferForm({
               return name && trade(name);
             }}
             countryName={(code) => countries?.find((c) => c.code === code)?.name}
+            currency={currency}
           />
           {aside}
         </aside>
