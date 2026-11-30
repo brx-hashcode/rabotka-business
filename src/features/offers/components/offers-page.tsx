@@ -16,7 +16,7 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { listOffers, offersKey, type OfferListItem, type OfferStatus } from "#/lib/api/offer-controller";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
-import { fcfa, offerChip, offerDate } from "../offer-labels";
+import { offerChip, offerDate, offerPay } from "../offer-labels";
 import { offersFull, offersUsed } from "#/features/subscription/offers-quota";
 import { canHire } from "#/features/team/member-access";
 import { useMember } from "#/features/team/use-member";
@@ -211,7 +211,7 @@ function OfferCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
       </ul>
       {o.amount !== null && (
         <p className="font-semibold">
-          {fcfa(o.amount, locale)} {o.paymentFlow && <span className="font-normal text-muted-foreground text-sm">{tLabels(`paymentSuffix.${o.paymentFlow}`)}</span>}
+          {offerPay(o.amount, o.currency, locale)} {o.paymentFlow && <span className="font-normal text-muted-foreground text-sm">{tLabels(`paymentSuffix.${o.paymentFlow}`)}</span>}
         </p>
       )}
     </Link>

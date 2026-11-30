@@ -25,6 +25,7 @@ const offer = {
   isRemote: false,
   city: "Brazzaville",
   amount: 1000,
+  currency: "XAF",
   paymentFlow: "HOURLY" as const,
   scheduledAt: "2026-11-14T08:00:00.000Z",
   description: "Entretien des bureaux et des sanitaires. Horaires du matin, du lundi au vendredi.",
@@ -43,6 +44,10 @@ describe("defaultLinkedinText", () => {
         "#recrutement #emploi #Brazzaville #Nettoyage",
       ].join("\n\n"),
     );
+  });
+
+  it("says the pay in the offer's currency (dollars in the DRC)", () => {
+    expect(defaultLinkedinText({ ...offer, amount: 50, currency: "USD" })).toContain("💰 50 $ / heure");
   });
 
   it("can leave the hashtags out (WhatsApp)", () => {

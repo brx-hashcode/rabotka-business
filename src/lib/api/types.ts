@@ -312,15 +312,15 @@ export type PaymentOperator = {
   maxAmount?: number;
 };
 
-/** `GET payment-currency/:country`: the currency a country pays in, and how to convert. */
-export type PaymentCurrency = {
+/**
+ * `GET payment-currency/:country/prices`: XAF prices in a country's currency,
+ * converted and rounded by the backend exactly as checkout charges them.
+ */
+export type LocalPrices = {
   country: string;
   currency: string;
-  perXaf: number;
-  decimals: number;
-  significantDigits: number;
-  marginPercent: number;
   asOf: string | null;
+  prices: { xaf: number; amount: number }[];
 };
 
 export type PaymentGateways = {

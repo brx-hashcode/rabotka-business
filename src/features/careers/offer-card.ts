@@ -1,24 +1,28 @@
 import type { CareersOffer } from "#/lib/api/careers-controller";
 import { EMPLOYMENT_LABEL, PAYMENT_SUFFIX } from "#/features/offers/offer-labels";
+import { formatMoney, isCfa } from "#/features/money/money";
 
 export type OfferCardChip = { icon: "place" | "type" | "pay"; text: string };
 
 /** Thousands with a plain space: the card's font has no narrow one. */
-const fcfa = (n: number) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
+const pay = (n: number, currency: string) =>
+  isCfa(currency)
+    ? `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`
+    : formatMoney(n, currency, "fr").replace(/\s/g, " ");
 
 /**
  * What the share image says under the title: where, what contract, how much
  * (three chips at most, so they fit on one line).
  */
 export function offerCardFacts(
-  o: Pick<CareersOffer, "isRemote" | "city" | "employmentType" | "amount" | "paymentFlow">,
+  o: Pick<CareersOffer, "isRemote" | "city" | "employmentType" | "amount" | "paymentFlow"> & { currency?: string },
 ): { chips: OfferCardChip[] } {
   const chips: OfferCardChip[] = [];
   const place = o.isRemote ? "Télétravail" : o.city?.trim();
   if (place) chips.push({ icon: "place", text: place.length > 22 ? `${place.slice(0, 21)}…` : place });
   chips.push({ icon: "type", text: EMPLOYMENT_LABEL[o.employmentType] });
   if (o.amount !== null && o.amount > 0) {
-    chips.push({ icon: "pay", text: `${fcfa(o.amount)}${o.paymentFlow ? ` ${PAYMENT_SUFFIX[o.paymentFlow]}` : ""}` });
+    chips.push({ icon: "pay", text: `${pay(o.amount, o.currency ?? "XAF")}${o.paymentFlow ? ` ${PAYMENT_SUFFIX[o.paymentFlow]}` : ""}` });
   }
   return { chips };
 }

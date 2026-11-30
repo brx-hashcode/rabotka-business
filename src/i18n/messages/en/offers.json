@@ -474,9 +474,10 @@
       "country": "Choose the country",
       "city": "Choose the city",
       "questions": "Complete or remove the flagged questions.",
-      "amount": "Between 1,000 and 1,000,000 FCFA",
+      "amount": "Between {min} and {max}",
       "flow": "Give the pay frequency",
-      "future": "Choose a date and time in the future"
+      "future": "Choose a date and time in the future",
+      "amountPositive": "The amount must be positive"
     },
     "offer": "The job",
     "noMoreDrafts": "No more AI drafts{date, select, none {} other { until {date}}}: {pack, select, yes {add a drafts pack or change plan} other {change plan}} to get more.",
@@ -507,7 +508,8 @@
     "addressPlaceholder": "Area, street, landmark",
     "positionsAndPay": "Positions and pay",
     "quantity": "Number of people",
-    "amount": "Amount (FCFA)",
+    "amount": "Amount ({currency})",
+    "currency": "Currency",
     "flow": "Pay frequency",
     "note": "Note for candidates",
     "notePlaceholder": "Dress code, equipment to bring, hours…",

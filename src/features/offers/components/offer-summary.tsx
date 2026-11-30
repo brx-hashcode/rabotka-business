@@ -16,7 +16,7 @@ import type { EmploymentType, PaymentFlow } from "#/lib/api/offer-controller";
 import { cn } from "#/lib/utils";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import type { Translator } from "#/i18n/translator";
-import { fcfa, isDatedMission } from "../offer-labels";
+import { isDatedMission, offerPay } from "../offer-labels";
 import type { OfferFormValues } from "./offer-form";
 
 const day = (date: string, time: string, locale: Locale, t: Translator<"offers.summary">) => {
@@ -34,8 +34,11 @@ export function OfferSummary({
   control,
   categoryName,
   countryName,
+  currency,
 }: Readonly<{
   control: Control<OfferFormValues>;
+  /** The pay's currency: the organisation's country's (USD in the DRC). */
+  currency: string;
   categoryName: (id: string) => string | undefined;
   countryName: (code: string) => string | undefined;
 }>) {
@@ -89,7 +92,7 @@ export function OfferSummary({
           label={t("pay")}
           value={
             amount
-              ? `${fcfa(amount, locale)}${v.paymentFlow ? ` ${tLabels(`paymentSuffix.${v.paymentFlow as PaymentFlow}`)}` : ""}`
+              ? `${offerPay(amount, currency, locale)}${v.paymentFlow ? ` ${tLabels(`paymentSuffix.${v.paymentFlow as PaymentFlow}`)}` : ""}`
               : tCards("toDiscuss")
           }
         />

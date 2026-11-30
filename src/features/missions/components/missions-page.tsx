@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Bone, CardGridSkeleton, TilesSkeleton } from "#/components/page-skeletons";
 import { StatTile } from "#/features/home/components/stat-tile";
 import { ApplicationActions } from "#/features/offers/components/application-actions";
-import { applicationStatusLabel, fcfa, offerChip, statusClass } from "#/features/offers/offer-labels";
+import { applicationStatusLabel, offerChip, offerPay, statusClass } from "#/features/offers/offer-labels";
 import { allPages } from "#/lib/api/all-pages";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -189,7 +189,7 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
             {o.amount !== null && (
               <span className="inline-flex items-center gap-1 font-semibold">
                 <IconCash className="size-3.5 text-muted-foreground" />
-                {fcfa(o.amount, locale)}
+                {offerPay(o.amount, o.currency, locale)}
                 {o.paymentFlow && <span className="font-normal text-muted-foreground">{tLabels(`paymentSuffix.${o.paymentFlow}`)}</span>}
               </span>
             )}

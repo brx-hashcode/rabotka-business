@@ -95,11 +95,11 @@ import { cn, getInitials } from "#/lib/utils";
 import {
   applicationStatusLabel,
   applicationStage,
-  fcfa,
   isDatedMission,
   offerChip,
   closingTile,
   offerDate,
+  offerPay,
   pillStatus,
   statusClass,
   type ApplicationStage,
@@ -1610,7 +1610,7 @@ function DetailsCard({ offer: o, category }: Readonly<{ offer: Offer; category?:
     {
       icon: IconCash,
       label: t("pay"),
-      value: o.amount === null ? t("toDiscuss") : `${fcfa(o.amount, locale)}${o.paymentFlow ? ` ${tLabels(`paymentSuffix.${o.paymentFlow}`)}` : ""}`,
+      value: o.amount === null ? t("toDiscuss") : `${offerPay(o.amount, o.currency, locale)}${o.paymentFlow ? ` ${tLabels(`paymentSuffix.${o.paymentFlow}`)}` : ""}`,
     },
     { icon: IconBriefcase, label: t("type"), value: [tLabels(`employmentType.${o.employmentType}`), category && trade(category)].filter(Boolean).join(" · ") },
   ];

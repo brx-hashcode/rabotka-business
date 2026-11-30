@@ -21,6 +21,7 @@ import { Bone } from "#/components/page-skeletons";
 import { DescriptionText } from "#/features/careers/components/description-text";
 import { candidateSource, SOURCE_KEY } from "#/features/careers/candidate-source";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import { formatMoney } from "#/features/money/money";
 import type { Translator } from "#/i18n/translator";
 import { getCareersOffer } from "#/lib/api/careers-controller";
 import { CareersShell, CompanyLogo, offerPlace } from "./careers-shell";
@@ -37,7 +38,8 @@ function facts(
   labels: Translator<"labels">,
   locale: Locale,
 ): { icon: TablerIcon; label: string; text: string }[] {
-  const amount = (n: number) => n.toLocaleString(INTL_LOCALE[locale]);
+  // The pay in the offer's own currency (« 15 000 FCFA », « 50 $ »).
+  const amount = (n: number) => formatMoney(n, o.currency ?? "XAF", locale);
   return [
     { icon: IconMapPin, label: t("offer.facts.place"), text: offerPlace(o, t("place.remote")) },
     {

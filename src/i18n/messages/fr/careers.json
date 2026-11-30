@@ -30,8 +30,8 @@
     },
     "type": "{type} · {quantity, plural, one {# poste} other {# postes}}",
     "toDiscuss": "À discuter",
-    "amount": "{amount} FCFA",
-    "amountWithSuffix": "{amount} FCFA {suffix}",
+    "amount": "{amount}",
+    "amountWithSuffix": "{amount} {suffix}",
     "until": "Jusqu'au {date}"
   },
   "apply": {

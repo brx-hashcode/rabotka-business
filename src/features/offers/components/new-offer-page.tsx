@@ -55,6 +55,7 @@ export function NewOfferPage() {
           isRemote: input.isRemote,
           city: input.city ?? null,
           amount: input.amount ?? null,
+          currency: input.currency ?? "XAF",
           paymentFlow: input.payment_flow ?? null,
           scheduledAt: input.scheduled_at,
           description: input.description,
