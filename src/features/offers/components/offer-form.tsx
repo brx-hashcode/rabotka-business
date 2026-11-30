@@ -29,13 +29,14 @@ import {
   type OfferInput,
   type PaymentFlow,
 } from "#/lib/api/offer-controller";
-import { currencyLabel, formatMoney, isCfa } from "#/features/money/money";
+import { currencyLabel, currencyOption, formatMoney, isCfa } from "#/features/money/money";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { contentLocale } from "#/i18n/content";
 import type { Translator } from "#/i18n/translator";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
-import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, PAYMENT_FLOWS } from "../offer-labels";
+import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFlowsFor } from "../offer-labels";
 import { cleanQuestions, questionProblem } from "../offer-questions";
 import { OfferAiDialog } from "./offer-ai-dialog";
 import { OfferQuestionsField } from "./offer-questions-field";
@@ -107,12 +108,14 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
       const n = Number(d.amount);
       // The bounds are the backend's, in the offer's currency; it checks them
       // again on save. Before they arrive, any positive pay.
-      if (!Number.isFinite(n) || n <= 0 || (rules && (n < rules.min || n > rules.max))) {
+      // A yearly pay goes up to twelve months of the monthly ceiling.
+      const max = rules ? (d.paymentFlow === "YEARLY" ? rules.yearlyMax : rules.max) : Infinity;
+      if (!Number.isFinite(n) || n <= 0 || (rules && (n < rules.min || n > max))) {
         ctx.addIssue({
           code: "custom",
           path: ["amount"],
           message: rules
-            ? t("amount", { min: formatMoney(rules.min, rules.currency, locale), max: formatMoney(rules.max, rules.currency, locale) })
+            ? t("amount", { min: formatMoney(rules.min, rules.currency, locale), max: formatMoney(max, rules.currency, locale) })
             : t("amountPositive"),
         });
       }
@@ -241,6 +244,13 @@ export function OfferForm({
   useEffect(() => {
     schemaRef.current = schema;
   }, [schema]);
+  // A rhythm the new type does not take (a contract « par jour ») is cleared.
+  const paymentFlow = useWatch({ control: form.control, name: "paymentFlow" });
+  useEffect(() => {
+    if (paymentFlow && !paymentFlowsFor(type).includes(paymentFlow as PaymentFlow)) {
+      form.setValue("paymentFlow", "");
+    }
+  }, [type, paymentFlow, form]);
   // A currency the new country does not offer falls back to its own.
   useEffect(() => {
     if (rules && rules.currency !== pickedCurrency && (!pickedCurrency || !rules.choices.includes(pickedCurrency))) {
@@ -496,33 +506,50 @@ export function OfferForm({
 
           <Section title={t("positionsAndPay")}>
             <TextField control={form.control} name="quantity" label={t("quantity")} type="number" min={1} max={100} />
-            <TextField
-              control={form.control}
-              name="amount"
-              label={t("amount", { currency: currencyLabel(currency, locale) })}
-              optional
-              type="number"
-              min={rules?.min}
-              step="any"
-              placeholder={isCfa(currency) ? "15000" : undefined}
-            />
-            {rules && rules.choices.length > 1 && (
-              <Choice
+            {/* The currency, then the pay, side by side: the job country's own
+                currency by default, then dollars, then every one Rabotka supports. */}
+            <div className="grid items-start gap-4 sm:grid-cols-[16rem_1fr]">
+              <FormField
                 control={form.control}
                 name="currency"
-                label={t("currency")}
-                options={rules.choices.map((c) => ({
-                  value: c,
-                  label: isCfa(c) ? "FCFA" : `${currencyLabel(c, locale)} · ${c}`,
-                }))}
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel>{t("currency")}</FieldLabel>
+                    <Select value={field.value || currency} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        aria-label={t("currency")}
+                        className="h-12 w-full rounded-xl border-0 bg-page px-4 text-[15px] shadow-none focus-visible:ring-2 focus-visible:ring-whatsapp/40 data-[size=default]:h-12 dark:bg-page dark:hover:bg-page"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent position="popper" sideOffset={8} className="max-h-80">
+                        {(rules?.choices ?? [currency]).map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {currencyOption(c, locale)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
               />
-            )}
+              <TextField
+                control={form.control}
+                name="amount"
+                label={t("amount", { currency: currencyLabel(currency, locale) })}
+                optional
+                type="number"
+                min={rules?.min}
+                step="any"
+                placeholder={isCfa(currency) ? "15000" : undefined}
+              />
+            </div>
             {amount && (
               <Choice
                 control={form.control}
                 name="paymentFlow"
                 label={t("flow")}
-                options={PAYMENT_FLOWS.map((value) => ({ value, label: tLabels(`paymentFlow.${value}`) }))}
+                options={paymentFlowsFor(type).map((value) => ({ value, label: tLabels(`paymentFlow.${value}`) }))}
               />
             )}
             <FormField
@@ -730,7 +757,12 @@ function Choice({
       render={({ field }) => (
         <FormItem>
           <FieldLabel>{label}</FieldLabel>
-          <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div
+            role="radiogroup"
+            aria-label={label}
+            // As many columns as choices, up to four: two choices share the row.
+            className={cn("grid grid-cols-2 gap-2", options.length > 2 && "sm:grid-cols-4")}
+          >
             {options.map((o) => {
               const active = field.value === o.value;
               return (

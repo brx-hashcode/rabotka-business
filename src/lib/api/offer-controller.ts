@@ -13,7 +13,7 @@ export type OfferStatus =
   | "CANCELLED";
 
 export type EmploymentType = "MISSION" | "CDD" | "CDI" | "STAGE" | "CONSULTANT" | "INTERIM" | "APPRENTISSAGE" | "VOLONTARIAT";
-export type PaymentFlow = "TASK" | "HOURLY" | "DAILY" | "MONTHLY";
+export type PaymentFlow = "TASK" | "HOURLY" | "DAILY" | "MONTHLY" | "YEARLY";
 
 export type OfferListItem = {
   id: string;
@@ -155,7 +155,8 @@ export type OfferInput = {
  * country (its own and USD), the one in use, and the FCFA bounds the backend
  * converted into it.
  */
-export type AmountRules = { currency: string; min: number; max: number; choices: string[] };
+/** `yearlyMax`: the ceiling of a yearly pay (twelve months of `max`). */
+export type AmountRules = { currency: string; min: number; max: number; yearlyMax: number; choices: string[] };
 
 /** `nameEn`: the trade in English, when the admin gave one. */
 export type JobCategory = { id: string; name: string; slug: string; nameEn: string | null };

@@ -42,3 +42,17 @@ export function currencyLabel(currency: string, locale: Locale = "fr"): string {
     return currency;
   }
 }
+
+/**
+ * A currency as a list shows it: « FCFA · XAF », « USD · dollar des
+ * États-Unis », « KES · shilling kényan ».
+ */
+export function currencyOption(currency: string, locale: Locale = "fr"): string {
+  if (isCfa(currency)) return `FCFA · ${currency}`;
+  try {
+    const name = new Intl.DisplayNames([INTL_LOCALE[locale]], { type: "currency" }).of(currency);
+    return name && name !== currency ? `${currency} · ${name}` : currency;
+  } catch {
+    return currency;
+  }
+}
