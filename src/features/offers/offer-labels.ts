@@ -16,7 +16,11 @@ export const EMPLOYMENT_TYPES: EmploymentType[] = ["MISSION", "CDD", "CDI", "STA
 /** What a business may publish: every type, the business closing all but a mission itself. */
 export const AVAILABLE_EMPLOYMENT_TYPES: EmploymentType[] = ["MISSION", "CDD", "CDI", "STAGE", "CONSULTANT", "INTERIM", "APPRENTISSAGE", "VOLONTARIAT"];
 
-export const PAYMENT_FLOWS: PaymentFlow[] = ["TASK", "HOURLY", "DAILY", "MONTHLY"];
+export const PAYMENT_FLOWS: PaymentFlow[] = ["TASK", "HOURLY", "DAILY", "MONTHLY", "YEARLY"];
+
+/** How the pay goes: a mission per task, hour, day or month; a contract per month or year. */
+export const paymentFlowsFor = (type: EmploymentType): PaymentFlow[] =>
+  type === "MISSION" ? ["TASK", "HOURLY", "DAILY", "MONTHLY"] : ["MONTHLY", "YEARLY"];
 
 /**
  * Words candidates read — careers pages, LinkedIn posts — are in the

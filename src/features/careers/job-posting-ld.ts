@@ -16,6 +16,7 @@ const SALARY_UNIT: Partial<Record<NonNullable<CareersOffer["paymentFlow"]>, stri
   HOURLY: "HOUR",
   DAILY: "DAY",
   MONTHLY: "MONTH",
+  YEARLY: "YEAR",
 };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

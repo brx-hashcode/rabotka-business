@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMoney } from "./money";
+import { currencyOption, formatMoney } from "./money";
 
 
 describe("money labels", () => {
@@ -16,5 +16,13 @@ describe("money labels", () => {
   it("groups and marks decimals as the reader's language does", () => {
     expect(formatMoney(1250, "XAF", "en")).toBe("1,250 FCFA");
     expect(formatMoney(1.7, "USD", "en")).toBe("$1.70");
+  });
+});
+
+describe("currency options", () => {
+  it("names each currency for the picker", () => {
+    expect(currencyOption("XAF")).toBe("FCFA · XAF");
+    expect(currencyOption("USD")).toBe("USD · dollar des États-Unis");
+    expect(currencyOption("USD", "en")).toBe("USD · US Dollar");
   });
 });
