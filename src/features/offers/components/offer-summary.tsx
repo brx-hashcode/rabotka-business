@@ -55,6 +55,7 @@ export function OfferSummary({
     { label: t("title"), done: v.title.trim().length >= 5 },
     { label: t("description"), done: v.description.trim().length >= 20 },
     { label: t("trade"), done: !!v.categoryId },
+    // Required for a mission only; another type's deadline is optional.
     ...(isDatedMission(type) ? [{ label: t("until"), done: !!v.scheduledDate }] : []),
     { label: t("place"), done: v.isRemote || (!!v.countryCode && !!v.city) },
   ];
@@ -74,7 +75,9 @@ export function OfferSummary({
       </div>
 
       <dl className="space-y-3 text-sm">
-        {isDatedMission(type) && <Row icon={IconCalendarEvent} label={t("date")} value={when} />}
+        {(isDatedMission(type) || when) && (
+          <Row icon={IconCalendarEvent} label={isDatedMission(type) ? t("date") : t("deadline")} value={when} />
+        )}
         <Row icon={IconMapPin} label={t("place")} value={where || null} hint={v.isRemote ? undefined : v.address.trim() || undefined} />
         <Row
           icon={IconUsers}

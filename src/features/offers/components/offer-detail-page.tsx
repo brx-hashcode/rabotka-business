@@ -226,7 +226,12 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
     mutationFn: () =>
       republishOffer(
         id,
-        needsDate ? scheduledIso(newDate, offer.data?.scheduledAt ? new Date(offer.data.scheduledAt).toTimeString().slice(0, 5) : "") : null,
+        needsDate
+          ? scheduledIso(newDate, offer.data?.scheduledAt ? new Date(offer.data.scheduledAt).toTimeString().slice(0, 5) : "")
+          : // Another type: an optional application deadline, to the end of that day.
+            newDate
+            ? scheduledIso(newDate, "")
+            : null,
       ),
     onSuccess: async () => {
       await refresh();
@@ -451,13 +456,16 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         pending={republish.isPending}
         onConfirm={() => republish.mutate()}
       >
-        {needsDate && (
-          <Input
-            type="date"
-            value={newDate}
-            onChange={(e) => setNewDate(e.target.value)}
-            className="h-12 rounded-xl border-0 bg-page px-4 shadow-none"
-          />
+        {!noOfferLeft && (
+          <div className="space-y-1.5">
+            {!needsDate && <p className="font-medium text-sm">{t("republishDeadline")}</p>}
+            <Input
+              type="date"
+              value={newDate}
+              onChange={(e) => setNewDate(e.target.value)}
+              className="h-12 rounded-xl border-0 bg-page px-4 shadow-none"
+            />
+          </div>
         )}
       </ActionDialog>
     </div>

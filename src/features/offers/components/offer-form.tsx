@@ -151,8 +151,9 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
   return {
     title: v.title.trim(),
     description: v.description.trim(),
-    // Only a mission has a day: the business closes the others itself.
-    scheduled_at: isDatedMission(v.employmentType as EmploymentType) ? scheduledIso(v.scheduledDate, v.scheduledTime) : null,
+    // A mission's day is required; any other type may have an application
+    // deadline (optional), else it stays online until the business closes it.
+    scheduled_at: v.scheduledDate ? scheduledIso(v.scheduledDate, v.scheduledTime) : null,
     employment_type: v.employmentType as EmploymentType,
     isRemote: v.isRemote,
     ...(v.isRemote ? {} : { countryCode: v.countryCode, countryName, city: v.city }),
@@ -225,7 +226,8 @@ export function OfferForm({
   }, [cities, city, form]);
 
   function submit(values: OfferFormValues) {
-    if (isDatedMission(values.employmentType as EmploymentType)) {
+    // Whatever the type: a date given must leave time to apply.
+    if (values.scheduledDate) {
       const iso = scheduledIso(values.scheduledDate, values.scheduledTime);
       if (iso !== keepSchedule && isTooSoon(iso)) {
         form.setError(values.scheduledTime ? "scheduledTime" : "scheduledDate", {
@@ -361,16 +363,17 @@ export function OfferForm({
             />
           </Section>
 
-          <Section title={dated ? t("typeAndDate") : t("type")}>
+          <Section title={t("typeAndDate")}>
             <EmploymentTypeField control={form.control} />
-            {dated ? (
-              <div className="grid gap-5 sm:grid-cols-2">
+            {/* Every type: a mission's day (required), or another type's
+                application deadline (optional). */}
+            <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="scheduledDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FieldLabel>{t("until")}</FieldLabel>
+                      <FieldLabel optional={!dated}>{dated ? t("until") : t("deadline")}</FieldLabel>
                       <FormControl>
                         <Input {...field} type="date" min={toDate(new Date())} className={FIELD_CLASS} />
                       </FormControl>
@@ -391,13 +394,8 @@ export function OfferForm({
                     </FormItem>
                   )}
                 />
-              </div>
-            ) : null}
-            {dated ? (
-              <p className="text-muted-foreground text-sm">{t("datedHint")}</p>
-            ) : (
-              <p className="text-muted-foreground text-sm">{t("openHint")}</p>
-            )}
+            </div>
+            <p className="text-muted-foreground text-sm">{dated ? t("datedHint") : t("deadlineHint")}</p>
           </Section>
 
           <Section title={t("place")}>
@@ -629,7 +627,7 @@ function EmploymentTypeField({ control }: Readonly<{ control: Control<OfferFormV
                       aria-checked={value === type}
                       onClick={() => pick(type)}
                       className={cn(
-                        "h-10 rounded-full px-4 font-medium text-sm transition-colors",
+                        "h-10 rounded-full px-4 font-medium text-sm uppercase transition-colors",
                         value === type ? "bg-ink text-white" : "bg-page hover:bg-page/70",
                       )}
                     >
