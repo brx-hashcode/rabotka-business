@@ -16,7 +16,7 @@ import type { EmploymentType, PaymentFlow } from "#/lib/api/offer-controller";
 import { cn } from "#/lib/utils";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import type { Translator } from "#/i18n/translator";
-import { fcfa, isDatedMission } from "../offer-labels";
+import { isDatedMission, offerPay } from "../offer-labels";
 import type { OfferFormValues } from "./offer-form";
 
 const day = (date: string, time: string, locale: Locale, t: Translator<"offers.summary">) => {
@@ -34,8 +34,11 @@ export function OfferSummary({
   control,
   categoryName,
   countryName,
+  currency,
 }: Readonly<{
   control: Control<OfferFormValues>;
+  /** The pay's currency: the organisation's country's (USD in the DRC). */
+  currency: string;
   categoryName: (id: string) => string | undefined;
   countryName: (code: string) => string | undefined;
 }>) {
@@ -55,6 +58,7 @@ export function OfferSummary({
     { label: t("title"), done: v.title.trim().length >= 5 },
     { label: t("description"), done: v.description.trim().length >= 20 },
     { label: t("trade"), done: !!v.categoryId },
+    // Required for a mission only; another type's deadline is optional.
     ...(isDatedMission(type) ? [{ label: t("until"), done: !!v.scheduledDate }] : []),
     { label: t("place"), done: v.isRemote || (!!v.countryCode && !!v.city) },
   ];
@@ -74,7 +78,9 @@ export function OfferSummary({
       </div>
 
       <dl className="space-y-3 text-sm">
-        {isDatedMission(type) && <Row icon={IconCalendarEvent} label={t("date")} value={when} />}
+        {(isDatedMission(type) || when) && (
+          <Row icon={IconCalendarEvent} label={isDatedMission(type) ? t("date") : t("deadline")} value={when} />
+        )}
         <Row icon={IconMapPin} label={t("place")} value={where || null} hint={v.isRemote ? undefined : v.address.trim() || undefined} />
         <Row
           icon={IconUsers}
@@ -86,7 +92,7 @@ export function OfferSummary({
           label={t("pay")}
           value={
             amount
-              ? `${fcfa(amount, locale)}${v.paymentFlow ? ` ${tLabels(`paymentSuffix.${v.paymentFlow as PaymentFlow}`)}` : ""}`
+              ? `${offerPay(amount, currency, locale)}${v.paymentFlow ? ` ${tLabels(`paymentSuffix.${v.paymentFlow as PaymentFlow}`)}` : ""}`
               : tCards("toDiscuss")
           }
         />

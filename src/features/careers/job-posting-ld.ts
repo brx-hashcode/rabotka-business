@@ -16,6 +16,7 @@ const SALARY_UNIT: Partial<Record<NonNullable<CareersOffer["paymentFlow"]>, stri
   HOURLY: "HOUR",
   DAILY: "DAY",
   MONTHLY: "MONTH",
+  YEARLY: "YEAR",
 };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -70,7 +71,8 @@ export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: 
       ? {
           baseSalary: {
             "@type": "MonetaryAmount",
-            currency: "XAF",
+            // The offer's own currency (USD in the DRC); XAF for an older one.
+            currency: offer.currency ?? "XAF",
             value: { "@type": "QuantitativeValue", value: offer.amount, unitText: unit },
           },
         }

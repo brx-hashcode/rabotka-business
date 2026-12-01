@@ -130,7 +130,7 @@
     "republishTitle": "Republish the job",
     "noOfferLeft": "Your plan has no job left to publish this period.",
     "dateFirst": "Choose a date first.",
-    "republishText": "{needsDate, select, yes {Choose until when you accept applications: the mission can start today. } other {}}It counts as a job published on your plan.",
+    "republishText": "{needsDate, select, yes {Choose until when you accept applications: the mission can start today. } other {You may set an application deadline (optional). }}It counts as a job published on your plan.",
     "reference": "Ref. {reference}",
     "publishedOn": " · published on {date}",
     "applications": "Applications",
@@ -141,7 +141,8 @@
     "importDevice": "Import CVs from your computer",
     "importDeviceHint": "Analysed and ranked with the candidates",
     "importGmail": "Import CVs from Gmail",
-    "importGmailHint": "CVs you received by email, ranked with the candidates"
+    "importGmailHint": "CVs you received by email, ranked with the candidates",
+    "republishDeadline": "Application deadline (optional)"
   },
   "applicants": {
     "tabs": {
@@ -473,9 +474,10 @@
       "country": "Choose the country",
       "city": "Choose the city",
       "questions": "Complete or remove the flagged questions.",
-      "amount": "Between 1,000 and 1,000,000 FCFA",
+      "amount": "Between {min} and {max}",
       "flow": "Give the pay frequency",
-      "future": "Choose a date and time in the future"
+      "future": "Choose a date and time in the future",
+      "amountPositive": "The amount must be positive"
     },
     "offer": "The job",
     "noMoreDrafts": "No more AI drafts{date, select, none {} other { until {date}}}: {pack, select, yes {add a drafts pack or change plan} other {change plan}} to get more.",
@@ -491,12 +493,10 @@
     "tradePlaceholder": "Choose the trade",
     "tradeSearch": "Search for a trade",
     "typeAndDate": "Type and date",
-    "type": "Type",
     "offerType": "Job type",
     "until": "Applications until",
     "time": "Time",
     "datedHint": "You accept applications until then, usually the start of the mission: it can start today, even within the hour. The time is optional.",
-    "openHint": "The job stays live until you close it.",
     "place": "Location",
     "onSite": "On site",
     "country": "Country",
@@ -508,7 +508,8 @@
     "addressPlaceholder": "Area, street, landmark",
     "positionsAndPay": "Positions and pay",
     "quantity": "Number of people",
-    "amount": "Amount (FCFA)",
+    "amount": "Amount ({currency})",
+    "currency": "Currency",
     "flow": "Pay frequency",
     "note": "Note for candidates",
     "notePlaceholder": "Dress code, equipment to bring, hours…",
@@ -520,7 +521,9 @@
     "missionChoiceHint": "A job on a given date, confirmed once done",
     "contractChoice": "Contract",
     "contractChoiceHint": "You recruit, then you close the job",
-    "contractType": "Contract type"
+    "contractType": "Contract type",
+    "deadline": "Application deadline",
+    "deadlineHint": "Optional. On that date the offer stops receiving applications and leaves search; you keep the ones already received and close the offer yourself. Without a date, it stays online until you close it."
   },
   "ai": {
     "examples": [
@@ -583,7 +586,8 @@
     "pay": "Pay",
     "ready": "Ready to publish",
     "toComplete": "To complete",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "deadline": "Deadline"
   },
   "edit": {
     "saved": "Job updated.",

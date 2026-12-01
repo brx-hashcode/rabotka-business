@@ -25,6 +25,7 @@ const offer: CareersOffer = {
   quantity: 2,
   description: "Tenir la comptabilité.\n\nAu moins <3> ans.",
   amount: 450000,
+  currency: "XAF",
   paymentFlow: "MONTHLY",
   categoryName: "Finance",
   questions: [],

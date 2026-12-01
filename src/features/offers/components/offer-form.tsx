@@ -2,12 +2,12 @@
 
 import { useTradeName } from "#/lib/api/use-trade-name";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBriefcase, IconCalendarEvent, IconWand } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { Form, FormControl, FormField, FormItem, FormMessage } from "#/components/ui/form";
@@ -20,13 +20,23 @@ import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-control
 import { trialLocks } from "#/features/subscription/trial-lock";
 import { offerWriterOutOfReach, PACKS_HREF } from "#/features/subscription/packs";
 import { usePackOnSale } from "#/features/subscription/use-packs";
-import { getJobCategories, type EmploymentType, type Offer, type OfferInput, type PaymentFlow } from "#/lib/api/offer-controller";
+import {
+  getAmountRules,
+  getJobCategories,
+  type AmountRules,
+  type EmploymentType,
+  type Offer,
+  type OfferInput,
+  type PaymentFlow,
+} from "#/lib/api/offer-controller";
+import { currencyLabel, currencyOption, formatMoney, isCfa } from "#/features/money/money";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { contentLocale } from "#/i18n/content";
 import type { Translator } from "#/i18n/translator";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
-import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, PAYMENT_FLOWS } from "../offer-labels";
+import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFlowsFor } from "../offer-labels";
 import { cleanQuestions, questionProblem } from "../offer-questions";
 import { OfferAiDialog } from "./offer-ai-dialog";
 import { OfferQuestionsField } from "./offer-questions-field";
@@ -44,7 +54,7 @@ const END_OF_DAY = "23:59";
 const DESCRIPTION_MIN = 20;
 const DESCRIPTION_MAX = 2500;
 /** The offer's fields, with the reader's sentences (offers.form.v.*). */
-const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
+const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: AmountRules | null) => {
   const range = t("description", {
     min: DESCRIPTION_MIN.toLocaleString(INTL_LOCALE[locale]),
     max: DESCRIPTION_MAX.toLocaleString(INTL_LOCALE[locale]),
@@ -65,6 +75,7 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
       .trim()
       .refine((v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 100, t("quantity")),
     amount: z.string().trim(),
+    currency: z.string(),
     paymentFlow: z.string(),
     categoryId: z.string().min(1, t("category")),
     note: z.string().trim().max(500, t("note")),
@@ -95,8 +106,18 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale) => {
     }
     if (d.amount) {
       const n = Number(d.amount);
-      if (!Number.isFinite(n) || n < 1000 || n > 1_000_000) {
-        ctx.addIssue({ code: "custom", path: ["amount"], message: t("amount") });
+      // The bounds are the backend's, in the offer's currency; it checks them
+      // again on save. Before they arrive, any positive pay.
+      // A yearly pay goes up to twelve months of the monthly ceiling.
+      const max = rules ? (d.paymentFlow === "YEARLY" ? rules.yearlyMax : rules.max) : Infinity;
+      if (!Number.isFinite(n) || n <= 0 || (rules && (n < rules.min || n > max))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["amount"],
+          message: rules
+            ? t("amount", { min: formatMoney(rules.min, rules.currency, locale), max: formatMoney(max, rules.currency, locale) })
+            : t("amountPositive"),
+        });
       }
       if (!d.paymentFlow) ctx.addIssue({ code: "custom", path: ["paymentFlow"], message: t("flow") });
     }
@@ -130,6 +151,7 @@ export function offerFormValues(offer?: Offer, home?: { countryCode?: string | n
     quantity: String(offer?.quantity ?? 1),
     amount: offer?.amount ? String(offer.amount) : "",
     paymentFlow: offer?.paymentFlow ?? "",
+    currency: offer?.currency ?? "",
     categoryId: offer?.categoryId ?? "",
     note: offer?.note ?? "",
     questions: offer?.questions ?? [],
@@ -151,8 +173,9 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
   return {
     title: v.title.trim(),
     description: v.description.trim(),
-    // Only a mission has a day: the business closes the others itself.
-    scheduled_at: isDatedMission(v.employmentType as EmploymentType) ? scheduledIso(v.scheduledDate, v.scheduledTime) : null,
+    // A mission's day is required; any other type may have an application
+    // deadline (optional), else it stays online until the business closes it.
+    scheduled_at: v.scheduledDate ? scheduledIso(v.scheduledDate, v.scheduledTime) : null,
     employment_type: v.employmentType as EmploymentType,
     isRemote: v.isRemote,
     ...(v.isRemote ? {} : { countryCode: v.countryCode, countryName, city: v.city }),
@@ -160,6 +183,7 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
     quantity: Number(v.quantity),
     amount: v.amount ? Number(v.amount) : null,
     payment_flow: v.amount ? (v.paymentFlow as PaymentFlow) : null,
+    ...(v.currency ? { currency: v.currency } : {}),
     ...(v.note ? { note: v.note } : {}),
     category_id: v.categoryId,
     questions: cleanQuestions(v.questions),
@@ -194,14 +218,45 @@ export function OfferForm({
   const whyNot = useWhyNot();
   const tv = useTranslations("offers.form.v");
   const locale = useLocale() as Locale;
-  const schema = useMemo(() => offerSchema(tv, locale), [tv, locale]);
+  // The schema depends on the pay's rules, which depend on the form's own
+  // « Pays »: the resolver reads the latest schema through a ref.
+  const schemaRef = useRef(offerSchema(tv, locale, null));
   const form = useForm<OfferFormValues>({
-    resolver: zodResolver(schema),
+    resolver: (values, context, options) => zodResolver(schemaRef.current)(values, context, options),
     defaultValues,
   });
+  const pickedCurrency = useWatch({ control: form.control, name: "currency" });
   const type = useWatch({ control: form.control, name: "employmentType" }) as EmploymentType;
   const remote = useWatch({ control: form.control, name: "isRemote" });
   const country = useWatch({ control: form.control, name: "countryCode" });
+  // The pay's currency: the job country's own or dollars, as the backend lists
+  // them (« Pays » decides; a remote job, the organisation's), with its
+  // bounds. Nothing is computed here.
+  const ruleCountry = remote ? "" : country;
+  const { data: rules } = useQuery({
+    queryKey: ["offer-amount-rules", ruleCountry, pickedCurrency],
+    queryFn: () => getAmountRules({ country: ruleCountry, currency: pickedCurrency }),
+    staleTime: 30 * 60 * 1000,
+    placeholderData: keepPreviousData,
+  });
+  const currency = rules?.currency ?? (pickedCurrency || "XAF");
+  const schema = useMemo(() => offerSchema(tv, locale, rules ?? null), [tv, locale, rules]);
+  useEffect(() => {
+    schemaRef.current = schema;
+  }, [schema]);
+  // A rhythm the new type does not take (a contract « par jour ») is cleared.
+  const paymentFlow = useWatch({ control: form.control, name: "paymentFlow" });
+  useEffect(() => {
+    if (paymentFlow && !paymentFlowsFor(type).includes(paymentFlow as PaymentFlow)) {
+      form.setValue("paymentFlow", "");
+    }
+  }, [type, paymentFlow, form]);
+  // A currency the new country does not offer falls back to its own.
+  useEffect(() => {
+    if (rules && rules.currency !== pickedCurrency && (!pickedCurrency || !rules.choices.includes(pickedCurrency))) {
+      form.setValue("currency", rules.currency);
+    }
+  }, [rules, pickedCurrency, form]);
   const city = useWatch({ control: form.control, name: "city" });
   // What the offer is written in: its ready-made questions follow it.
   const title = useWatch({ control: form.control, name: "title" });
@@ -225,7 +280,8 @@ export function OfferForm({
   }, [cities, city, form]);
 
   function submit(values: OfferFormValues) {
-    if (isDatedMission(values.employmentType as EmploymentType)) {
+    // Whatever the type: a date given must leave time to apply.
+    if (values.scheduledDate) {
       const iso = scheduledIso(values.scheduledDate, values.scheduledTime);
       if (iso !== keepSchedule && isTooSoon(iso)) {
         form.setError(values.scheduledTime ? "scheduledTime" : "scheduledDate", {
@@ -361,16 +417,17 @@ export function OfferForm({
             />
           </Section>
 
-          <Section title={dated ? t("typeAndDate") : t("type")}>
+          <Section title={t("typeAndDate")}>
             <EmploymentTypeField control={form.control} />
-            {dated ? (
-              <div className="grid gap-5 sm:grid-cols-2">
+            {/* Every type: a mission's day (required), or another type's
+                application deadline (optional). */}
+            <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="scheduledDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FieldLabel>{t("until")}</FieldLabel>
+                      <FieldLabel optional={!dated}>{dated ? t("until") : t("deadline")}</FieldLabel>
                       <FormControl>
                         <Input {...field} type="date" min={toDate(new Date())} className={FIELD_CLASS} />
                       </FormControl>
@@ -391,13 +448,8 @@ export function OfferForm({
                     </FormItem>
                   )}
                 />
-              </div>
-            ) : null}
-            {dated ? (
-              <p className="text-muted-foreground text-sm">{t("datedHint")}</p>
-            ) : (
-              <p className="text-muted-foreground text-sm">{t("openHint")}</p>
-            )}
+            </div>
+            <p className="text-muted-foreground text-sm">{dated ? t("datedHint") : t("deadlineHint")}</p>
           </Section>
 
           <Section title={t("place")}>
@@ -454,13 +506,50 @@ export function OfferForm({
 
           <Section title={t("positionsAndPay")}>
             <TextField control={form.control} name="quantity" label={t("quantity")} type="number" min={1} max={100} />
-            <TextField control={form.control} name="amount" label={t("amount")} optional type="number" min={1000} placeholder="15000" />
+            {/* The currency, then the pay, side by side: the job country's own
+                currency by default, then dollars, then every one Rabotka supports. */}
+            <div className="grid items-start gap-4 sm:grid-cols-[16rem_1fr]">
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel>{t("currency")}</FieldLabel>
+                    <Select value={field.value || currency} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        aria-label={t("currency")}
+                        className="h-12 w-full rounded-xl border-0 bg-page px-4 text-[15px] shadow-none focus-visible:ring-2 focus-visible:ring-whatsapp/40 data-[size=default]:h-12 dark:bg-page dark:hover:bg-page"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent position="popper" sideOffset={8} className="max-h-80">
+                        {(rules?.choices ?? [currency]).map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {currencyOption(c, locale)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              <TextField
+                control={form.control}
+                name="amount"
+                label={t("amount", { currency: currencyLabel(currency, locale) })}
+                optional
+                type="number"
+                min={rules?.min}
+                step="any"
+                placeholder={isCfa(currency) ? "15000" : undefined}
+              />
+            </div>
             {amount && (
               <Choice
                 control={form.control}
                 name="paymentFlow"
                 label={t("flow")}
-                options={PAYMENT_FLOWS.map((value) => ({ value, label: tLabels(`paymentFlow.${value}`) }))}
+                options={paymentFlowsFor(type).map((value) => ({ value, label: tLabels(`paymentFlow.${value}`) }))}
               />
             )}
             <FormField
@@ -506,6 +595,7 @@ export function OfferForm({
               return name && trade(name);
             }}
             countryName={(code) => countries?.find((c) => c.code === code)?.name}
+            currency={currency}
           />
           {aside}
         </aside>
@@ -629,7 +719,7 @@ function EmploymentTypeField({ control }: Readonly<{ control: Control<OfferFormV
                       aria-checked={value === type}
                       onClick={() => pick(type)}
                       className={cn(
-                        "h-10 rounded-full px-4 font-medium text-sm transition-colors",
+                        "h-10 rounded-full px-4 font-medium text-sm uppercase transition-colors",
                         value === type ? "bg-ink text-white" : "bg-page hover:bg-page/70",
                       )}
                     >
@@ -667,7 +757,12 @@ function Choice({
       render={({ field }) => (
         <FormItem>
           <FieldLabel>{label}</FieldLabel>
-          <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div
+            role="radiogroup"
+            aria-label={label}
+            // As many columns as choices, up to four: two choices share the row.
+            className={cn("grid grid-cols-2 gap-2", options.length > 2 && "sm:grid-cols-4")}
+          >
             {options.map((o) => {
               const active = field.value === o.value;
               return (

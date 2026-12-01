@@ -45,13 +45,15 @@
     "TASK": "Per task",
     "HOURLY": "Per hour",
     "DAILY": "Per day",
-    "MONTHLY": "Per month"
+    "MONTHLY": "Per month",
+    "YEARLY": "Per year"
   },
   "paymentSuffix": {
     "TASK": "for the task",
     "HOURLY": "/ hour",
     "DAILY": "/ day",
-    "MONTHLY": "/ month"
+    "MONTHLY": "/ month",
+    "YEARLY": "/ year"
   },
   "source": {
     "agent": "Rabotka agents",

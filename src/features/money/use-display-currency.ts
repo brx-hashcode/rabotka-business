@@ -1,37 +1,46 @@
 "use client";
 
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
 
 import { getMyBusiness, myBusinessKey } from "#/lib/api/business-controller";
-import { getPaymentCurrency } from "#/lib/api/payment-controller";
-import { formatPrice, XAF, type DisplayCurrency } from "./money";
+import { getLocalPrices } from "#/lib/api/payment-controller";
+import { formatMoney } from "./money";
 
 /**
- * The currency this business sees Rabotka's prices in: its organisation's
- * country's (the DRC in dollars), FCFA in the CFA zone or while unknown.
+ * Rabotka's prices (set in XAF) as this business sees and pays them: in its
+ * organisation's country's currency (dollars in the DRC), FCFA in the CFA
+ * zone. The backend converts and rounds them exactly as checkout charges;
+ * nothing is computed here. Pass every XAF price the screen shows.
  */
-export function useDisplayCurrency(): {
-  currency: DisplayCurrency;
-  /** An XAF price, said in that currency. */
-  price: (xaf: number) => string;
+export function useDisplayCurrency(xafs: readonly number[]): {
+  /** A price from `xafs`, said in that currency; null until it is known. */
+  price: (xaf: number) => string | null;
   /**
-   * The currency is known: the organisation is loaded and, outside the CFA
-   * zone, its rate is in (or failed, FCFA then). Until then a price would
-   * show in FCFA and jump: draw a skeleton instead.
+   * Every price is known. Until then a price would show in FCFA and jump:
+   * draw a skeleton instead.
    */
   ready: boolean;
 } {
   const locale = useLocale();
   const business = useQuery({ queryKey: myBusinessKey, queryFn: getMyBusiness });
-  const country = business.data?.countryCode ?? null;
-  const rate = useQuery({
-    queryKey: ["payment-currency", country],
-    queryFn: () => getPaymentCurrency(country as string),
-    enabled: !!country,
+  // The organisation's country. Without one, "XX" (no country): the backend
+  // answers FCFA prices as set.
+  const country = business.data?.countryCode || "XX";
+  const amounts = [...new Set(xafs.filter((x) => Number.isFinite(x) && x >= 0))].sort((a, b) => a - b);
+  const local = useQuery({
+    queryKey: ["local-prices", country, amounts],
+    queryFn: () => getLocalPrices(country, amounts),
+    enabled: !business.isPending && amounts.length > 0,
     staleTime: 30 * 60 * 1000,
+    // A count changing (packs) keeps the last figures until the new ones come.
+    placeholderData: keepPreviousData,
   });
-  const currency = rate.data ?? XAF;
-  const ready = !business.isPending && (!country || !rate.isPending);
-  return { currency, price: (xaf) => formatPrice(xaf, currency, locale), ready };
+  const byXaf = new Map(local.data?.prices.map((p) => [p.xaf, p.amount]));
+  const price = (xaf: number) => {
+    const amount = byXaf.get(xaf);
+    return amount === undefined || !local.data ? null : formatMoney(amount, local.data.currency, locale);
+  };
+  const ready = amounts.length === 0 || (!!local.data && amounts.every((x) => byXaf.has(x)));
+  return { price, ready };
 }

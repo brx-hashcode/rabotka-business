@@ -85,14 +85,16 @@ export function PacksSection({ data }: Readonly<{ data: MySubscription }>) {
 }
 
 function PackCard({ kind, quantity, priceFcfa }: Readonly<{ kind: PackKind; quantity: number; priceFcfa: number }>) {
-  // In the organisation's country's currency; the total converted as a
-  // whole, as checkout charges it, not unit by unit.
   const t = useTranslations("subscription");
   const whyNot = useWhyNot();
   const friendlyError = useFriendlyError();
-  const { price, ready } = useDisplayCurrency();
   const router = useRouter();
   const [count, setCount] = useState(1);
+  // In the organisation's country's currency, as the backend converts it; the
+  // total converted as a whole, as checkout charges it, not unit by unit.
+  const { price } = useDisplayCurrency([priceFcfa, priceFcfa * count]);
+  const unitPrice = price(priceFcfa);
+  const totalPrice = price(priceFcfa * count);
   const Icon = ICON[kind];
   const buy = useMutation({
     mutationFn: () => buyPack(kind, count),
@@ -112,7 +114,7 @@ function PackCard({ kind, quantity, priceFcfa }: Readonly<{ kind: PackKind; quan
         </div>
       </div>
       <div className="flex items-end gap-1.5">
-        {ready ? <span className="font-semibold text-2xl tracking-tight">{price(priceFcfa)}</span> : <Bone className="h-7 w-24" />}
+        {unitPrice ? <span className="font-semibold text-2xl tracking-tight">{unitPrice}</span> : <Bone className="h-7 w-24" />}
         <span className="mb-0.5 text-muted-foreground text-sm">{t("packs.perPack")}</span>
       </div>
       <div className="mt-auto space-y-3">
@@ -152,7 +154,7 @@ function PackCard({ kind, quantity, priceFcfa }: Readonly<{ kind: PackKind; quan
           title={whyNot([buy.isPending, "wait"])}
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 font-medium text-[15px] text-white transition-colors hover:bg-ink/90 disabled:opacity-60"
         >
-          {buy.isPending ? <Loader className="size-5 animate-spin text-white" /> : ready ? t("packs.buyFor", { price: price(priceFcfa * count) }) : t("packs.buy")}
+          {buy.isPending ? <Loader className="size-5 animate-spin text-white" /> : totalPrice ? t("packs.buyFor", { price: totalPrice }) : t("packs.buy")}
         </button>
       </div>
     </article>

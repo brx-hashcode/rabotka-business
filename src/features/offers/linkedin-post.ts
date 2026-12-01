@@ -1,6 +1,7 @@
 import type { LinkedinInfo, LinkedinPost } from "#/lib/api/linkedin-controller";
 import type { EmploymentType, PaymentFlow } from "#/lib/api/offer-controller";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import { formatMoney, isCfa } from "#/features/money/money";
 import { contentLocale, contentMessages } from "#/i18n/content";
 
 /** What the LinkedIn post says about the offer. */
@@ -11,6 +12,8 @@ export type LinkedinOfferText = {
   isRemote: boolean;
   city: string | null;
   amount: number | null;
+  /** The currency `amount` is in (USD in the DRC). */
+  currency: string;
   paymentFlow: PaymentFlow | null;
   /** A mission's date, or the day applications close. */
   scheduledAt: string | null;
@@ -20,7 +23,11 @@ export type LinkedinOfferText = {
   url: string;
 };
 
-const fcfa = (n: number) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
+/** The pay in its currency: « 15 000 FCFA » (plain spaces, as LinkedIn shows them), « 50 $ ». */
+const pay = (n: number, currency: string) =>
+  isCfa(currency)
+    ? `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`
+    : formatMoney(n, currency, "fr").replace(/\s/g, " ");
 
 /** A hashtag from a name: « Brazzaville », « Nettoyage » ; none from punctuation alone. */
 function hashtag(name: string | null | undefined): string | null {
@@ -57,7 +64,7 @@ export function defaultLinkedinText(
   const facts = [
     place ? `📍 ${place}` : null,
     `💼 ${labels(`employmentType.${o.employmentType}`)}`,
-    o.amount && o.amount > 0 ? `💰 ${fcfa(o.amount)}${o.paymentFlow ? ` ${labels(`paymentSuffix.${o.paymentFlow}`)}` : ""}` : null,
+    o.amount && o.amount > 0 ? `💰 ${pay(o.amount, o.currency)}${o.paymentFlow ? ` ${labels(`paymentSuffix.${o.paymentFlow}`)}` : ""}` : null,
   ].filter(Boolean);
   const date = o.scheduledAt ? new Date(o.scheduledAt) : null;
   const when =
@@ -111,6 +118,7 @@ export function linkedinOffer(
     isRemote: boolean;
     city: string | null;
     amount: number | null;
+    currency: string;
     paymentFlow: PaymentFlow | null;
     scheduledAt: string | null;
     description: string;
@@ -127,6 +135,7 @@ export function linkedinOffer(
     isRemote: o.isRemote,
     city: o.city,
     amount: o.amount,
+    currency: o.currency,
     paymentFlow: o.paymentFlow,
     scheduledAt: o.scheduledAt,
     description: o.description,

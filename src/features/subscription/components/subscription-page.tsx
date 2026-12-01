@@ -552,8 +552,9 @@ function PlanChooser({ data, focused = false }: Readonly<{ data: MySubscription;
   const whyNot = useWhyNot();
   const locale = useLocale();
   const friendlyError = useFriendlyError();
-  // In the organisation's country's currency (dollars in the DRC).
-  const { price: priceLabel, ready: priceReady } = useDisplayCurrency();
+  // In the organisation's country's currency (dollars in the DRC), as the
+  // backend converts it: every plan's price, both periods, in one request.
+  const { price: priceLabel } = useDisplayCurrency(data.plans.flatMap((p) => [p.monthlyPriceFcfa, p.annualPriceFcfa]));
   const current = data.entitlements.status === "ACTIVE" ? data.entitlements.plan?.id : null;
   // How the running plan is billed: the switch opens on it, and the plan is
   // « Votre formule » on that side only.
@@ -670,7 +671,7 @@ function PlanChooser({ data, focused = false }: Readonly<{ data: MySubscription;
               </div>
               <div className="flex items-end gap-1.5">
                 {/* A skeleton until the currency is known: no FCFA flashing into dollars. */}
-                {priceReady ? (
+                {priceLabel(price) ? (
                   <span className="font-semibold text-3xl tracking-tight">{priceLabel(price)}</span>
                 ) : (
                   <Bone className="mb-0.5 h-8 w-28" />

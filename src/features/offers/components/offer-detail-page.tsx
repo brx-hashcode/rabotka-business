@@ -95,11 +95,11 @@ import { cn, getInitials } from "#/lib/utils";
 import {
   applicationStatusLabel,
   applicationStage,
-  fcfa,
   isDatedMission,
   offerChip,
   closingTile,
   offerDate,
+  offerPay,
   pillStatus,
   statusClass,
   type ApplicationStage,
@@ -226,7 +226,12 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
     mutationFn: () =>
       republishOffer(
         id,
-        needsDate ? scheduledIso(newDate, offer.data?.scheduledAt ? new Date(offer.data.scheduledAt).toTimeString().slice(0, 5) : "") : null,
+        needsDate
+          ? scheduledIso(newDate, offer.data?.scheduledAt ? new Date(offer.data.scheduledAt).toTimeString().slice(0, 5) : "")
+          : // Another type: an optional application deadline, to the end of that day.
+            newDate
+            ? scheduledIso(newDate, "")
+            : null,
       ),
     onSuccess: async () => {
       await refresh();
@@ -451,13 +456,16 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         pending={republish.isPending}
         onConfirm={() => republish.mutate()}
       >
-        {needsDate && (
-          <Input
-            type="date"
-            value={newDate}
-            onChange={(e) => setNewDate(e.target.value)}
-            className="h-12 rounded-xl border-0 bg-page px-4 shadow-none"
-          />
+        {!noOfferLeft && (
+          <div className="space-y-1.5">
+            {!needsDate && <p className="font-medium text-sm">{t("republishDeadline")}</p>}
+            <Input
+              type="date"
+              value={newDate}
+              onChange={(e) => setNewDate(e.target.value)}
+              className="h-12 rounded-xl border-0 bg-page px-4 shadow-none"
+            />
+          </div>
         )}
       </ActionDialog>
     </div>
@@ -1602,7 +1610,7 @@ function DetailsCard({ offer: o, category }: Readonly<{ offer: Offer; category?:
     {
       icon: IconCash,
       label: t("pay"),
-      value: o.amount === null ? t("toDiscuss") : `${fcfa(o.amount, locale)}${o.paymentFlow ? ` ${tLabels(`paymentSuffix.${o.paymentFlow}`)}` : ""}`,
+      value: o.amount === null ? t("toDiscuss") : `${offerPay(o.amount, o.currency, locale)}${o.paymentFlow ? ` ${tLabels(`paymentSuffix.${o.paymentFlow}`)}` : ""}`,
     },
     { icon: IconBriefcase, label: t("type"), value: [tLabels(`employmentType.${o.employmentType}`), category && trade(category)].filter(Boolean).join(" · ") },
   ];

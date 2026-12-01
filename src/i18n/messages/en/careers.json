@@ -30,8 +30,8 @@
     },
     "type": "{type} · {quantity, plural, one {# position} other {# positions}}",
     "toDiscuss": "To be discussed",
-    "amount": "{amount} FCFA",
-    "amountWithSuffix": "{amount} FCFA {suffix}",
+    "amount": "{amount}",
+    "amountWithSuffix": "{amount} {suffix}",
     "until": "Until {date}"
   },
   "apply": {

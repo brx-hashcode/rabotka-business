@@ -130,7 +130,7 @@
     "republishTitle": "Republier l'offre",
     "noOfferLeft": "Votre formule n'a plus d'offre à publier sur cette période.",
     "dateFirst": "Choisissez d'abord une date.",
-    "republishText": "{needsDate, select, yes {Choisissez jusqu'à quand vous acceptez des candidatures : la mission peut commencer aujourd'hui. } other {}}Elle compte comme une offre publiée sur votre formule.",
+    "republishText": "{needsDate, select, yes {Choisissez jusqu'à quand vous acceptez des candidatures : la mission peut commencer aujourd'hui. } other {Vous pouvez fixer une date limite de candidature (facultatif). }}Elle compte comme une offre publiée sur votre formule.",
     "reference": "Réf. {reference}",
     "publishedOn": " · publiée le {date}",
     "applications": "Candidatures",
@@ -141,7 +141,8 @@
     "importDevice": "Importer des CV depuis l'ordinateur",
     "importDeviceHint": "Analysés et classés avec les candidats",
     "importGmail": "Importer des CV depuis Gmail",
-    "importGmailHint": "Les CV reçus par e-mail, classés avec les candidats"
+    "importGmailHint": "Les CV reçus par e-mail, classés avec les candidats",
+    "republishDeadline": "Date limite de candidature (facultatif)"
   },
   "applicants": {
     "tabs": {
@@ -473,9 +474,10 @@
       "country": "Choisissez le pays",
       "city": "Choisissez la ville",
       "questions": "Complétez ou retirez les questions signalées.",
-      "amount": "Entre 1 000 et 1 000 000 FCFA",
+      "amount": "Entre {min} et {max}",
       "flow": "Précisez le rythme de paiement",
-      "future": "Choisissez une date et une heure à venir"
+      "future": "Choisissez une date et une heure à venir",
+      "amountPositive": "Le montant doit être positif"
     },
     "offer": "L'offre",
     "noMoreDrafts": "Plus de rédactions par l'IA{date, select, none {} other { jusqu'au {date}}} : {pack, select, yes {ajoutez un pack de rédactions ou changez de formule} other {changez de formule}} pour en avoir davantage.",
@@ -491,12 +493,10 @@
     "tradePlaceholder": "Choisir le métier",
     "tradeSearch": "Rechercher un métier",
     "typeAndDate": "Type et date",
-    "type": "Type",
     "offerType": "Type d'offre",
     "until": "Candidatures jusqu'au",
     "time": "Heure",
     "datedHint": "Vous acceptez des candidatures jusqu'à ce moment, en général le début de la mission : elle peut commencer aujourd'hui, même dans l'heure. L'heure est facultative.",
-    "openHint": "L'offre reste en ligne jusqu'à ce que vous la clôturiez.",
     "place": "Lieu",
     "onSite": "Sur place",
     "country": "Pays",
@@ -508,7 +508,8 @@
     "addressPlaceholder": "Quartier, rue, repère",
     "positionsAndPay": "Postes et rémunération",
     "quantity": "Nombre de personnes",
-    "amount": "Montant (FCFA)",
+    "amount": "Montant ({currency})",
+    "currency": "Devise",
     "flow": "Rythme de paiement",
     "note": "Note pour les candidats",
     "notePlaceholder": "Tenue, matériel à apporter, horaires…",
@@ -520,7 +521,9 @@
     "missionChoiceHint": "Un travail à une date donnée, confirmé une fois fait",
     "contractChoice": "Contrat",
     "contractChoiceHint": "Vous recrutez, puis vous fermez l'offre",
-    "contractType": "Type de contrat"
+    "contractType": "Type de contrat",
+    "deadline": "Date limite de candidature",
+    "deadlineHint": "Facultatif. À cette date, l'offre ne reçoit plus de candidatures et quitte les recherches ; vous gardez celles déjà reçues et clôturez l'offre vous-même. Sans date, elle reste en ligne jusqu'à ce que vous la clôturiez."
   },
   "ai": {
     "examples": [
@@ -583,7 +586,8 @@
     "pay": "Rémunération",
     "ready": "Prête à publier",
     "toComplete": "À compléter",
-    "notSet": "Non renseigné"
+    "notSet": "Non renseigné",
+    "deadline": "Date limite"
   },
   "edit": {
     "saved": "Offre mise à jour.",
