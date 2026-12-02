@@ -152,11 +152,10 @@ export type OfferInput = {
 
 /**
  * What an offer's pay may be: the currencies it may be in for the job's
- * country (its own and USD), the one in use, and the FCFA bounds the backend
- * converted into it.
+ * country (its own and USD), the one in use, and the FCFA floor the backend
+ * converted into it. There is no ceiling.
  */
-/** `yearlyMax`: the ceiling of a yearly pay (twelve months of `max`). */
-export type AmountRules = { currency: string; min: number; max: number; yearlyMax: number; choices: string[] };
+export type AmountRules = { currency: string; min: number; choices: string[] };
 
 /** `nameEn`: the trade in English, when the admin gave one. */
 export type JobCategory = { id: string; name: string; slug: string; nameEn: string | null };

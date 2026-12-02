@@ -83,3 +83,11 @@ Each deploy reads `BACKEND_URL` and `PORT` from Vault
 (`apps/rabotka-business-develop` / `apps/rabotka-business-production`) and writes
 them to the VPS `.env`. Develop is served at `business-rabotka.<INFRA_DOMAIN>`;
 production at the `PROD_AGENT_DOMAIN` secret.
+
+## Dependency scan
+
+Every deploy, develop and production, runs Trivy on `pnpm-lock.yaml`
+(`.github/actions/dependency-scan`) and stops on a fixable CRITICAL or HIGH
+vulnerability (`TRIVY_FAIL_ON` in the deploy workflows). An advisory accepted
+on purpose goes in `.trivyignore`, with its reason and an `exp:` date. A
+weekly scan of develop posts what it finds to Slack.

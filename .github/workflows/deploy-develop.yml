@@ -2,6 +2,8 @@ name: Build and Deploy — Develop
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Severities that stop the deploy; '' = the dependency scan only reports.
+  TRIVY_FAIL_ON: 'CRITICAL,HIGH'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/rabotka-business
 
@@ -25,6 +27,27 @@ concurrency:
 
 jobs:
   # ───────────────────────────────────────────────────────────────────────────
+  # Dependency scan (Trivy): a fixable vulnerability of a severity listed in
+  # TRIVY_FAIL_ON stops the deploy (.github/actions/dependency-scan). An
+  # advisory accepted on purpose goes in .trivyignore, with its reason.
+  # ───────────────────────────────────────────────────────────────────────────
+  dependency-scan:
+    name: Dependency Scan
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Scan
+        uses: ./.github/actions/dependency-scan
+        with:
+          fail-on: ${{ env.TRIVY_FAIL_ON }}
+
+  # ───────────────────────────────────────────────────────────────────────────
   # JOB 1: Build Docker image and push to GHCR.
   # BACKEND_URL is injected at runtime via .env — src/proxy.ts reads it per
   # request, it is never compiled into the bundle. A single image can therefore
@@ -32,6 +55,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   build-and-push:
     name: Build and Push Image
+    needs: dependency-scan
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
@@ -238,7 +262,7 @@ jobs:
   notify:
     name: Notify Slack
     runs-on: ubuntu-latest
-    needs: [build-and-push, deploy, smoke-test]
+    needs: [dependency-scan, build-and-push, deploy, smoke-test]
     if: always() && github.event.pull_request.merged == true
     permissions: {}
 
