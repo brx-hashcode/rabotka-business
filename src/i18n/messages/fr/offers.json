@@ -474,7 +474,7 @@
       "country": "Choisissez le pays",
       "city": "Choisissez la ville",
       "questions": "Complétez ou retirez les questions signalées.",
-      "amount": "Entre {min} et {max}",
+      "amount": "Au moins {min}",
       "flow": "Précisez le rythme de paiement",
       "future": "Choisissez une date et une heure à venir",
       "amountPositive": "Le montant doit être positif"
