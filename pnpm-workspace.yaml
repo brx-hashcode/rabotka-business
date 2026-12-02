@@ -8,3 +8,13 @@ allowBuilds:
   msw: true
   sharp: true
   unrs-resolver: true
+
+# Versions corrigées forcées sur des dépendances transitives dont le parent
+# épingle une version vulnérable (Trivy bloque le déploiement sinon). Chacune
+# est notée avec son parent : dès que le parent monte de lui-même, l'override
+# devient inutile et doit disparaître.
+overrides:
+  # ws@8.21.3 <- engine.io-client (socket.io-client), qui demande ~8.21.0, même
+  # en 6.6.8. Côté navigateur engine.io prend le WebSocket natif : ws ne sert
+  # que côté serveur (SSR).
+  engine.io-client>ws: ^8.23.0

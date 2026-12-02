@@ -1,5 +1,9 @@
 FROM node:22-alpine AS base
-RUN npm install -g pnpm@9
+# pnpm 11, the version that writes pnpm-lock.yaml. pnpm 9 reads `overrides`
+# only from package.json, so it sees none, while the lockfile records the ones
+# in pnpm-workspace.yaml: `--frozen-lockfile` then fails with
+# ERR_PNPM_LOCKFILE_CONFIG_MISMATCH. pnpm 11 also honours `allowBuilds`.
+RUN npm install -g pnpm@11
 
 FROM base AS deps
 WORKDIR /app
