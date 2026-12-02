@@ -106,17 +106,13 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
     }
     if (d.amount) {
       const n = Number(d.amount);
-      // The bounds are the backend's, in the offer's currency; it checks them
-      // again on save. Before they arrive, any positive pay.
-      // A yearly pay goes up to twelve months of the monthly ceiling.
-      const max = rules ? (d.paymentFlow === "YEARLY" ? rules.yearlyMax : rules.max) : Infinity;
-      if (!Number.isFinite(n) || n <= 0 || (rules && (n < rules.min || n > max))) {
+      // The floor is the backend's, in the offer's currency; it checks it
+      // again on save. Before it arrives, any positive pay. No ceiling.
+      if (!Number.isFinite(n) || n <= 0 || (rules && n < rules.min)) {
         ctx.addIssue({
           code: "custom",
           path: ["amount"],
-          message: rules
-            ? t("amount", { min: formatMoney(rules.min, rules.currency, locale), max: formatMoney(max, rules.currency, locale) })
-            : t("amountPositive"),
+          message: rules ? t("amount", { min: formatMoney(rules.min, rules.currency, locale) }) : t("amountPositive"),
         });
       }
       if (!d.paymentFlow) ctx.addIssue({ code: "custom", path: ["paymentFlow"], message: t("flow") });
