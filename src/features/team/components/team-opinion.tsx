@@ -53,7 +53,7 @@ import { timeAgo } from "#/lib/api/notification-controller";
 import { cn, getInitials } from "#/lib/utils";
 import { timelineLabel } from "../timeline-labels";
 
-const VERDICTS: { v: Verdict; icon: typeof IconMoodHappy; on: string }[] = [
+export const VERDICTS: { v: Verdict; icon: typeof IconMoodHappy; on: string }[] = [
   { v: "YES", icon: IconMoodHappy, on: "bg-chip-green text-chip-green-foreground" },
   { v: "MAYBE", icon: IconMoodNeutral, on: "bg-chip-amber text-chip-amber-foreground" },
   { v: "NO", icon: IconMoodSad, on: "bg-destructive/10 text-destructive" },

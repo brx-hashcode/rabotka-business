@@ -246,6 +246,7 @@ function HostCallArea({
   v,
   inCall,
   ended,
+  endedAt,
   attempt,
   canJoinAsGuest,
   framed,
@@ -262,6 +263,8 @@ function HostCallArea({
   v: VisioJoin | undefined;
   inCall: boolean;
   ended: boolean;
+  /** When it ended, as soon as « Terminer » is pressed. */
+  endedAt: string | null;
   attempt: number;
   canJoinAsGuest: boolean;
   /** The frame still there: in the call, or finishing to leave it. */
@@ -317,7 +320,14 @@ function HostCallArea({
       {call}
       {/* Ended in Rabotka's call: done, the report on its way, a note to add. */}
       {ended && id && v.provider === "hosted" ? (
-        <CallEnded interviewId={id} candidateName={v.candidateName} jobTitle={v.jobTitle} endedAt={v.endedAt} onOpenReport={onReport} />
+        <CallEnded
+          interviewId={id}
+          candidateName={v.candidateName}
+          jobTitle={v.jobTitle}
+          candidate={v.candidate}
+          endedAt={endedAt}
+          onOpenReport={onReport}
+        />
       ) : (
         <Notice v={v} ended={ended} onRejoin={onRejoin} onReport={id ? onReport : undefined} onEnd={id ? onEnd : undefined} />
       )}
@@ -342,10 +352,11 @@ export function InterviewVisioPage({ room }: Readonly<{ room: string }>) {
   const videoPlan = useVideoPlan();
   // Our Jitsi transcribes the call; its sentences go to the « Compte rendu ».
   const captions = useCallCaptions(v?.interviewId ?? undefined, videoPlan.allowed);
-  const [endedNow, setEndedNow] = useState(false);
+  // When « Terminer » was pressed: the end screen's time (the cached join still says not ended).
+  const [endedNow, setEndedNow] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   const onGone = useCallback(() => setGone(true), []);
-  const ended = endedNow || Boolean(v?.endedAt);
+  const ended = Boolean(endedNow ?? v?.endedAt);
   const end = useMutation({
     mutationFn: () => endInterview(v?.interviewId ?? ""),
     // Ended at once, for everyone: no wait on the server to close the call.
@@ -355,7 +366,7 @@ export function InterviewVisioPage({ room }: Readonly<{ room: string }>) {
       } catch {
         // already gone
       }
-      setEndedNow(true);
+      setEndedNow(new Date().toISOString());
       setLeft(true);
       setConfirmEnd(false);
     },
@@ -366,7 +377,7 @@ export function InterviewVisioPage({ room }: Readonly<{ room: string }>) {
     },
     onError: (err) => {
       // Not recorded as ended: « Rejoindre » and « Terminer » stay offered.
-      setEndedNow(false);
+      setEndedNow(null);
       toast.error(friendlyError(err, tv("endFailed")));
     },
   });
@@ -448,6 +459,7 @@ export function InterviewVisioPage({ room }: Readonly<{ room: string }>) {
             v={v}
             inCall={!left && !ended}
             ended={ended}
+            endedAt={endedNow ?? v?.endedAt ?? null}
             attempt={attempt}
             framed={!gone}
             onGone={onGone}

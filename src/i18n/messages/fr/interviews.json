@@ -33,7 +33,7 @@
     "back": "Fermer et revenir aux entretiens",
     "report": "Compte rendu",
     "locked": "Le compte rendu rédigé par IA est inclus dans les formules supérieures. Votre note reste avec l'entretien.",
-    "waiting": "Rédigé automatiquement {when}. Ajoutez une note d'ici là si vous le souhaitez.",
+    "waiting": "Rédigé automatiquement {when}. Il attend la fin de votre note : écrivez ou dictez sans vous presser.",
     "writeNow": "Rédiger maintenant",
     "writing": "Rédaction en cours. Vous serez prévenu par e-mail dès qu'il est prêt : vous pouvez quitter cette page.",
     "ready": "Votre compte rendu est prêt",
@@ -44,9 +44,25 @@
     "failed": "Compte rendu non rédigé",
     "failedLine": "Il n'a pas pu être rédigé.",
     "retry": "Réessayer",
-    "notEnough": "Pas assez d'éléments pour le rédiger : ajoutez une note ci-dessous.",
+    "notEnough": "Pas assez d'éléments pour le rédiger : ajoutez une note.",
     "write": "Rédiger",
-    "progress": "Rédaction du compte rendu"
+    "progress": "Rédaction du compte rendu",
+    "endedAt": "terminé à {time}",
+    "topicLine": "{label} :",
+    "topics": {
+      "strengths": "Points forts",
+      "watch": "Points de vigilance",
+      "availability": "Disponibilité",
+      "salary": "Prétentions",
+      "next": "Suite à donner"
+    },
+    "next": "Ensuite",
+    "openApplication": "Voir la candidature",
+    "scheduleAnother": "Planifier un autre entretien",
+    "verdict": "Votre avis sur le candidat",
+    "verdictLine": "Visible par l'équipe, sur sa candidature.",
+    "verdictFailed": "Votre avis n'a pas pu être enregistré.",
+    "topicUsed": "Déjà dans la note."
   },
   "offered": "Créneau proposé, au choix du candidat",
   "csv": {

@@ -616,6 +616,16 @@ export type InterviewReport = {
 
 /** What the candidate sees behind their private link. */
 /** An interview's video call, inside the app on our own Jitsi, or the public Jitsi room without its secret. */
+/** The interviewed candidate's ids, as on an `Interview`. */
+export type VisioCandidate = {
+  offerId: string | null;
+  applicationId: string | null;
+  externalApplicationId: string | null;
+  cvResumeId: string | null;
+  /** Null for a Rabotka applicant: their e-mail is never shown. */
+  email: string | null;
+};
+
 export type VisioJoin = {
   jobTitle: string;
   /** The language the interview is held in, as the job tells; null or absent when it does not. */
@@ -630,6 +640,8 @@ export type VisioJoin = {
   endedAt?: string | null;
   /** The host only: the « Compte rendu » beside the call. */
   interviewId?: string;
+  /** The host only: who was interviewed, for what comes after the call. Absent from an older backend. */
+  candidate?: VisioCandidate;
   businessLogoUrl?: string | null;
 } & (
   /** Our own Jitsi (visio.hashcode.digital; localhost:8000 in development). */
