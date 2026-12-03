@@ -4,7 +4,8 @@ import type { InterviewReport } from "#/lib/api/types";
 import { createTranslator } from "next-intl";
 
 import { MESSAGES } from "#/i18n/messages";
-import { reportStage, untilText as until, waitProgress } from "./call-ended";
+import { applicationHref, applicationOf, hasTopic, reportStage, untilText as until, waitProgress, withTopic } from "./call-ended";
+import { joinText } from "./interview-report-panel";
 
 const fr = createTranslator({ locale: "fr", messages: MESSAGES.fr, namespace: "interviews.ended" });
 const untilText = (at: string, now: number) => until(at, now, fr);
@@ -46,5 +47,29 @@ describe("the end of the call", () => {
     expect(waitProgress("2026-11-15T10:02:00Z", now)).toBe(0);
     expect(waitProgress("2026-11-15T10:01:00Z", now)).toBe(0.5);
     expect(waitProgress("2026-11-15T09:59:00Z", now)).toBe(1);
+  });
+});
+
+describe("the note after the call", () => {
+  it("adds a heading at the end, ready to type under", () => {
+    expect(withTopic("", "Points forts :")).toBe("Points forts :\n");
+    expect(withTopic("Bon contact.  \n", "Points forts :")).toBe("Bon contact.\n\nPoints forts :\n");
+    expect(hasTopic("Bon contact.\n\nPoints forts :\n", "Points forts :")).toBe(true);
+    expect(hasTopic("Points forts : bon contact", "Points forts :")).toBe(false);
+  });
+
+  it("dictates under a heading without a stray period", () => {
+    expect(joinText("Points forts :\n", "bon contact")).toBe("Points forts :\nBon contact");
+    expect(joinText("Points forts :", "bon contact")).toBe("Points forts : Bon contact");
+    expect(joinText("Bon contact", "dispo en juin")).toBe("Bon contact. Dispo en juin");
+  });
+
+  it("finds the candidate's application and its card on the offer", () => {
+    const c = { offerId: "o1", applicationId: null, externalApplicationId: "e1", cvResumeId: null, email: null };
+    expect(applicationOf(c)).toEqual({ kind: "external", id: "e1" });
+    expect(applicationHref(c)).toBe("/espace/offres/o1?candidature=e1");
+    expect(applicationOf({ ...c, externalApplicationId: null, cvResumeId: "r1" })).toBeNull();
+    expect(applicationHref({ ...c, offerId: null })).toBeNull();
+    expect(applicationOf(undefined)).toBeNull();
   });
 });

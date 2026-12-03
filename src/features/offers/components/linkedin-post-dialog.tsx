@@ -357,7 +357,7 @@ function usePickedImage(): [File | null, (file: File | null) => void, string | n
 }
 
 /** LinkedIn's consent screen in a popup; the callback page tells us how it went. */
-function useLinkedinConnect() {
+export function useLinkedinConnect() {
   const queryClient = useQueryClient();
   const t = useTranslations("offers.linkedin");
   const friendlyError = useFriendlyError();

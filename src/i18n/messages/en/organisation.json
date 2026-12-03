@@ -76,5 +76,17 @@
     "confirmTitle": "Disconnect this mailbox?",
     "confirmText": "You won't be able to pick CVs from it in “CV analysis” any more. Analyses already done are kept, and you can reconnect it at any time.",
     "cancel": "Cancel"
+  },
+  "linkedin": {
+    "title": "LinkedIn",
+    "text": "To post your offers on your LinkedIn from Rabotka, in one click. Each team member connects their own account.",
+    "expired": "Needs reconnecting",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "connectAccount": "Connect your account",
+    "confirmTitle": "Disconnect LinkedIn?",
+    "confirmText": "You won't be able to post your offers on LinkedIn from Rabotka any more. Posts already made stay online, and you can reconnect it at any time.",
+    "cancel": "Cancel",
+    "disconnectFailed": "LinkedIn could not be disconnected."
   }
 }
