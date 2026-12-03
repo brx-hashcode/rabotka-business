@@ -9,6 +9,7 @@ import type { Translator } from "#/i18n/translator";
 import type { CvCriterion, CvExperience } from "#/lib/api/types";
 import { cn } from "#/lib/utils";
 import { PACKS_HREF } from "#/features/subscription/packs";
+import { LOW_FIT } from "#/features/offers/rank-candidates";
 
 /**
  * A CV being read: the selected-chip look, with three dots hopping in turn
@@ -47,7 +48,7 @@ type Band = { level: "high" | "good" | "partial" | "low"; chip: string; ring: st
 export function band(score: number): Band {
   if (score >= 80) return { level: "high", chip: "bg-chip-green text-chip-green-foreground", ring: "text-whatsapp-dark" };
   if (score >= 60) return { level: "good", chip: "bg-brand-lime text-[#0f2414]", ring: "text-whatsapp-dark" };
-  if (score >= 40) return { level: "partial", chip: "bg-chip-amber text-chip-amber-foreground", ring: "text-chip-amber-foreground" };
+  if (score >= LOW_FIT) return { level: "partial", chip: "bg-chip-amber text-chip-amber-foreground", ring: "text-chip-amber-foreground" };
   return { level: "low", chip: "bg-foreground/[0.07] text-muted-foreground", ring: "text-muted-foreground" };
 }
 

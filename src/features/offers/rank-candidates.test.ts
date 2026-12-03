@@ -34,4 +34,26 @@ describe("byFit", () => {
     const before = c("ancienne méthode", 70);
     expect([missing, meets, before].sort(byFit).map((x) => x.name)).toEqual(["ancienne méthode", "avec permis", "sans permis"]);
   });
+
+  it("puts « Peu adapté » after real fits, even with no requirement missing", () => {
+    // A document where nothing could be checked: no requirement known to be
+    // missing. It must not climb above a real CV that misses one.
+    const notACv = { ...c("pas un CV", 0, { createdAt: "2026-11-05T00:00:00Z" }), missing: 0 };
+    const missesOne = { ...c("Fariol", 58), missing: 1 };
+    const fits = { ...c("Glody", 85), missing: 0 };
+    expect([notACv, missesOne, fits].sort(byFit).map((x) => x.name)).toEqual(["Glody", "Fariol", "pas un CV"]);
+  });
+
+  it("keeps the requirements before the score above « Peu adapté »", () => {
+    const missesOne = { ...c("sans permis", 90), missing: 1 };
+    const meets = { ...c("avec permis", 45), missing: 0 };
+    const low = { ...c("peu adapté", 20), missing: 0 };
+    const waiting = c("pas encore noté", null);
+    expect([low, missesOne, waiting, meets].sort(byFit).map((x) => x.name)).toEqual([
+      "avec permis",
+      "sans permis",
+      "peu adapté",
+      "pas encore noté",
+    ]);
+  });
 });
