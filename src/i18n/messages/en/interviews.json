@@ -33,7 +33,7 @@
     "back": "Close and go back to interviews",
     "report": "Report",
     "locked": "The AI-written report is included in higher plans. Your note stays with the interview.",
-    "waiting": "Written automatically {when}. Add a note before then if you like.",
+    "waiting": "Written automatically {when}. It waits until your note is done: take your time typing or dictating.",
     "writeNow": "Write now",
     "writing": "Writing. You'll be notified by email as soon as it's ready: you can leave this page.",
     "ready": "Your report is ready",
@@ -44,9 +44,25 @@
     "failed": "Report not written",
     "failedLine": "It could not be written.",
     "retry": "Try again",
-    "notEnough": "Not enough to write it from: add a note below.",
+    "notEnough": "Not enough to write it from: add a note.",
     "write": "Write",
-    "progress": "Writing the report"
+    "progress": "Writing the report",
+    "endedAt": "ended at {time}",
+    "topicLine": "{label}:",
+    "topics": {
+      "strengths": "Strengths",
+      "watch": "Concerns",
+      "availability": "Availability",
+      "salary": "Salary expectations",
+      "next": "Next step"
+    },
+    "next": "Next",
+    "openApplication": "View the application",
+    "scheduleAnother": "Schedule another interview",
+    "verdict": "Your opinion of the candidate",
+    "verdictLine": "Seen by your team, on their application.",
+    "verdictFailed": "Your opinion could not be saved.",
+    "topicUsed": "Already in the note."
   },
   "offered": "Time offered, candidate's choice",
   "csv": {

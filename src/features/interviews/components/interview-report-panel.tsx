@@ -705,7 +705,12 @@ function SendDialog({
 export function joinText(before: string, added: string): string {
   const a = added.trim();
   if (!a) return before;
-  if (!before.trim()) return a.charAt(0).toUpperCase() + a.slice(1);
+  const cap = a.charAt(0).toUpperCase() + a.slice(1);
+  if (!before.trim()) return cap;
+  // Under a heading (« Points forts : » and a new line): on its line, no period.
+  const tail = before.replace(/[ \t]+$/, "");
+  if (tail.endsWith("\n")) return `${tail}${cap}`;
+  if (tail.endsWith(":")) return `${tail} ${cap}`;
   return `${before.replace(/\s+$/, "")}${/[.!?]$/.test(before.trim()) ? " " : ". "}${a.charAt(0).toUpperCase()}${a.slice(1)}`;
 }
 
