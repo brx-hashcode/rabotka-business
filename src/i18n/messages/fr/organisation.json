@@ -76,5 +76,17 @@
     "confirmTitle": "Déconnecter cette messagerie ?",
     "confirmText": "Vous ne pourrez plus y choisir de CV dans « Analyse de CV ». Les analyses déjà faites sont conservées, et vous pourrez la reconnecter à tout moment.",
     "cancel": "Annuler"
+  },
+  "linkedin": {
+    "title": "LinkedIn",
+    "text": "Pour publier vos offres sur votre LinkedIn depuis Rabotka, en un clic. Chaque membre de l'équipe connecte son propre compte.",
+    "expired": "À reconnecter",
+    "reconnect": "Reconnecter",
+    "disconnect": "Déconnecter",
+    "connectAccount": "Connecter votre compte",
+    "confirmTitle": "Déconnecter LinkedIn ?",
+    "confirmText": "Vous ne pourrez plus publier vos offres sur LinkedIn depuis Rabotka. Les publications déjà faites restent en ligne, et vous pourrez le reconnecter à tout moment.",
+    "cancel": "Annuler",
+    "disconnectFailed": "LinkedIn n'a pas pu être déconnecté."
   }
 }
