@@ -104,6 +104,9 @@
     "placeholder": "Trade, skill, description… e.g. “experienced waitress”",
     "trade": "Trade",
     "allTrades": "All trades",
+    "country": "Country",
+    "ownCountry": "{name} (your country)",
+    "allCountries": "All countries",
     "city": "City",
     "allCities": "All cities",
     "reliability": "Reliability",
@@ -121,7 +124,7 @@
     "count": "{count, plural, one {# profile} other {# profiles}}",
     "unavailable": "Search is unavailable right now.",
     "noMatch": "No profiles match",
-    "noMatchText": "Widen the search: another trade, another city, fewer criteria.",
+    "noMatchText": "Widen the search: another trade, another city, another country, fewer criteria.",
     "loading": "Loading…",
     "more": "See more profiles ({count})"
   }
