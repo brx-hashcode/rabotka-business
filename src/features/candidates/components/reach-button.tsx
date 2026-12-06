@@ -35,8 +35,17 @@ const button = "inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-
  * of the plan after saying so — then shows the details. Obtaining is not for
  * an Évaluateur, who still reads the contacts already held.
  */
-/** `className`: sizing where it stands alone (a page header) rather than in a card. */
-export function ReachButton({ workerId, name, className }: Readonly<{ workerId: string; name: string; className?: string }>) {
+/**
+ * `className`: sizing where it stands alone (a page header) rather than in a card.
+ * `country`: the country filter of the search the worker was found in, which
+ * a profile abroad needs to be reached (`unlockContact`).
+ */
+export function ReachButton({
+  workerId,
+  name,
+  className,
+  country,
+}: Readonly<{ workerId: string; name: string; className?: string; country?: string | null }>) {
   const queryClient = useQueryClient();
   const t = useTranslations("candidates.reach");
   const whyNot = useWhyNot();
@@ -50,7 +59,7 @@ export function ReachButton({ workerId, name, className }: Readonly<{ workerId: 
   const included = applicants.data?.includes(workerId);
 
   const unlock = useMutation({
-    mutationFn: () => unlockWorkerContact(workerId),
+    mutationFn: () => unlockWorkerContact(workerId, country),
     onSuccess: ({ contact, spent }) => {
       // There when the dialog opens, before the list is read again.
       queryClient.setQueryData<ContactedProfile[]>(myContactsKey, (held) =>

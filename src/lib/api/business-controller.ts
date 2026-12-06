@@ -1,5 +1,6 @@
 import { appConfig } from "#/config";
 import { BusinessBaseController } from "./base-controller";
+import { countryParams } from "./candidate-controller";
 import type {
   BusinessStats,
   ContactedProfile,
@@ -80,9 +81,15 @@ class BusinessController extends BusinessBaseController {
     return this.get("/business/me/contacts/applicants");
   }
 
-  /** Reveals a worker: an applicant free with a plan running, a profile from the search on its contacts. */
-  unlockContact(workerId: string): Promise<{ contact: ContactedProfile; spent: boolean }> {
-    return this.post(`/business/me/contacts/${encodeURIComponent(workerId)}`);
+  /**
+   * Reveals a worker: an applicant free with a plan running, a profile from
+   * the search on its contacts. `country`: the search it was found in (another country's code, or
+   * `"all"`). A profile abroad is only reached from a search that asked
+   * for its country — the backend refuses it otherwise.
+   */
+  unlockContact(workerId: string, country?: string | null): Promise<{ contact: ContactedProfile; spent: boolean }> {
+    const query = countryParams(country).toString();
+    return this.post(`/business/me/contacts/${encodeURIComponent(workerId)}${query ? `?${query}` : ""}`);
   }
 
   getSubscription(): Promise<MySubscription> {

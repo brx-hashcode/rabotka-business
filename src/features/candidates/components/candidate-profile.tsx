@@ -4,6 +4,7 @@ import { useTradeName } from "#/lib/api/use-trade-name";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { BadgeCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { IconArrowLeft, IconMapPin, IconPhoto, IconStarFilled, IconZoomIn } from "@tabler/icons-react";
@@ -40,6 +41,9 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
   const trade = useTradeName();
   const locale = useLocale();
   const friendlyError = useFriendlyError();
+  // The search's country filter, when the profile was opened from a search
+  // abroad: reaching the worker needs it (CandidateCard).
+  const country = useSearchParams().get("country");
   const date = (iso: string) => new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { month: "long", year: "numeric" });
   const { data: c, isLoading, error } = useQuery({
     queryKey: ["candidate", workerId],
@@ -131,7 +135,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
   const reach = (
     <div className="flex flex-col gap-3 sm:flex-row">
       <MessageButton workerId={workerId} name={name} />
-      <ReachButton workerId={workerId} name={name} />
+      <ReachButton workerId={workerId} name={name} country={country} />
     </div>
   );
   const figures = (
@@ -231,7 +235,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <Link
-              href="/espace/recherche"
+              href={country ? `/espace/recherche?country=${encodeURIComponent(country)}` : "/espace/recherche"}
               aria-label={t("back")}
               title={t("find")}
               className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground transition-colors hover:text-foreground"
@@ -242,7 +246,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
           </div>
           <div className="flex flex-wrap gap-3">
             <MessageButton workerId={workerId} name={name} className="h-12 flex-none px-6 text-[15px]" />
-            <ReachButton workerId={workerId} name={name} className="h-12 flex-none px-6 text-[15px]" />
+            <ReachButton workerId={workerId} name={name} country={country} className="h-12 flex-none px-6 text-[15px]" />
           </div>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">

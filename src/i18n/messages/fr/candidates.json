@@ -104,6 +104,9 @@
     "placeholder": "Métier, compétence, description… ex. « serveuse expérimentée »",
     "trade": "Métier",
     "allTrades": "Tous les métiers",
+    "country": "Pays",
+    "ownCountry": "{name} (votre pays)",
+    "allCountries": "Tous les pays",
     "city": "Ville",
     "allCities": "Toutes les villes",
     "reliability": "Fiabilité",
@@ -121,7 +124,7 @@
     "count": "{count, plural, one {# profil} other {# profils}}",
     "unavailable": "La recherche est indisponible pour le moment.",
     "noMatch": "Aucun profil ne correspond",
-    "noMatchText": "Élargissez la recherche : un autre métier, une autre ville, moins de critères.",
+    "noMatchText": "Élargissez la recherche : un autre métier, une autre ville, un autre pays, moins de critères.",
     "loading": "Chargement…",
     "more": "Voir plus de profils ({count})"
   }
