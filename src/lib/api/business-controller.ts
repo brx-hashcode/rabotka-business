@@ -144,7 +144,13 @@ export const removeCareersPhoto = controller.removePhoto.bind(controller);
 export const careersPageKey = ["business", "me", "careers-page"] as const;
 
 /** What a business shows of itself on its careers page. */
-export type CareersPage = { coverUrl: string | null; photos: string[]; benefits: string[] };
+export type CareersPage = {
+  coverUrl: string | null;
+  photos: string[];
+  benefits: string[];
+  /** People who confirmed « Recevoir les nouvelles offres ». */
+  alertSubscribers: number;
+};
 export const getMyContacts = controller.getContacts.bind(controller);
 export const unlockWorkerContact = controller.unlockContact.bind(controller);
 export const myContactsKey = ["business", "me", "contacts"] as const;

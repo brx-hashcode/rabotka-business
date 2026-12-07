@@ -19,7 +19,8 @@
     "STARTED": "On mission",
     "END": "Completed",
     "REJECTED": "Declined",
-    "CANCELLED": "Cancelled"
+    "CANCELLED": "Cancelled",
+    "WITHDRAWN": "Withdrawn"
   },
   "employmentType": {
     "MISSION": "Mission",
@@ -60,6 +61,8 @@
     "carrieres": "Careers page",
     "direct": "Direct link",
     "qr": "Poster (QR code)",
+    "alerte": "Job alert",
+    "site": "Your website",
     "importDevice": "Import (computer)",
     "importGmail": "Import (mailbox)"
   },
@@ -97,7 +100,8 @@
     "languages": "Languages",
     "trade": "Trade",
     "reliability": "Reliability",
-    "proximity": "Proximity"
+    "proximity": "Proximity",
+    "answers": "Answers"
   },
   "role": {
     "ADMIN": "Administrator",

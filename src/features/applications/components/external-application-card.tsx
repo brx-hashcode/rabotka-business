@@ -23,6 +23,7 @@ import { AnswerFileLink } from "#/features/offers/components/answer-file-link";
 import type { CvAnalysis } from "#/lib/api/offer-controller";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { scoringBars } from "#/features/cv-screening/components/score-details";
+import { PointsChip } from "#/features/offers/components/points-chip";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
 import {
   analyseExternalApplications,
@@ -63,10 +64,15 @@ const STAGE_STATUS = { new: "PENDING", viewed: "VIEWED", shortlisted: "SHORTLIST
 
 /** Where an application from the public careers page sits among the tabs. */
 export function externalStage(a: Pick<ExternalApplication, "status" | "viewedAt" | "shortlistedAt">): ApplicationStage {
-  if (a.status === "REFUSED") return "closed";
+  if (a.status === "REFUSED" || a.status === "WITHDRAWN") return "closed";
   if (a.status === "RETAINED") return "hired";
   if (a.shortlistedAt) return "shortlisted";
   return a.viewedAt ? "viewed" : "new";
+}
+
+/** The pill's status: « Retirée » apart from a refusal, though both are closed. */
+function externalPill(a: Pick<ExternalApplication, "status" | "viewedAt" | "shortlistedAt">) {
+  return a.status === "WITHDRAWN" ? "WITHDRAWN" : STAGE_STATUS[externalStage(a)];
 }
 
 /** Someone who applied from the public page: their contact comes with it. */
@@ -115,6 +121,8 @@ export function ExternalApplicationCard({
   const [deleting, setDeleting] = useState(false);
   const [deletingCv, setDeletingCv] = useState(false);
   const score = a.analysis?.status === "SCORED" ? a.analysis.score : null;
+  // On the card until a CV analysis speaks for it: its answers' points.
+  const shown = score ?? a.answersScore ?? null;
   // The analysis broke (the model, a timeout), not the file: it can be tried again.
   const analysisFailed = a.analysis?.status === "FAILED";
   // Queued or being read: its score is on its way, nothing to press.
@@ -274,8 +282,8 @@ export function ExternalApplicationCard({
             />
           </label>
         )}
-        {score !== null ? (
-          <ScoreRing score={score} />
+        {shown !== null ? (
+          <ScoreRing score={shown} />
         ) : (
           <Avatar
             className={cn(
@@ -290,7 +298,10 @@ export function ExternalApplicationCard({
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{name}</p>
           <p className="mt-1 flex flex-wrap gap-1.5">
-            {score !== null && <VerdictChip score={score} />}
+            {shown !== null && <VerdictChip score={shown} />}
+            {score === null && shown !== null && (
+              <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("answersScore")}</span>
+            )}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
@@ -305,8 +316,8 @@ export function ExternalApplicationCard({
           )}
         </div>
         {/* Where it stands, in the words and colours of a Rabotka applicant's card. */}
-        <span className={cn("shrink-0 rounded-full px-2.5 py-1 font-medium text-xs", statusClass(STAGE_STATUS[externalStage(a)]))}>
-          {applicationStatusLabel(STAGE_STATUS[externalStage(a)], tLabels)}
+        <span className={cn("shrink-0 rounded-full px-2.5 py-1 font-medium text-xs", statusClass(externalPill(a)))}>
+          {applicationStatusLabel(externalPill(a), tLabels)}
         </span>
       </div>
 
@@ -422,7 +433,10 @@ export function ExternalApplicationCard({
           <p className="font-medium text-sm">{t("answers")}</p>
           {a.answers.map((answer) => (
             <div key={answer.label}>
-              <dt className="text-muted-foreground">{answer.label}</dt>
+              <dt className="flex items-start justify-between gap-2 text-muted-foreground">
+                <span className="min-w-0">{answer.label}</span>
+                <PointsChip points={answer.points} max={answer.maxPoints} />
+              </dt>
               <dd className="font-medium">
                 {answer.fileId ? (
                   <AnswerFileLink fileId={answer.fileId} name={answer.value} label={answer.label} />

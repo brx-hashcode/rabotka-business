@@ -203,8 +203,9 @@ function requireSession(request: NextRequest) {
 }
 
 export const config = {
-  // Pages and the API; never Next's assets, the session routes or files in public/.
+  // Pages and the API; never Next's assets, the session routes or files in public/
+  // (embed.js among them: loaded by other sites, with no session).
   matcher: [
-    "/((?!_next/|session/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|manifest.json|robots.txt|sitemap.xml|fonts/|media/|illustrations/|rabotka-).*)",
+    "/((?!_next/|session/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|manifest.json|robots.txt|sitemap.xml|embed.js|fonts/|media/|illustrations/|rabotka-).*)",
   ],
 };

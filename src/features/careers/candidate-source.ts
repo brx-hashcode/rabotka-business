@@ -1,7 +1,7 @@
 import type { LabelsT } from "#/i18n/translator";
 
 /** Where an outside candidate came from, in words: a name as written, or labels.source.* . */
-const TRANSLATED = new Set(["agent", "carrieres", "direct", "qr"] as const);
+const TRANSLATED = new Set(["agent", "alerte", "carrieres", "direct", "qr", "site"] as const);
 const LABEL: Record<string, string> = {
   rabotka: "Rabotka",
   google: "Google",
@@ -26,7 +26,7 @@ export function sourceLabel(source: string, t: LabelsT): string {
   // A CV the business imported into the offer itself.
   if (source === "import-device") return t("source.importDevice");
   if (source === "import-gmail") return t("source.importGmail");
-  if ((TRANSLATED as Set<string>).has(source)) return t(`source.${source as "agent" | "carrieres" | "direct" | "qr"}`);
+  if ((TRANSLATED as Set<string>).has(source)) return t(`source.${source as "agent" | "alerte" | "carrieres" | "direct" | "qr" | "site"}`);
   return LABEL[source] ?? source.charAt(0).toUpperCase() + source.slice(1);
 }
 

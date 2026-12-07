@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { MESSAGES } from "#/i18n/messages";
 import type { RulesScore } from "#/lib/api/offer-controller";
-import { rulesBars } from "./rules-score";
+import { rulesBars, type RulesLabel } from "./rules-score";
 
 const fr = createTranslator({ locale: "fr", messages: MESSAGES.fr, namespace: "offers.rules" });
 const en = createTranslator({ locale: "en", messages: MESSAGES.en, namespace: "offers.rules" });
 const labels = createTranslator({ locale: "fr", messages: MESSAGES.fr, namespace: "labels" });
-const label = (k: "trade" | "experience" | "proximity" | "reliability") => labels(`criterion.${k}`);
+const label = (k: RulesLabel) => labels(`criterion.${k}`);
 const number = (n: number) => n.toLocaleString("fr-FR");
 
 const rules: RulesScore = {
@@ -23,6 +23,18 @@ const rules: RulesScore = {
 };
 
 describe("rulesBars", () => {
+  it("shows « Réponses » only when the offer scores its questions", () => {
+    const scored = { ...rules, parts: [...rules.parts, { key: "answers" as const, mark: 70, weight: 30 }] };
+    expect(rulesBars(scored, fr, label, number).at(-1)).toEqual({
+      key: "answers",
+      label: "Réponses",
+      value: 70,
+      detail: "70/100 aux questions notées",
+    });
+    const unscored = { ...rules, parts: [...rules.parts, { key: "answers" as const, mark: null, weight: 30 }] };
+    expect(rulesBars(unscored, fr, label, number).map((b) => b.key)).not.toContain("answers");
+  });
+
   it("gives each criterion its mark and the fact it rests on", () => {
     expect(rulesBars(rules, fr, label, number)).toEqual([
       { key: "trade", label: "Métier", value: 100, detail: "A le métier de l’offre" },

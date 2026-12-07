@@ -150,7 +150,9 @@
     "analysed": "CV analysé",
     "analysedScore": "CV analysé : {score}/100",
     "shortlisted": "Présélectionné",
-    "shortlistedBy": "Présélectionné par {who}"
+    "shortlistedBy": "Présélectionné par {who}",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
   },
   "opinion": {
     "button": "Avis de l'équipe",
@@ -175,6 +177,8 @@
     "team": "L'équipe",
     "noOpinion": "Personne n'a encore donné son avis.",
     "noteHint": "⌘ / Ctrl + Entrée pour ajouter",
-    "noHistory": "Rien pour l'instant."
+    "noHistory": "Rien pour l'instant : chaque étape du candidat s'affichera ici.",
+    "showAll": "Tout afficher ({count})",
+    "showLess": "Afficher moins"
   }
 }

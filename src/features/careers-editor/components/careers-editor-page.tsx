@@ -7,6 +7,7 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  IconBell,
   IconCircleCheckFilled,
   IconCircleDashed,
   IconCopy,
@@ -37,6 +38,7 @@ import {
   uploadCareersCover,
   type CareersPage,
 } from "#/lib/api/business-controller";
+import { embedSnippet } from "#/features/careers/embed";
 import { getCareersCompany } from "#/lib/api/careers-controller";
 import { copyText } from "#/lib/clipboard";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -243,7 +245,13 @@ function Editor({ business, slug }: Readonly<{ business: MyBusiness; slug: strin
                 )
               }
             />
+            <p className="flex items-center gap-2 px-1 text-muted-foreground text-sm">
+              <IconBell className="size-4 shrink-0" />
+              {t("alertSubscribers", { count: data.alertSubscribers ?? 0 })}
+            </p>
           </Section>
+
+          <EmbedSection origin={origin} slug={slug} />
 
           <CoverSection
             coverUrl={data.coverUrl}
@@ -419,6 +427,40 @@ function DistributeSwitch({
         </span>
       </span>
     </button>
+  );
+}
+
+/** « Intégrer à votre site »: the code that shows the open offers on the business's own site. */
+function EmbedSection({ origin, slug }: Readonly<{ origin: string; slug: string }>) {
+  const t = useTranslations("careersEditor.embed");
+  const whyNot = useWhyNot();
+  // Empty while rendering on the server: the address is the browser's.
+  const code = origin ? embedSnippet(origin, slug) : "";
+  return (
+    <Section
+      id="integrer"
+      title={t("title")}
+      hint={t("hint")}
+      aside={
+        <button
+          type="button"
+          disabled={!code}
+          title={whyNot([!code, "loading"])}
+          onClick={async () => {
+            if (await copyText(code)) toast.success(t("copied"));
+            else toast.error(t("copyFailed"));
+          }}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 font-medium text-sm text-white disabled:opacity-40"
+        >
+          <IconCopy className="size-4" />
+          {t("copy")}
+        </button>
+      }
+    >
+      <pre className="overflow-x-auto whitespace-pre rounded-2xl bg-page p-4 font-mono text-xs leading-relaxed">
+        <code>{code || " "}</code>
+      </pre>
+    </Section>
   );
 }
 

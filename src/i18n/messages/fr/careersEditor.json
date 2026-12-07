@@ -81,5 +81,13 @@
       "Tenue fournie",
       "Télétravail"
     ]
-  }
+  },
+  "embed": {
+    "title": "Intégrer à votre site",
+    "hint": "Vos offres ouvertes, à jour, sur votre propre site : collez ce code là où la liste doit paraître.",
+    "copy": "Copier le code",
+    "copied": "Code copié.",
+    "copyFailed": "Le code n'a pas pu être copié."
+  },
+  "alertSubscribers": "{count, plural, =0 {Personne ne reçoit encore vos nouvelles offres par e-mail.} one {# personne reçoit vos nouvelles offres par e-mail.} other {# personnes reçoivent vos nouvelles offres par e-mail.}}"
 }

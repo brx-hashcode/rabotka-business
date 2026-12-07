@@ -89,7 +89,9 @@
     "deleteCv": "Supprimer le CV",
     "deleteCvReading": "Une fois l'analyse terminée",
     "cvRemoved": "CV supprimé",
-    "cvRemovedByTeam": "CV supprimé par votre équipe"
+    "cvRemovedByTeam": "CV supprimé par votre équipe",
+    "points": "{points}/{max} pts",
+    "answersScore": "Score des réponses"
   },
   "answerFile": {
     "photo": "Photo",
@@ -224,7 +226,8 @@
     "pay": "Rémunération",
     "toDiscuss": "À discuter avec le candidat",
     "type": "Type et métier",
-    "choiceOptions": " : {options}"
+    "choiceOptions": " : {options}",
+    "scored": "Notée · {max} pts max"
   },
   "questions": {
     "kind": {
@@ -306,7 +309,21 @@
     "required": "Obligatoire",
     "alwaysAsked": "Une question éliminatoire est toujours posée",
     "knockout": "Éliminatoire",
-    "add": "Ajouter une question"
+    "add": "Ajouter une question",
+    "scored": "Noter les réponses",
+    "scoredHint": "Chaque réponse rapporte de 0 à 10 points. Le candidat ne les voit pas.",
+    "pointsTitle": "Points de chaque réponse",
+    "pts": "pts",
+    "pointsFor": "Points pour « {answer} »",
+    "fromValue": "À partir de",
+    "byDate": "Au plus tard le",
+    "stepMinimum": "Minimum du palier {n}",
+    "stepDate": "Date du palier {n}",
+    "stepPoints": "Points du palier {n}",
+    "removeStep": "Retirer le palier {n}",
+    "addStep": "Ajouter un palier",
+    "stepsNumberHint": "La réponse prend les points du plus haut palier qu’elle atteint, 0 en dessous du premier.",
+    "stepsDateHint": "La réponse prend les points du palier le plus tôt qu’elle respecte, 0 après la dernière date."
   },
   "actions": {
     "short": {
@@ -716,6 +733,10 @@
     "reliability": {
       "none": "Pas encore d’historique sur Rabotka",
       "known": "Fiabilité {reliability}/100{ratings, plural, =0 {} one {, {rating}/5 sur # avis} other {, {rating}/5 sur # avis}}"
+    },
+    "answers": {
+      "none": "Les questions de l’offre ne sont pas notées",
+      "some": "{score}/100 aux questions notées"
     }
   }
 }
