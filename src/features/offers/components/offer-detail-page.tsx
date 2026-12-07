@@ -54,6 +54,7 @@ import { Bone, RowsSkeleton, TilesSkeleton } from "#/components/page-skeletons";
 import { ExternalApplicationCard, externalStage, recruiting } from "#/features/applications/components/external-application-card";
 import { offersFull } from "#/features/subscription/offers-quota";
 import { CandidateCard } from "#/features/candidates/components/candidate-card";
+import { ApplicantLinkedinChip, LinkedinBadge } from "#/features/candidates/components/applicant-linkedin";
 import { CvCompareSheet } from "#/features/cv-screening/components/cv-compare-sheet";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
@@ -1212,6 +1213,7 @@ function ApplicantRow({
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="truncate font-medium group-hover:underline">{name}</span>
+              <LinkedinBadge url={a.worker.linkedinUrl} name={name} />
               {score !== null && <VerdictChip score={score} />}
               {a.cvRemoved && (
                 <span className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs">
@@ -1253,6 +1255,7 @@ function ApplicantRow({
             <IconChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
           </button>
         )}
+        <ApplicantLinkedinChip url={a.worker.linkedinUrl} name={name} />
         {a.newerCv && recruiting && <ReanalyseButton offerId={offerId} applicationId={a.applicationId} />}
         <ApplicantCvAnalysis jobTitle={jobTitle} name={name} analysis={a.analysis ?? null} removed={!!a.cvRemoved} />
         <ApplicationActions applicant={a} name={name} recruiting={recruiting} hideChat />
