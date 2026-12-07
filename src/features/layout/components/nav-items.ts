@@ -1,21 +1,21 @@
 import {
-  IconAlertCircle,
-  IconBookmark,
-  IconBriefcase,
-  IconBuilding,
-  IconCalendarCheck,
-  IconCalendarTime,
-  IconCreditCard,
-  IconFileInvoice,
-  IconFileSearch,
-  IconLayoutDashboard,
-  IconMessageCircle,
-  IconSearch,
-  IconUsers,
-  IconUsersGroup,
-  IconWorldWww,
+  BookmarkSimpleIcon,
+  BriefcaseIcon,
+  BuildingsIcon,
+  CalendarCheckIcon,
+  CalendarDotsIcon,
+  ChatCircleDotsIcon,
+  CreditCardIcon,
+  FileMagnifyingGlassIcon,
+  GlobeHemisphereWestIcon,
+  LifebuoyIcon,
+  MagnifyingGlassIcon,
+  ReceiptIcon,
+  SquaresFourIcon,
+  UserListIcon,
+  UsersThreeIcon,
   type Icon,
-} from "@tabler/icons-react";
+} from "@phosphor-icons/react";
 
 import type { Messages } from "#/i18n/messages";
 
@@ -25,6 +25,7 @@ export type NavKey = keyof Messages["layout"]["nav"];
 export type NavItem = {
   label: NavKey;
   href: string;
+  /** Phosphor: duotone in the menu, filled on the page one is on. */
   icon: Icon;
   /** Shown greyed with « Bientôt » until the page exists. */
   soon?: boolean;
@@ -42,40 +43,40 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: null,
     items: [
-      { label: "dashboard", href: "/espace", icon: IconLayoutDashboard },
-      { label: "messages", href: "/espace/discussions", icon: IconMessageCircle },
+      { label: "dashboard", href: "/espace", icon: SquaresFourIcon },
+      { label: "messages", href: "/espace/discussions", icon: ChatCircleDotsIcon },
     ],
   },
   {
     title: "recruitment",
     items: [
-      { label: "offers", href: "/espace/offres", icon: IconBriefcase },
-      { label: "careersPage", href: "/espace/page-carrieres", icon: IconWorldWww },
-      { label: "applications", href: "/espace/candidatures", icon: IconUsers },
-      { label: "interviews", href: "/espace/entretiens", icon: IconCalendarTime },
-      { label: "missions", href: "/espace/missions", icon: IconCalendarCheck },
+      { label: "offers", href: "/espace/offres", icon: BriefcaseIcon },
+      { label: "careersPage", href: "/espace/page-carrieres", icon: GlobeHemisphereWestIcon },
+      { label: "applications", href: "/espace/candidatures", icon: UserListIcon },
+      { label: "interviews", href: "/espace/entretiens", icon: CalendarDotsIcon },
+      { label: "missions", href: "/espace/missions", icon: CalendarCheckIcon },
     ],
   },
   {
     title: "profiles",
     items: [
-      { label: "search", href: "/espace/recherche", icon: IconSearch },
-      { label: "pool", href: "/espace/vivier", icon: IconBookmark },
-      { label: "cvAnalysis", href: "/espace/analyse-cv", icon: IconFileSearch },
+      { label: "search", href: "/espace/recherche", icon: MagnifyingGlassIcon },
+      { label: "pool", href: "/espace/vivier", icon: BookmarkSimpleIcon },
+      { label: "cvAnalysis", href: "/espace/analyse-cv", icon: FileMagnifyingGlassIcon },
     ],
   },
   {
     title: "account",
     items: [
-      { label: "organisation", href: "/espace/organisation", icon: IconBuilding },
-      { label: "team", href: "/espace/equipe", icon: IconUsersGroup },
-      { label: "subscription", href: "/espace/abonnement", icon: IconCreditCard },
-      { label: "invoices", href: "/espace/factures", icon: IconFileInvoice },
+      { label: "organisation", href: "/espace/organisation", icon: BuildingsIcon },
+      { label: "team", href: "/espace/equipe", icon: UsersThreeIcon },
+      { label: "subscription", href: "/espace/abonnement", icon: CreditCardIcon },
+      { label: "invoices", href: "/espace/factures", icon: ReceiptIcon },
     ],
   },
   {
     title: null,
-    items: [{ label: "help", href: "/espace/reclamations", icon: IconAlertCircle }],
+    items: [{ label: "help", href: "/espace/reclamations", icon: LifebuoyIcon }],
   },
 ];
 

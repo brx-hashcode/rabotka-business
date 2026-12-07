@@ -120,6 +120,8 @@ export type OfferApplicant = {
     lastName: string;
     avatarUrl: string | null;
     reliabilityScore: number | null;
+    /** The candidate's public LinkedIn profile, sent with every application. */
+    linkedinUrl: string | null;
   };
 };
 
@@ -243,6 +245,7 @@ class OfferController extends BusinessBaseController {
           lastName: String(w.last_name ?? ""),
           avatarUrl: str(w.avatar_url),
           reliabilityScore: w.reliability_score == null ? null : Number(w.reliability_score),
+          linkedinUrl: str(w.linkedin_url),
         },
       };
     });
@@ -271,6 +274,7 @@ class OfferController extends BusinessBaseController {
             lastName: String(w.last_name ?? ""),
             avatarUrl: str(w.avatar_url),
             reliabilityScore: w.reliability_score == null ? null : Number(w.reliability_score),
+            linkedinUrl: str(w.linkedin_url),
           },
           offer: {
             id: String(o.id ?? ""),

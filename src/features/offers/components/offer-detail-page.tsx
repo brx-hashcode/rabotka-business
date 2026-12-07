@@ -54,6 +54,7 @@ import { Bone, RowsSkeleton, TilesSkeleton } from "#/components/page-skeletons";
 import { ExternalApplicationCard, externalStage, recruiting } from "#/features/applications/components/external-application-card";
 import { offersFull } from "#/features/subscription/offers-quota";
 import { CandidateCard } from "#/features/candidates/components/candidate-card";
+import { ApplicantLinkedinChip, LinkedinBadge } from "#/features/candidates/components/applicant-linkedin";
 import { CvCompareSheet } from "#/features/cv-screening/components/cv-compare-sheet";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
@@ -112,7 +113,7 @@ import { useConfirmedShortlist } from "../use-shortlist";
 import { BulkRefuseDialog } from "./bulk-refuse-dialog";
 import { BulkMessageDialog } from "#/features/messages/components/bulk-message-dialog";
 import { OfferBoard } from "./offer-board";
-import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useGmailImport } from "./import-cvs";
+import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
 import { OfferDescriptionCard } from "./offer-description-card";
 import { linkedinOffer } from "../linkedin-post";
@@ -175,9 +176,9 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [republishing, setRepublishing] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
-  // « Importer des CV »: from the computer (a dialog), or from Gmail (its mail sheet).
+  // « Importer des CV »: from the computer (a dialog), or from the mailbox (its mail sheet).
   const [importing, setImporting] = useState(false);
-  const gmail = useGmailImport(id);
+  const mailImport = useMailImport(id);
   const cvRoom = useCvRoom();
   const [newDate, setNewDate] = useState("");
 
@@ -335,16 +336,15 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                     ...(hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED")
                       ? [
                           { key: "import", label: t("importDevice"), icon: IconFileUpload, onSelect: () => setImporting(true), hint: t("importDeviceHint") },
-                          ...(gmail.available
+                          ...(mailImport.available
                             ? [
                                 {
                                   key: "import-gmail",
-                                  label: t("importGmail"),
+                                  label: t("importMail"),
                                   icon: IconMail,
                                   // No CV left to read them with: the dialog says why, rather than a mailbox to pick from for nothing.
-                                  onSelect: () => (cvRoom.room === 0 ? setImporting(true) : gmail.start()),
-                                  hint: t("importGmailHint"),
-                                  disabled: gmail.connecting,
+                                  onSelect: () => (cvRoom.room === 0 ? setImporting(true) : mailImport.start()),
+                                  hint: t("importMailHint"),
                                 },
                               ]
                             : []),
@@ -419,7 +419,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
       />
 
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
-      {gmail.sheet}
+      {mailImport.sheet}
 
       <ActionDialog
         open={confirmClose}
@@ -1212,6 +1212,7 @@ function ApplicantRow({
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="truncate font-medium group-hover:underline">{name}</span>
+              <LinkedinBadge url={a.worker.linkedinUrl} name={name} />
               {score !== null && <VerdictChip score={score} />}
               {a.cvRemoved && (
                 <span className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs">
@@ -1253,6 +1254,7 @@ function ApplicantRow({
             <IconChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
           </button>
         )}
+        <ApplicantLinkedinChip url={a.worker.linkedinUrl} name={name} />
         {a.newerCv && recruiting && <ReanalyseButton offerId={offerId} applicationId={a.applicationId} />}
         <ApplicantCvAnalysis jobTitle={jobTitle} name={name} analysis={a.analysis ?? null} removed={!!a.cvRemoved} />
         <ApplicationActions applicant={a} name={name} recruiting={recruiting} hideChat />

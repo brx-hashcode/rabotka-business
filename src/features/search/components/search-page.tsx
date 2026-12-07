@@ -13,8 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#
 import { CardGridSkeleton } from "#/components/page-skeletons";
 import { CandidateCard } from "#/features/candidates/components/candidate-card";
 import { useCities } from "#/hooks/use-geo";
-import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
-import { findCandidates, getSuggestedCandidates, type CandidateFilters } from "#/lib/api/candidate-controller";
+import { getMyBusiness, getMySubscription, myBusinessKey, mySubscriptionKey } from "#/lib/api/business-controller";
+import {
+  ALL_COUNTRIES,
+  findCandidates,
+  getSuggestedCandidates,
+  type CandidateFilters,
+} from "#/lib/api/candidate-controller";
+import { getBusinessCatalog } from "#/lib/api/signup-controller";
 import { INTL_LOCALE } from "#/i18n/config";
 import { httpStatusOf } from "#/lib/api/friendly-error";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -41,27 +47,40 @@ function useDebounced<T>(value: T, ms = 350): T {
  * Recherche: every verified worker, by what they do and where — the client
  * app's worker search, with its filters. Suggestions ranked for the business
  * while nothing is asked. Reaching someone spends one contact of the plan.
- * Every filter lives in the URL (`?q&categoryId&city&minReliability&minRating`),
+ * Every filter lives in the URL (`?q&categoryId&city&minReliability&minRating&country`),
  * so an offer can open it preset and a reload keeps it.
+ *
+ * The business's own country by default; another one, or every one, only
+ * when asked (`country`). Reaching a profile abroad carries that choice
+ * (CandidateCard), as the backend refuses it otherwise.
  */
 export function SearchPage() {
   const t = useTranslations("candidates.search");
   const whyNot = useWhyNot();
   const locale = useLocale();
   const friendlyError = useFriendlyError();
-  const [{ q, categoryId, city, minReliability, minRating }, setFilters] = useQueryStates({
+  const [{ q, categoryId, city, minReliability, minRating, country }, setFilters] = useQueryStates({
     q: parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }),
     categoryId: parseAsString.withDefault(ANY),
     city: parseAsString.withDefault(ANY),
     minReliability: parseAsString.withDefault(ANY),
     minRating: parseAsString.withDefault(ANY),
+    country: parseAsString.withDefault(""),
   });
   const set = (key: "categoryId" | "city" | "minReliability" | "minRating") => (value: string) =>
     void setFilters({ [key]: value });
 
   const categories = useQuery({ queryKey: ["job-categories"], queryFn: getJobCategories, staleTime: Infinity });
   const trade = useTradeName();
-  const cities = useCities("CG");
+  const business = useQuery({ queryKey: myBusinessKey, queryFn: getMyBusiness });
+  // The countries Rabotka Business is open in: where there are profiles to find.
+  const catalog = useQuery({ queryKey: ["business-catalog"], queryFn: () => getBusinessCatalog(), staleTime: Infinity });
+  const own = business.data?.countryCode ?? "";
+  // Their own country, said as such, is the same as no filter.
+  const abroad = country !== "" && country !== own ? country : undefined;
+  const cities = useCities(abroad === ALL_COUNTRIES ? "" : (abroad ?? own));
+  const others = (catalog.data?.countries ?? []).filter((c) => c.code !== own);
+  const ownName = business.data?.countryName ?? catalog.data?.countries.find((c) => c.code === own)?.name;
   const sub = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
 
   const filters: CandidateFilters = {
@@ -70,6 +89,7 @@ export function SearchPage() {
     city: city === ANY ? undefined : city,
     minReliability: minReliability === ANY ? undefined : Number(minReliability),
     minRating: minRating === ANY ? undefined : Number(minRating),
+    country: abroad,
   };
   const asking = Object.values(filters).some((v) => v !== undefined && v !== "");
 
@@ -133,7 +153,39 @@ export function SearchPage() {
                 className="h-12 rounded-full border-0 bg-page pl-12 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ink/10"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1fr_auto]">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1fr_1fr_auto]">
+              {/* A city belongs to one country: changing it clears the city,
+                  which sits right after it. */}
+              <Select value={abroad ?? ""} onValueChange={(v) => void setFilters({ country: v === own ? "" : v, city: null })}>
+                <SelectTrigger aria-label={t("country")} className={trigger}>
+                  <SelectValue placeholder={ownName ? t("ownCountry", { name: ownName }) : t("country")} />
+                </SelectTrigger>
+                <SelectContent position="popper" sideOffset={8} className="max-h-80">
+                  {own && <SelectItem value={own}>{t("ownCountry", { name: ownName ?? own })}</SelectItem>}
+                  {others.map((c) => (
+                    <SelectItem key={c.code} value={c.code}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value={ALL_COUNTRIES}>{t("allCountries")}</SelectItem>
+                </SelectContent>
+              </Select>
+              {/* A city is in one country: no city filter across them all. */}
+              {abroad !== ALL_COUNTRIES && (
+                <Select value={city} onValueChange={set("city")}>
+                  <SelectTrigger aria-label={t("city")} className={trigger}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper" sideOffset={8} className="max-h-80">
+                    <SelectItem value={ANY}>{t("allCities")}</SelectItem>
+                    {(cities.data ?? []).map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               <Select value={categoryId} onValueChange={set("categoryId")}>
                 <SelectTrigger aria-label={t("trade")} className={trigger}>
                   <SelectValue />
@@ -143,19 +195,6 @@ export function SearchPage() {
                   {(categories.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {trade(c.name)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={city} onValueChange={set("city")}>
-                <SelectTrigger aria-label={t("city")} className={trigger}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" sideOffset={8} className="max-h-80">
-                  <SelectItem value={ANY}>{t("allCities")}</SelectItem>
-                  {(cities.data ?? []).map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -235,7 +274,7 @@ export function SearchPage() {
             ) : (
               <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {items.map((c) => (
-                  <CandidateCard key={c.id} candidate={c} />
+                  <CandidateCard key={c.id} candidate={c} country={abroad} />
                 ))}
               </ul>
             )}

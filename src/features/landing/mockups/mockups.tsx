@@ -90,7 +90,7 @@ export function HeroMockup() {
         </div>
       </MockupFrame>
       <FloatCard className="-bottom-1 left-4 hidden items-center gap-3 sm:flex">
-        <ProviderTile provider="gmail" className="size-9" />
+        <ProviderTile className="size-9" />
         <div>
           <p className="font-medium text-xs">{m.gmail}</p>
           <p className="text-[11px] text-muted-foreground">{m.gmailAddress}</p>
@@ -159,12 +159,12 @@ function CvMockup() {
         <p className="font-medium text-xs">{m.fromMailbox}</p>
         {(
           [
-            ["gmail", "CV_Grace_Loubaki.pdf"],
-            ["gmail", "CV Kiminou.docx"],
+            [null, "CV_Grace_Loubaki.pdf"],
+            [null, "CV Kiminou.docx"],
           ] as const
         ).map(([p, f]) => (
           <div key={f} className="flex items-center gap-2 rounded-xl bg-page p-2">
-            <ProviderTile provider={p} className="size-7 rounded-lg [&>svg]:size-4" />
+            <ProviderTile service={p} className="size-7 rounded-lg [&>svg]:size-4" />
             <span className="truncate text-[11px]">{f}</span>
             <IconCheck className="ml-auto size-3.5 shrink-0 text-whatsapp-dark" />
           </div>

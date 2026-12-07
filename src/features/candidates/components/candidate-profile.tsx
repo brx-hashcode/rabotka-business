@@ -4,24 +4,25 @@ import { useTradeName } from "#/lib/api/use-trade-name";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { BadgeCheck } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { IconArrowLeft, IconMapPin, IconPhoto, IconStarFilled, IconZoomIn } from "@tabler/icons-react";
+import { IconArrowLeft, IconBrandLinkedinFilled, IconBriefcase, IconFileText, IconMapPin, IconPhoto, IconStarFilled, IconZoomIn } from "@tabler/icons-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Skeleton } from "#/components/ui/skeleton";
 import { ProfileSkeleton } from "#/components/page-skeletons";
-import { getCandidate, getCandidatePortfolio } from "#/lib/api/candidate-controller";
+import { getCandidate, getCandidateCv, getCandidatePortfolio } from "#/lib/api/candidate-controller";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { ImageGallerySheet } from "#/components/image-gallery-sheet";
 import { KeepButton } from "#/features/talents/components/keep-button";
-import { CandidateCvSection } from "./candidate-cv";
+import { CandidateCvSection, candidateCvKey } from "./candidate-cv";
 import { MessageButton } from "./message-button";
 import { ReachButton } from "./reach-button";
 import { SafeImage } from "#/components/safe-image";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { formatRating } from "#/i18n/format";
-import { getInitials } from "#/lib/utils";
+import { cn, getInitials } from "#/lib/utils";
 
 /**
  * A worker as an employer may see them, entirely in the space: who they are,
@@ -37,9 +38,13 @@ import { getInitials } from "#/lib/utils";
 export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: string; asPage?: boolean }>) {
   const Title = asPage ? "h1" : "h2";
   const t = useTranslations("candidates.profile");
+  const tLinkedin = useTranslations("candidates.linkedin");
   const trade = useTradeName();
   const locale = useLocale();
   const friendlyError = useFriendlyError();
+  // The search's country filter, when the profile was opened from a search
+  // abroad: reaching the worker needs it (CandidateCard).
+  const country = useSearchParams().get("country");
   const date = (iso: string) => new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { month: "long", year: "numeric" });
   const { data: c, isLoading, error } = useQuery({
     queryKey: ["candidate", workerId],
@@ -49,6 +54,11 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
     queryKey: ["candidate-portfolio", c?.portfolioSlug],
     queryFn: () => getCandidatePortfolio(c!.portfolioSlug!),
     enabled: !!c?.portfolioSlug,
+  });
+  // Same key as CandidateCvSection: one request, and the section's own state.
+  const cvQuery = useQuery({
+    queryKey: candidateCvKey(workerId),
+    queryFn: () => getCandidateCv(workerId),
   });
   const [viewer, setViewer] = useState<{ images: string[]; index: number; title: string } | null>(null);
 
@@ -77,7 +87,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
 
   const header = (
     <>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex items-start gap-4 sm:gap-5">
         {/* The photo opens large, in the same viewer as the « Réalisations ». */}
         {c.avatarUrl ? (
           <button
@@ -86,7 +96,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
             aria-label={t("photoOf", { name })}
             className="group relative shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Avatar className="size-20 rounded-2xl">
+            <Avatar className={cn("rounded-2xl", asPage ? "size-20 sm:size-24" : "size-20")}>
               <AvatarImage src={c.avatarUrl} alt="" className="object-cover transition-transform duration-200 group-hover:scale-105" />
               <AvatarFallback className="rounded-2xl bg-brand-lime font-semibold text-[#0f2414] text-xl">
                 {getInitials(name)}
@@ -97,28 +107,50 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
             </span>
           </button>
         ) : (
-          <Avatar className="size-20 rounded-2xl">
+          <Avatar className={cn("rounded-2xl", asPage ? "size-20 sm:size-24" : "size-20")}>
             <AvatarFallback className="rounded-2xl bg-brand-lime font-semibold text-[#0f2414] text-xl">
               {getInitials(name)}
             </AvatarFallback>
           </Avatar>
         )}
-        <div className="min-w-0 flex-1 space-y-1">
-          {/* On the page the name is the title row's h1, above the card. */}
-          {!asPage && <Title className="truncate font-semibold text-2xl tracking-tight">{name}</Title>}
-          {/* As the client app: only when verified — a pending or refused
-              review is never shown to employers. */}
-          {c.isVerified && (
-            <span className="inline-flex items-center gap-1 font-medium text-whatsapp text-xs">
-              <BadgeCheck className="size-3.5" />
-              {t("verified")}
-            </span>
-          )}
-          {c.categoryName && <p className="text-muted-foreground">{trade(c.categoryName)}</p>}
-          {location && (
-            <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
-              <IconMapPin className="size-4" />
-              {location}
+        <div className="min-w-0 flex-1 space-y-2">
+          {/* The name, and right after it what speaks for them. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Title className={cn("min-w-0 break-words font-semibold tracking-tight", asPage ? "text-3xl" : "text-2xl")}>
+              {name}
+            </Title>
+            {/* As the client app: only when verified — a pending or refused
+                review is never shown to employers. */}
+            {c.isVerified && (
+              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-whatsapp/10 px-2.5 font-medium text-whatsapp-dark text-xs dark:text-whatsapp">
+                <BadgeCheck className="size-3.5" />
+                {t("verified")}
+              </span>
+            )}
+            {c.hasLinkedin && (
+              <span
+                title={tLinkedin("has")}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#0a66c2]/10 px-2.5 font-medium text-[#0a66c2] text-xs dark:bg-[#70b5f9]/15 dark:text-[#70b5f9]"
+              >
+                <IconBrandLinkedinFilled className="size-3.5" />
+                {tLinkedin("badge")}
+              </span>
+            )}
+          </div>
+          {(c.categoryName || location) && (
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground text-sm">
+              {c.categoryName && (
+                <span className="inline-flex items-center gap-1.5">
+                  <IconBriefcase className="size-4 shrink-0" />
+                  {trade(c.categoryName)}
+                </span>
+              )}
+              {location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <IconMapPin className="size-4 shrink-0" />
+                  {location}
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -131,7 +163,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
   const reach = (
     <div className="flex flex-col gap-3 sm:flex-row">
       <MessageButton workerId={workerId} name={name} />
-      <ReachButton workerId={workerId} name={name} />
+      <ReachButton workerId={workerId} name={name} country={country} />
     </div>
   );
   const figures = (
@@ -171,8 +203,29 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
       <p className="whitespace-pre-line text-muted-foreground leading-relaxed">{c.description}</p>
     </section>
   );
-  const ownCv = <CandidateCvSection workerId={workerId} name={name} />;
-  const realisations = (
+  // An empty CV or realisations section is not drawn as a grey block of
+  // "nothing here": both go into one quiet line at the end (`missing`).
+  const noCv = !cvQuery.isLoading && !cvQuery.data?.cv;
+  const noRealisations = !(portfolio.isLoading && c.portfolioSlug) && items.length === 0;
+  const ownCv = !noCv && <CandidateCvSection workerId={workerId} name={name} />;
+  const missing = (noCv || noRealisations) && (
+    <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
+      <span>{t("missing")}</span>
+      {noCv && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1">
+          <IconFileText className="size-4" />
+          {t("missingCv")}
+        </span>
+      )}
+      {noRealisations && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-page px-3 py-1">
+          <IconPhoto className="size-4" />
+          {t("missingRealisations")}
+        </span>
+      )}
+    </div>
+  );
+  const realisations = !noRealisations && (
     <section className="space-y-3">
       <h3 className="font-medium text-sm">{t("realisations", { count: items.length > 0 ? String(items.length) : "none" })}</h3>
       {portfolio.isLoading && c.portfolioSlug ? (
@@ -181,11 +234,6 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
             <Skeleton key={i} className="aspect-square rounded-2xl" />
           ))}
         </div>
-      ) : items.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-page p-4 text-muted-foreground text-sm">
-          <IconPhoto className="size-5" />
-          {t("noRealisation")}
-        </p>
       ) : (
         <div className="space-y-4">
           {items.map((item) => {
@@ -226,31 +274,29 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
   if (asPage) {
     return (
       <div className="space-y-6">
-        {/* The name as the page's title, the way back as an arrow before it,
-            and the page's actions beside it. */}
+        {/* The way back, and the page's actions beside it. The name is the
+            card's h1, next to the photo. */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/espace/recherche"
-              aria-label={t("back")}
-              title={t("find")}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <IconArrowLeft className="size-4.5" />
-            </Link>
-            <Title className="min-w-0 truncate font-semibold text-3xl tracking-tight">{name}</Title>
-          </div>
+          <Link
+            href={country ? `/espace/recherche?country=${encodeURIComponent(country)}` : "/espace/recherche"}
+            aria-label={t("back")}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-card pr-4 pl-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
+          >
+            <IconArrowLeft className="size-4.5" />
+            {t("find")}
+          </Link>
           <div className="flex flex-wrap gap-3">
             <MessageButton workerId={workerId} name={name} className="h-12 flex-none px-6 text-[15px]" />
-            <ReachButton workerId={workerId} name={name} className="h-12 flex-none px-6 text-[15px]" />
+            <ReachButton workerId={workerId} name={name} country={country} className="h-12 flex-none px-6 text-[15px]" />
           </div>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
-          <div className="min-w-0 space-y-6 rounded-3xl bg-card p-6 sm:p-8">
+          <div className="min-w-0 space-y-8 rounded-3xl bg-card p-6 sm:p-8">
             {header}
             {presentation}
             {ownCv}
             {realisations}
+            {missing}
           </div>
           <aside className="space-y-6 rounded-3xl bg-card p-6 lg:sticky lg:top-24">
             <section className="space-y-3">
@@ -274,6 +320,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
       {presentation}
       {ownCv}
       {realisations}
+      {missing}
       {gallery}
     </div>
   );

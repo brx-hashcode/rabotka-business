@@ -65,17 +65,28 @@
     "sending": "Envoi"
   },
   "mailboxes": {
-    "connected": "{provider} connecté.",
+    "connected": "{email} est connectée.",
     "disconnectFailed": "La messagerie n'a pas pu être déconnectée.",
     "title": "Messageries connectées",
-    "text": "Pour choisir des CV reçus par e-mail dans « Analyse de CV ». Rabotka ne lit que les pièces jointes que vous choisissez.",
+    "text": "Pour choisir des CV reçus par e-mail dans « Analyse de CV ». Une messagerie est privée, sauf si la personne qui l'a connectée la partage avec l'équipe. Rabotka ne lit que les pièces jointes choisies.",
     "expired": "À reconnecter",
     "reconnect": "Reconnecter",
     "disconnect": "Déconnecter",
-    "connectAccount": "Connecter votre compte",
+    "connectMailbox": "Connecter votre messagerie",
+    "connectHint": "Gmail, Yahoo, Zoho ou la messagerie de votre entreprise",
+    "addMailbox": "Ajouter une messagerie",
+    "addHint": "Votre formule en permet {limit} pour toute l'équipe",
     "confirmTitle": "Déconnecter cette messagerie ?",
-    "confirmText": "Vous ne pourrez plus y choisir de CV dans « Analyse de CV ». Les analyses déjà faites sont conservées, et vous pourrez la reconnecter à tout moment.",
-    "cancel": "Annuler"
+    "confirmText": "Vous ne pourrez plus y choisir de CV dans « Analyse de CV », et son mot de passe est effacé de Rabotka. Les analyses déjà faites sont conservées, et vous pourrez la reconnecter à tout moment.",
+    "cancel": "Annuler",
+    "addHintOpen": "Une par membre de l'équipe, par exemple",
+    "connectedByShared": "{name} · partagée avec l'équipe",
+    "connectedByPrivate": "{name} · privée",
+    "share": "Partager avec l'équipe",
+    "shareHint": "Les administrateurs et les recruteurs pourront y choisir des CV. Sinon, personne d'autre que vous ne la lit.",
+    "sharedOn": "Messagerie partagée avec l'équipe.",
+    "sharedOff": "Messagerie privée : personne d'autre que vous ne la lit.",
+    "shareFailed": "Le partage n'a pas pu être modifié."
   },
   "linkedin": {
     "title": "LinkedIn",

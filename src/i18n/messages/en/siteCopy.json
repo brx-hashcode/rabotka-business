@@ -4,7 +4,7 @@
       "label": "CV analysis",
       "description": "CVs read, scored and ranked for each role.",
       "title": "Dozens of CVs, ranked in minutes",
-      "text": "Drop the CVs you received for a role, or pick them straight from your Gmail inbox. Rabotka reads each one, even scanned or photographed, and scores it against the role.",
+      "text": "Drop the CVs you received for a role, or pick them straight from your mailbox. Rabotka reads each one, even scanned or photographed, and scores it against the role.",
       "points": [
         "A score out of 100, strengths and points to watch",
         "The career path reviewed: years relevant to the role, full-time or part-time",
@@ -220,8 +220,8 @@
       "a": "Write and publish a job in minutes, receive applications and follow them step by step, have CVs read and ranked for a role, get the contact details of the candidates you're interested in, offer video or in-person interviews with a report to share, and work together with your recruiters and reviewers. The details depend on your plan."
     },
     {
-      "q": "Can I import CVs from Gmail?",
-      "a": "Yes. Connect your Gmail inbox once, read-only: you see recent emails that contain a CV, tick the ones to analyse, and only those attachments are read. No email is kept or sent, and you can disconnect Gmail at any time. You can also upload PDFs, Word files or photos of CVs from your device."
+      "q": "Can I import CVs from my mailbox?",
+      "a": "Yes. Connect your mailbox once (Gmail, Yahoo, Zoho or your company's own), read-only: you see recent emails that contain a CV, tick the ones to analyse, and only those attachments are read. No email is kept or sent, and you can disconnect it at any time. Outlook and Microsoft 365 mailboxes can't be connected. You can also upload PDFs, Word files or photos of CVs from your device."
     },
     {
       "q": "Can I post my jobs on LinkedIn?",
@@ -233,7 +233,7 @@
     },
     {
       "q": "Which CVs can I send?",
-      "a": "PDFs, Word files (.docx) and photos or scans (JPG, PNG, WEBP), uploaded from your device or picked straight from your Gmail inbox. A file that can't be read, or that isn't a CV, isn't counted."
+      "a": "PDFs, Word files (.docx) and photos or scans (JPG, PNG, WEBP), uploaded from your device or picked straight from your mailbox. A file that can't be read, or that isn't a CV, isn't counted."
     },
     {
       "q": "What does Rabotka do in my mailbox?",
@@ -315,13 +315,13 @@
   "featurePages": {
     "cv": {
       "metaTitle": "CV analysis",
-      "metaDescription": "Upload your CVs or pick them in Gmail: Rabotka reads them, scores them out of 100 against the role and ranks them in minutes.",
+      "metaDescription": "Upload your CVs or pick them from your mailbox: Rabotka reads them, scores them out of 100 against the role and ranks them in minutes.",
       "heading": "CV analysis that really reads every candidate",
       "intro": "Dozens of CVs for one role? Rabotka reads them for you, even scanned or photographed, and gives you an explained ranking. You spend your time on the right candidates, not on the pile.",
       "benefits": [
         {
           "title": "All your CVs, wherever they come from",
-          "text": "PDF, Word, photos and scans, uploaded from your device or picked straight from your Gmail inbox, read-only."
+          "text": "PDF, Word, photos and scans, uploaded from your device or picked straight from your mailbox, read-only."
         },
         {
           "title": "A score you can understand",
@@ -598,7 +598,7 @@
         {
           "heading": "2. Let Rabotka do the first read",
           "paragraphs": [
-            "Drop all the CVs at once, or pick them from your Gmail inbox. Each one is read, scored out of 100 and comes with its strengths and points to watch."
+            "Drop all the CVs at once, or pick them from your mailbox. Each one is read, scored out of 100 and comes with its strengths and points to watch."
           ],
           "list": [
             "Start with the highest scores, but read the “why”",
@@ -675,7 +675,7 @@
       "title": "CV analysis · Supermarket cashier",
       "heading": "Supermarket cashier",
       "ranked": "4 CVs ranked",
-      "gmail": "2 CVs imported from Gmail",
+      "gmail": "2 CVs imported from the mailbox",
       "gmailAddress": "hiring@mycompany.com",
       "confirmed": "Interview confirmed",
       "confirmedWhen": "Grâce · Thursday 10 am"

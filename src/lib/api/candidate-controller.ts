@@ -16,9 +16,14 @@ export type Candidate = {
   /** Often a home: never shown (reaching a worker is what a contact unlock sells). */
   address: string | null;
   isVerified: boolean;
+  /** Pasted a LinkedIn profile. The link itself comes with an application only. */
+  hasLinkedin?: boolean;
   completedMissions: number;
   portfolioSlug: string | null;
   matchScore: number | null;
+  /** ISO alpha-2; null when the worker gave none. */
+  countryCode: string | null;
+  countryName: string | null;
 };
 
 /**
@@ -40,7 +45,23 @@ export type CandidateFilters = {
   city?: string;
   minReliability?: number;
   minRating?: number;
+  /**
+   * Where to look: another country's code, or `"all"`. Unset, the backend
+   * searches the business's own country.
+   */
+  country?: string;
 };
+
+/** The search's `country` filter: every country. */
+export const ALL_COUNTRIES = "all";
+
+/** A search's country filter as the backend reads it (`countries=` / `allCountries=`). */
+export function countryParams(country: string | null | undefined): URLSearchParams {
+  const params = new URLSearchParams();
+  if (country === ALL_COUNTRIES) params.set("allCountries", "true");
+  else if (country) params.set("countries", country);
+  return params;
+}
 
 /** A worker's public portfolio (`GET public/workers/:slug`): no contact field. */
 export type CandidatePortfolio = {
@@ -75,6 +96,7 @@ class CandidateController extends BusinessBaseController {
     if (filters.city) params.set("city", filters.city);
     if (filters.minReliability) params.set("minReliability", String(filters.minReliability));
     if (filters.minRating) params.set("minRating", String(filters.minRating));
+    for (const [k, v] of countryParams(filters.country)) params.set(k, v);
     return this.get(`/profile/worker-search?${params}`);
   }
 

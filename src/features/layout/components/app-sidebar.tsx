@@ -82,7 +82,7 @@ export function AppSidebar({ onNavigate }: Readonly<{ onNavigate?: () => void }>
                     title={t("soonTitle")}
                     className="flex h-10 cursor-not-allowed items-center gap-3 rounded-xl px-3 text-muted-foreground/55 text-sm"
                   >
-                    <Icon className="size-[18px] shrink-0" />
+                    <Icon weight="duotone" className="size-5 shrink-0" />
                     <span className="flex-1 truncate">{t(label)}</span>
                     <span className="shrink-0 rounded-full bg-page px-1.5 py-px text-[10px] text-muted-foreground">{t("soon")}</span>
                   </span>
@@ -102,7 +102,8 @@ export function AppSidebar({ onNavigate }: Readonly<{ onNavigate?: () => void }>
                     active ? "bg-selected text-selected-foreground" : "text-foreground/80 hover:bg-page hover:text-foreground",
                   )}
                 >
-                  <Icon className="size-[18px] shrink-0" />
+                  {/* Duotone, filled on the page one is on. */}
+                  <Icon weight={active ? "fill" : "duotone"} className="size-5 shrink-0" />
                   <span className="flex-1 truncate">{t(label)}</span>
                   <PendingDot />
                 </Link>
