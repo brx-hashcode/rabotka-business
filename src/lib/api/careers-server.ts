@@ -1,7 +1,13 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 
-import type { CareersCompany, CareersOffer, CareersOfferSummary, CareersPartner } from "./careers-controller";
+import type {
+  CandidateStatusView,
+  CareersCompany,
+  CareersOffer,
+  CareersOfferSummary,
+  CareersPartner,
+} from "./careers-controller";
 
 /** The careers API read from the server, for what search engines get in the HTML. */
 async function getPublic<T>(path: string): Promise<T | null | undefined> {
@@ -48,3 +54,8 @@ export type CareersSitemap = {
 };
 
 export const careersSitemapServer = () => getPublic<CareersSitemap>("/sitemap");
+
+/** A candidate's status page: null for a link that isn't valid (or no longer). */
+export const candidateStatusServer = cache((token: string) =>
+  getPublic<CandidateStatusView>(`/status/${encodeURIComponent(token)}`),
+);

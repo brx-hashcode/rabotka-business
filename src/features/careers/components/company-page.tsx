@@ -1,21 +1,32 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { IconBriefcase, IconChevronRight, IconExternalLink } from "@tabler/icons-react";
+import { IconBell, IconBriefcase, IconChevronRight, IconExternalLink } from "@tabler/icons-react";
 
 import { EMPLOYMENT_LABEL } from "#/features/offers/offer-labels";
 import { getCareersCompany, type CareersCompany, type CareersOfferSummary } from "#/lib/api/careers-controller";
 import { CareersShell, offerPlace } from "./careers-shell";
 import { CompanyHero, websiteHref } from "./company-hero";
 import { CompanyPageSkeleton } from "./company-page-skeleton";
+import { JobAlertDialog } from "./job-alert-dialog";
 import { PhotoBento } from "./photo-bento";
 
 /** A business and its open offers, for someone who is not on Rabotka. */
 export function CompanyPage({
   slug,
   initial,
-}: Readonly<{ slug: string; initial?: { company: CareersCompany; offers: CareersOfferSummary[] } }>) {
+  openAlert = false,
+}: Readonly<{
+  slug: string;
+  initial?: { company: CareersCompany; offers: CareersOfferSummary[] };
+  /** `?alertes=1`: from the widget's « Recevoir les nouvelles offres ». */
+  openAlert?: boolean;
+}>) {
+  const t = useTranslations("careers.alert");
+  const [alertOpen, setAlertOpen] = useState(openAlert);
   const query = useQuery({
     queryKey: ["careers", slug],
     queryFn: () => getCareersCompany(slug),
@@ -61,6 +72,14 @@ export function CompanyPage({
                     Site web
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setAlertOpen(true)}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm"
+                >
+                  <IconBell className="size-4" />
+                  {t("button")}
+                </button>
               </>
             }
           />
@@ -94,6 +113,21 @@ export function CompanyPage({
                 ? "Aucune offre ouverte pour le moment."
                 : `${page.offers.length} offre${page.offers.length > 1 ? "s" : ""} ouverte${page.offers.length > 1 ? "s" : ""}`}
             </h2>
+            {page.offers.length === 0 && (
+              <button
+                type="button"
+                onClick={() => setAlertOpen(true)}
+                className="flex w-full items-center gap-3 rounded-3xl bg-card px-6 py-5 text-left transition-colors hover:bg-card/70"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-lime text-[#0f2414]">
+                  <IconBell className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-[17px]">{t("button")}</span>
+                  <span className="block text-muted-foreground text-sm">{t("noOffersHint")}</span>
+                </span>
+              </button>
+            )}
             {page.offers.length > 0 && (
               <ul className="space-y-3">
                 {page.offers.map((o) => (
@@ -124,6 +158,8 @@ export function CompanyPage({
               <PhotoBento photos={page.company.photos} title={`La vie chez ${page.company.name}`} />
             </section>
           )}
+
+          <JobAlertDialog slug={page.company.slug} company={page.company.name} open={alertOpen} onOpenChange={setAlertOpen} />
         </>
       )}
     </CareersShell>

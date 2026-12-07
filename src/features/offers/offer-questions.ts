@@ -1,6 +1,9 @@
-import type { ApplicantAnswer, OfferQuestion, QuestionKind } from "#/lib/api/offer-controller";
+import type { ApplicantAnswer, OfferQuestion, QuestionKind, QuestionScoring } from "#/lib/api/offer-controller";
 
 export const MAX_QUESTIONS = 5;
+/** The most points one answer can be worth, and the steps a number or a date can have. */
+export const MAX_POINTS = 10;
+export const MAX_STEPS = 4;
 
 /*
  * The kinds' names and hints are offers.questions.kind.* / .hint.*; the
@@ -9,6 +12,55 @@ export const MAX_QUESTIONS = 5;
 
 /** Kinds whose answer can set an application aside. */
 export const CAN_KNOCK_OUT: QuestionKind[] = ["YES_NO", "CHOICE", "NUMBER", "DATE"];
+/** Kinds whose answers can be worth points: the same, a free answer cannot. */
+export const CAN_SCORE: QuestionKind[] = CAN_KNOCK_OUT;
+
+/** Points as typed: a whole number from 0 to 10. */
+export function points(raw: string | number): number {
+  const n = Math.round(Number(raw));
+  return Number.isFinite(n) ? Math.min(MAX_POINTS, Math.max(0, n)) : 0;
+}
+
+/** Points to start from when a business switches scoring on. */
+export function startScoring(q: OfferQuestion): QuestionScoring | null {
+  if (q.kind === "YES_NO") return { yes: 5, no: 0 };
+  if (q.kind === "CHOICE") return { points: q.options.map(() => 0) };
+  if (q.kind === "NUMBER") return { steps: [{ min: "", points: 5 }] };
+  if (q.kind === "DATE") return { steps: [{ until: "", points: 5 }] };
+  return null;
+}
+
+/**
+ * The points as the server takes them: one per option that is kept, only
+ * steps that are filled in; null when nothing is worth anything.
+ */
+export function cleanScoring(q: OfferQuestion, keptOptions: string[]): QuestionScoring | null {
+  const s = q.scoring;
+  if (!s || !CAN_SCORE.includes(q.kind)) return null;
+  let out: QuestionScoring | null = null;
+  if (q.kind === "CHOICE" && "points" in s) {
+    out = { points: keptOptions.map((o) => points(s.points[q.options.findIndex((x) => x.trim() === o)] ?? 0)) };
+  } else if (q.kind === "YES_NO" && "yes" in s) {
+    out = { yes: points(s.yes), no: points(s.no) };
+  } else if (q.kind === "NUMBER" && "steps" in s) {
+    const steps = (s.steps as { min: number | string; points: number }[])
+      .map((st) => ({ min: String(st.min).trim().replace(",", "."), points: points(st.points) }))
+      .filter((st) => /^\d+(\.\d{1,2})?$/.test(st.min))
+      .map((st) => ({ min: Number(st.min), points: st.points }));
+    out = steps.length ? { steps } : null;
+  } else if (q.kind === "DATE" && "steps" in s) {
+    const steps = (s.steps as { until: string; points: number }[]).filter((st) => /^\d{4}-\d{2}-\d{2}$/.test(st.until));
+    out = steps.length ? { steps: steps.map((st) => ({ until: st.until, points: points(st.points) })) } : null;
+  }
+  return out && maxOf(out) > 0 ? out : null;
+}
+
+/** The most points a question's answers give. */
+export function maxOf(s: QuestionScoring): number {
+  if ("points" in s) return Math.max(0, ...s.points);
+  if ("yes" in s) return Math.max(s.yes, s.no);
+  return Math.max(0, ...s.steps.map((st) => st.points));
+}
 
 /** Ready-made questions, offered while the offer has none; their words come from the messages. */
 const SUGGESTION_SHAPES: Omit<OfferQuestion, "label" | "options">[] = [
@@ -47,6 +99,8 @@ export function withKind(q: OfferQuestion, kind: QuestionKind): OfferQuestion {
     options: kind === "CHOICE" ? (q.options.length >= 2 ? q.options : ["", ""]) : [],
     knockout: CAN_KNOCK_OUT.includes(kind) ? q.knockout : false,
     accepted: [],
+    // Points belong to the answers of one kind.
+    scoring: null,
   };
 }
 
@@ -56,7 +110,14 @@ export function cleanQuestions(questions: OfferQuestion[]): OfferQuestion[] {
     .map((q) => {
       const options = q.kind === "CHOICE" ? [...new Set(q.options.map((o) => o.trim()).filter(Boolean))] : [];
       const accepted = !q.knockout ? [] : q.kind === "CHOICE" ? q.accepted.filter((a) => options.includes(a)) : q.accepted.slice(0, 1);
-      return { ...q, label: q.label.trim(), options, accepted, required: q.knockout ? true : q.required };
+      return {
+        ...q,
+        label: q.label.trim(),
+        options,
+        accepted,
+        required: q.knockout ? true : q.required,
+        scoring: cleanScoring(q, options),
+      };
     })
     .filter((q) => q.label.length > 0);
 }

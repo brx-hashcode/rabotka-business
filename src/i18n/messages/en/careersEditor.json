@@ -81,5 +81,13 @@
       "Uniform provided",
       "Remote work"
     ]
-  }
+  },
+  "embed": {
+    "title": "Add to your website",
+    "hint": "Your open jobs, always up to date, on your own website: paste this code where the list should appear.",
+    "copy": "Copy the code",
+    "copied": "Code copied.",
+    "copyFailed": "The code could not be copied."
+  },
+  "alertSubscribers": "{count, plural, =0 {Nobody gets your new jobs by e-mail yet.} one {# person gets your new jobs by e-mail.} other {# people get your new jobs by e-mail.}}"
 }

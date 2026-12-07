@@ -57,6 +57,11 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
     case "NEW_APPLICATION":
       add(...offerKeys(), K.outsiders, K.stats, K.contacts, offer ? ["offer-opinions", offer] : K.opinions);
       break;
+    // An outside candidate withdrew from their status page: their card, the counts, their interviews.
+    case "APPLICATION_WITHDRAWN":
+      add(...offerKeys(), K.outsiders, K.stats, K.interviews);
+      if (application) add(["candidate-team", "external", application]);
+      break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":
     case "MISSION_RATED":

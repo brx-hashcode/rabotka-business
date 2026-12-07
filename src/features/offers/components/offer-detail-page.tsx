@@ -61,6 +61,7 @@ import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dia
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { ScheduleInterviewDialog } from "#/features/interviews/components/schedule-interview-dialog";
 import { CandidateInsight, detailsLabel } from "./candidate-insight";
+import { PointsChip } from "./points-chip";
 import { rulesBars } from "../rules-score";
 import { byFit } from "../rank-candidates";
 import { MAX_COMPARED } from "#/features/cv-screening/components/cv-screening-page";
@@ -107,7 +108,7 @@ import {
   statusClass,
   type ApplicationStage,
 } from "../offer-labels";
-import { failedLabel } from "../offer-questions";
+import { maxOf, failedLabel } from "../offer-questions";
 import { OfferLanguageProvider } from "../offer-language";
 import { ApplicationActions, useApplicationChat } from "./application-actions";
 import { MoreActionsMenu, opinionLabel, type MoreAction } from "./more-actions-menu";
@@ -677,7 +678,8 @@ function ApplicantsCard({
         kind: "careers",
         key: `e:${a.id}`,
         a,
-        score: a.analysis?.status === "SCORED" ? a.analysis.score : null,
+        // Its CV analysis once in; until then, its answers' points.
+        score: a.analysis?.status === "SCORED" ? a.analysis.score : (a.answersScore ?? null),
         missing: a.analysis?.scoring?.missing,
         analysis: a.analysis,
         refusable: a.status === "PENDING",
@@ -1445,8 +1447,11 @@ function Answers({ answers }: Readonly<{ answers: NonNullable<OfferApplicant["an
                 {x.passed ? <IconCheck className="size-3" /> : <IconX className="size-3" />}
               </span>
             )}
-            <div className="min-w-0">
-              <dt className="text-muted-foreground">{x.label}</dt>
+            <div className="min-w-0 flex-1">
+              <dt className="flex items-start justify-between gap-2 text-muted-foreground">
+                <span className="min-w-0">{x.label}</span>
+                <PointsChip points={x.points} max={x.maxPoints} />
+              </dt>
               <dd className="font-medium">
                 {x.fileId ? <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} /> : <DescriptionText text={x.value} />}
               </dd>
@@ -1481,6 +1486,9 @@ function QuestionsCard({ offer: o }: Readonly<{ offer: Offer }>) {
                 <span className="rounded-full bg-chip-amber px-2 py-0.5 font-medium text-chip-amber-foreground">
                   {t("knockout", { value: q.kind === "YES_NO" ? (q.accepted[0] === "yes" ? tc("yes") : tc("no")) : q.accepted.join(", ") })}
                 </span>
+              )}
+              {q.scoring && maxOf(q.scoring) > 0 && (
+                <span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 font-medium">{t("scored", { max: maxOf(q.scoring) })}</span>
               )}
             </p>
           </li>

@@ -30,6 +30,7 @@ import { Loader } from "lucide-react";
 import { toast } from "sonner";
 
 import { Bone } from "#/components/page-skeletons";
+import { INTL_LOCALE } from "#/i18n/config";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "#/components/ui/sheet";
 import { Textarea } from "#/components/ui/textarea";
 import {
@@ -51,7 +52,7 @@ import {
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { timeAgo } from "#/lib/api/notification-controller";
 import { cn, getInitials } from "#/lib/utils";
-import { timelineLabel } from "../timeline-labels";
+import { timelineDays, timelineLabel } from "../timeline-labels";
 
 export const VERDICTS: { v: Verdict; icon: typeof IconMoodHappy; on: string }[] = [
   { v: "YES", icon: IconMoodHappy, on: "bg-chip-green text-chip-green-foreground" },
@@ -126,9 +127,7 @@ export function TeamOpinionButton({
 function TeamPanel({ kind, id }: Readonly<{ kind: ApplicationKind; id: string }>) {
   const t = useTranslations("team.opinion");
   const tTeam = useTranslations("team");
-  const tTimeline = useTranslations("team.timeline");
   const whyNot = useWhyNot();
-  const locale = useLocale();
   const friendlyError = useFriendlyError();
   const queryClient = useQueryClient();
   const key = candidateKey(kind, id);
@@ -287,55 +286,112 @@ function TeamPanel({ kind, id }: Readonly<{ kind: ApplicationKind; id: string }>
         )}
       </section>
 
-      <section className="space-y-3">
-        <p className="flex items-center gap-2 font-medium text-sm">
-          <IconHistory className="size-4" />
-          {t("history")}
-        </p>
-        {timeline.isLoading ? (
-          <Bone className="h-24 rounded-2xl" />
-        ) : history.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("noHistory")}</p>
-        ) : (
-          <ol className="space-y-0">
-            {history.map((e, i) => {
-              const { icon: Icon, tone } = EVENT_LOOK[e.kind] ?? EVENT_LOOK.APPLIED;
-              return (
-                <li key={`${e.kind}-${e.at}-${i}`} className="relative flex gap-3 pb-4 last:pb-0">
-                  {/* The thread between two events. */}
-                  {i < history.length - 1 && <span aria-hidden className="absolute top-8 bottom-0 left-[0.9375rem] w-px bg-page" />}
-                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", tone)}>
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="min-w-0 pt-0.5">
-                    <span className="block text-sm">{timelineLabel(e, tTimeline, locale)}</span>
-                    <span className="block text-muted-foreground text-xs">{timeAgo(e.at, locale)}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+      <History loading={timeline.isLoading} events={history} />
     </div>
   );
 }
 
-/** How each kind of event looks in the history. */
+/** How each kind of event looks in the history (neutral ones sit on the page tone). */
 const EVENT_LOOK: Record<TimelineEvent["kind"], { icon: typeof IconMoodHappy; tone: string }> = {
-  APPLIED: { icon: IconInbox, tone: "bg-page text-foreground" },
-  IMPORTED: { icon: IconFileImport, tone: "bg-page text-foreground" },
+  APPLIED: { icon: IconInbox, tone: "bg-card text-foreground" },
+  IMPORTED: { icon: IconFileImport, tone: "bg-card text-foreground" },
   ANALYSED: { icon: IconGauge, tone: "bg-chip-violet text-chip-violet-foreground" },
-  VIEWED: { icon: IconEye, tone: "bg-page text-muted-foreground" },
+  VIEWED: { icon: IconEye, tone: "bg-card text-muted-foreground" },
   SHORTLISTED: { icon: IconStar, tone: "bg-chip-amber text-chip-amber-foreground" },
   RETAINED: { icon: IconCircleCheck, tone: "bg-chip-green text-chip-green-foreground" },
   REFUSED: { icon: IconCircleX, tone: "bg-destructive/10 text-destructive" },
-  WITHDRAWN: { icon: IconArrowBackUp, tone: "bg-page text-muted-foreground" },
+  WITHDRAWN: { icon: IconArrowBackUp, tone: "bg-card text-muted-foreground" },
   INTERVIEW: { icon: IconCalendarEvent, tone: "bg-chip-sky text-chip-sky-foreground" },
   REPORT: { icon: IconFileText, tone: "bg-chip-sky text-chip-sky-foreground" },
-  NOTE: { icon: IconMessage2, tone: "bg-page text-foreground" },
-  OPINION: { icon: IconUsers, tone: "bg-page text-foreground" },
+  NOTE: { icon: IconMessage2, tone: "bg-card text-foreground" },
+  OPINION: { icon: IconUsers, tone: "bg-card text-foreground" },
 };
+
+/** An opinion wears its verdict: the same face and colour as the buttons above. */
+function lookOf(e: TimelineEvent) {
+  const verdict = e.kind === "OPINION" ? VERDICTS.find((x) => x.v === e.verdict) : undefined;
+  if (verdict) return { icon: verdict.icon, tone: verdict.on };
+  return EVENT_LOOK[e.kind] ?? EVENT_LOOK.APPLIED;
+}
+
+/** Past this many events, the rest waits behind « Tout afficher ». */
+const HISTORY_PREVIEW = 6;
+
+/** The candidate's history, newest first, grouped by day. */
+function History({ loading, events }: Readonly<{ loading: boolean; events: TimelineEvent[] }>) {
+  const t = useTranslations("team.opinion");
+  const tTimeline = useTranslations("team.timeline");
+  const locale = useLocale();
+  const [all, setAll] = useState(false);
+  const shown = all ? events : events.slice(0, HISTORY_PREVIEW);
+  const days = timelineDays(shown, tTimeline, locale);
+
+  return (
+    <section className="space-y-3">
+      <p className="flex items-center gap-2 font-medium text-sm">
+        <IconHistory className="size-4" />
+        {t("history")}
+        {events.length > 0 && <span className="text-muted-foreground tabular-nums">{events.length}</span>}
+      </p>
+      {loading ? (
+        <Bone className="h-28 rounded-2xl" />
+      ) : events.length === 0 ? (
+        <p className="flex items-center gap-2.5 rounded-2xl bg-page p-3.5 text-muted-foreground text-sm">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-card">
+            <IconHistory className="size-3.5" />
+          </span>
+          {t("noHistory")}
+        </p>
+      ) : (
+        <div className="space-y-4 rounded-2xl bg-page p-3.5">
+          {days.map((day) => (
+            <div key={day.key} className="space-y-2">
+              <p className="font-medium text-muted-foreground text-xs first-letter:uppercase">{day.label}</p>
+              <ol>
+                {day.events.map((e, i) => {
+                  const { icon: Icon, tone } = lookOf(e);
+                  const at = new Date(e.at);
+                  const when =
+                    day.today
+                      ? timeAgo(e.at, locale)
+                      : at.toLocaleTimeString(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit" });
+                  return (
+                    <li key={`${e.kind}-${e.at}-${i}`} className="relative flex items-center gap-3 py-1.5">
+                      {/* The thread to the next event of the same day. */}
+                      {i < day.events.length - 1 && (
+                        <span aria-hidden className="absolute top-1/2 left-3.5 h-full w-px -translate-x-1/2 bg-foreground/10" />
+                      )}
+                      <span className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full", tone)}>
+                        <Icon className="size-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm leading-snug">{timelineLabel(e, tTimeline, locale)}</span>
+                      <time
+                        dateTime={e.at}
+                        title={at.toLocaleString(INTL_LOCALE[locale], { dateStyle: "long", timeStyle: "short" })}
+                        className="shrink-0 text-muted-foreground text-xs tabular-nums"
+                      >
+                        {when}
+                      </time>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+          {events.length > HISTORY_PREVIEW && (
+            <button
+              type="button"
+              onClick={() => setAll((v) => !v)}
+              className="inline-flex h-8 items-center rounded-full bg-card px-3 font-medium text-xs hover:bg-card/70"
+            >
+              {all ? t("showLess") : t("showAll", { count: events.length })}
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function NoteItem({
   note,

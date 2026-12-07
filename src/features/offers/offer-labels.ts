@@ -66,6 +66,8 @@ const APPLICATION_STATUSES = [
   "END",
   "REJECTED",
   "CANCELLED",
+  /** An outside candidate's own withdrawal, from their status page. */
+  "WITHDRAWN",
 ] as const;
 
 /** An application's status in words; an unknown one as it comes. */
@@ -105,6 +107,7 @@ export const STATUS_CLASS: Record<string, string> = {
   END: "bg-chip-sky text-chip-sky-foreground",
   REJECTED: "bg-card text-muted-foreground",
   CANCELLED: "bg-card text-muted-foreground",
+  WITHDRAWN: "bg-card text-muted-foreground",
 };
 
 /** The pill an application shows: its status, or « Présélectionnée » while shortlisted. */

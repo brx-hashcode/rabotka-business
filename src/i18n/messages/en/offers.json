@@ -89,7 +89,9 @@
     "deleteCv": "Delete the CV",
     "deleteCvReading": "Once the analysis is done",
     "cvRemoved": "CV deleted",
-    "cvRemovedByTeam": "CV deleted by your team"
+    "cvRemovedByTeam": "CV deleted by your team",
+    "points": "{points}/{max} pts",
+    "answersScore": "Answers score"
   },
   "answerFile": {
     "photo": "Photo",
@@ -224,7 +226,8 @@
     "pay": "Pay",
     "toDiscuss": "To discuss with the candidate",
     "type": "Type and trade",
-    "choiceOptions": ": {options}"
+    "choiceOptions": ": {options}",
+    "scored": "Scored · {max} pts max"
   },
   "questions": {
     "kind": {
@@ -306,7 +309,21 @@
     "required": "Required",
     "alwaysAsked": "A knock-out question is always asked",
     "knockout": "Knock-out",
-    "add": "Add a question"
+    "add": "Add a question",
+    "scored": "Score the answers",
+    "scoredHint": "Each answer is worth 0 to 10 points. The candidate doesn’t see them.",
+    "pointsTitle": "Points for each answer",
+    "pts": "pts",
+    "pointsFor": "Points for “{answer}”",
+    "fromValue": "From",
+    "byDate": "By",
+    "stepMinimum": "Step {n} minimum",
+    "stepDate": "Step {n} date",
+    "stepPoints": "Step {n} points",
+    "removeStep": "Remove step {n}",
+    "addStep": "Add a step",
+    "stepsNumberHint": "The answer gets the points of the highest step it reaches, 0 below the first.",
+    "stepsDateHint": "The answer gets the points of the earliest step it meets, 0 after the last date."
   },
   "actions": {
     "short": {
@@ -716,6 +733,10 @@
     "reliability": {
       "none": "No history on Rabotka yet",
       "known": "Reliability {reliability}/100{ratings, plural, =0 {} one {, {rating}/5 from # rating} other {, {rating}/5 from # ratings}}"
+    },
+    "answers": {
+      "none": "The job’s questions aren’t scored",
+      "some": "{score}/100 on the scored questions"
     }
   }
 }

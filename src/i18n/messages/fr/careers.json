@@ -73,5 +73,102 @@
       "cta": "Créer mon compte",
       "note": "Sur WhatsApp · gratuit · sans application à installer"
     }
+  },
+  "status": {
+    "metaTitle": "Suivi de candidature",
+    "eyebrow": "Ma candidature",
+    "appliedOn": "Envoyée le {date}",
+    "remote": "Télétravail",
+    "private": "Cette page est privée : ne partagez pas son lien.",
+    "label": {
+      "RECEIVED": "Reçue",
+      "REVIEWING": "En cours d'examen",
+      "RETAINED": "Retenue",
+      "NOT_RETAINED": "Non retenue",
+      "CLOSED": "Offre fermée",
+      "WITHDRAWN": "Retirée"
+    },
+    "says": {
+      "RECEIVED": "{business} a bien reçu votre candidature. Elle sera étudiée prochainement.",
+      "REVIEWING": "{business} étudie votre candidature. Vous recevrez un e-mail dès qu'il y a du nouveau.",
+      "RETAINED": "Bonne nouvelle : {business} a retenu votre candidature. Le recruteur vous contacte directement pour la suite.",
+      "NOT_RETAINED": "{business} ne donne pas suite à votre candidature. Merci de votre intérêt, et bonne continuation.",
+      "CLOSED": "L'offre a fermé avant qu'une décision soit prise. Si elle est publiée à nouveau, vous pourrez postuler encore.",
+      "WITHDRAWN": "Vous avez retiré votre candidature : {business} ne l'étudie plus."
+    },
+    "steps": {
+      "received": "Reçue",
+      "reviewing": "En cours d'examen",
+      "answer": "Réponse"
+    },
+    "on": "le {date}",
+    "interviews": "Entretiens",
+    "interviewWhen": "{date} à {time} · {minutes} min",
+    "interviewHint": "Pour répondre ou proposer un autre horaire, utilisez le lien de l'e-mail d'invitation.",
+    "past": "Passé",
+    "mode": {
+      "IN_PERSON": "En personne",
+      "PHONE": "Par téléphone",
+      "VIDEO": "En visio"
+    },
+    "interviewStatus": {
+      "PENDING": "À confirmer",
+      "CONFIRMED": "Confirmé",
+      "DECLINED": "Décliné",
+      "RESCHEDULE_REQUESTED": "Autre horaire demandé"
+    },
+    "withdraw": {
+      "title": "Retirer ma candidature",
+      "body": "{business} n'étudiera plus votre candidature, et les entretiens prévus seront annulés. Ce choix est définitif.",
+      "button": "Retirer ma candidature",
+      "confirm": "Oui, la retirer",
+      "cancel": "Annuler",
+      "failed": "La candidature n'a pas pu être retirée."
+    },
+    "seeOffers": "Voir les offres de {business}",
+    "invalidTitle": "Lien introuvable",
+    "invalid": "Ce lien n'est plus valable. Utilisez celui du dernier e-mail reçu au sujet de votre candidature.",
+    "unavailable": "Votre candidature ne peut pas s'afficher pour le moment. Réessayez dans quelques minutes."
+  },
+  "alert": {
+    "button": "Recevoir les nouvelles offres",
+    "title": "Recevoir les nouvelles offres",
+    "text": "{company} vous écrit quand une offre paraît : un e-mail par jour au plus, seulement quand il y a du nouveau.",
+    "email": "Votre e-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "category": "Métier",
+    "allCategories": "Tous les métiers",
+    "submit": "Recevoir les offres",
+    "privacy": "Votre e-mail ne sert qu'à cela. Chaque e-mail contient un lien pour ne plus les recevoir.",
+    "failed": "L'inscription n'a pas pu être envoyée. Réessayez.",
+    "sentTitle": "Vérifiez votre boîte mail",
+    "sentText": "Si cette adresse n'est pas déjà inscrite, un e-mail de confirmation vient de partir vers {email}. Rien n'est envoyé avant que vous confirmiez.",
+    "close": "Fermer",
+    "noOffersHint": "Soyez prévenu dès qu'une offre paraît."
+  },
+  "alertConfirm": {
+    "metaTitle": "Confirmer l'inscription",
+    "title": "Confirmer l'inscription",
+    "text": "Confirmez pour recevoir par e-mail les nouvelles offres de cette entreprise, une fois par jour au plus.",
+    "button": "Confirmer",
+    "doneTitle": "C'est confirmé",
+    "doneText": "Vous recevrez les nouvelles offres de {company} par e-mail, une fois par jour au plus.",
+    "seeOffers": "Voir ses offres",
+    "invalid": "Ce lien n'est plus valable. Inscrivez-vous de nouveau depuis la page de l'entreprise."
+  },
+  "alertStop": {
+    "metaTitle": "Ne plus recevoir les offres",
+    "title": "Ne plus recevoir ces e-mails",
+    "text": "Vous ne recevrez plus les nouvelles offres de cette entreprise. Vous pourrez vous inscrire de nouveau depuis sa page.",
+    "button": "Ne plus les recevoir",
+    "doneTitle": "C'est fait",
+    "doneText": "Vous ne recevrez plus les nouvelles offres de {company}.",
+    "doneTextNoName": "Vous ne recevrez plus ces e-mails.",
+    "invalid": "Ce lien n'est plus valable."
+  },
+  "embed": {
+    "openOffers": "{count, plural, =0 {Aucune offre ouverte pour le moment.} one {# offre ouverte} other {# offres ouvertes}}",
+    "alert": "Recevoir les nouvelles offres",
+    "notFound": "Cette page n'est plus disponible."
   }
 }
