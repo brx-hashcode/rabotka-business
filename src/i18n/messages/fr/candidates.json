@@ -64,12 +64,14 @@
     "trades": "Métiers",
     "presentation": "Présentation",
     "realisations": "Réalisations{count, select, none {} other { ({count})}}",
-    "noRealisation": "Aucune réalisation publiée pour le moment.",
     "realisation": "Réalisation",
     "enlarge": "Agrandir l'image",
     "back": "Retour à Trouver des profils",
     "find": "Trouver des profils",
-    "brief": "En bref"
+    "brief": "En bref",
+    "missing": "Pas encore sur son profil :",
+    "missingCv": "CV",
+    "missingRealisations": "Réalisations"
   },
   "contact": {
     "whatsappAndCalls": "WhatsApp et appels",
@@ -127,5 +129,11 @@
     "noMatchText": "Élargissez la recherche : un autre métier, une autre ville, un autre pays, moins de critères.",
     "loading": "Chargement…",
     "more": "Voir plus de profils ({count})"
+  },
+  "linkedin": {
+    "open": "LinkedIn",
+    "openLabel": "Ouvrir le LinkedIn de {name}",
+    "has": "A ajouté son profil LinkedIn",
+    "badge": "LinkedIn"
   }
 }

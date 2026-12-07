@@ -26,6 +26,7 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { externalApplicationsKey, listExternalApplications } from "#/lib/api/careers-controller";
 import { listReceivedApplications, offersKey, type ReceivedApplication } from "#/lib/api/offer-controller";
 import { cn, getInitials } from "#/lib/utils";
+import { LinkedinBadge } from "#/features/candidates/components/applicant-linkedin";
 import { useWhyNot } from "#/lib/use-why-not";
 import { TeamOpinionButton } from "#/features/team/components/team-opinion";
 import { canHire } from "#/features/team/member-access";
@@ -271,9 +272,12 @@ function ApplicationCard({
           </Avatar>
         </Link>
         <div className="min-w-0 flex-1">
-          <Link href={`/espace/candidats/${a.worker.id}`} className="block truncate font-semibold hover:underline">
-            {name}
-          </Link>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Link href={`/espace/candidats/${a.worker.id}`} className="truncate font-semibold hover:underline">
+              {name}
+            </Link>
+            <LinkedinBadge url={a.worker.linkedinUrl} name={name} link />
+          </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={cn("rounded-full px-2 py-0.5 font-medium text-[11px]", statusClass(a.status))}>
               {applicationStatusLabel(a.status, tLabels)}

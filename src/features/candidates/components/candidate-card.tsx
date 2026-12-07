@@ -14,6 +14,7 @@ import { KeepButton } from "#/features/talents/components/keep-button";
 import type { Candidate } from "#/lib/api/candidate-controller";
 import { cn, getInitials } from "#/lib/utils";
 import { ReachButton } from "./reach-button";
+import { LinkedinBadge } from "#/features/candidates/components/applicant-linkedin";
 
 const button = "inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 font-medium text-sm transition-colors";
 
@@ -49,6 +50,7 @@ export function CandidateCard({
           <Link href={href} className="flex items-center gap-1.5 hover:underline">
             <span className="truncate font-semibold">{name}</span>
             {c.isVerified && <BadgeCheck aria-label={t("verified")} className="size-4 shrink-0 text-whatsapp" />}
+            <LinkedinBadge present={c.hasLinkedin} name={name} />
           </Link>
           {c.categoryName && <p className="truncate text-muted-foreground text-sm">{trade(c.categoryName)}</p>}
           {country && c.countryName && (

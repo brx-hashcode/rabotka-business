@@ -64,12 +64,14 @@
     "trades": "Trades",
     "presentation": "Introduction",
     "realisations": "Work samples{count, select, none {} other { ({count})}}",
-    "noRealisation": "No work samples published yet.",
     "realisation": "Work sample",
     "enlarge": "Enlarge the image",
     "back": "Back to Find profiles",
     "find": "Find profiles",
-    "brief": "At a glance"
+    "brief": "At a glance",
+    "missing": "Not on their profile yet:",
+    "missingCv": "CV",
+    "missingRealisations": "Work samples"
   },
   "contact": {
     "whatsappAndCalls": "WhatsApp and calls",
@@ -127,5 +129,11 @@
     "noMatchText": "Widen the search: another trade, another city, another country, fewer criteria.",
     "loading": "Loading…",
     "more": "See more profiles ({count})"
+  },
+  "linkedin": {
+    "open": "LinkedIn",
+    "openLabel": "Open {name}'s LinkedIn",
+    "has": "Added their LinkedIn profile",
+    "badge": "LinkedIn"
   }
 }

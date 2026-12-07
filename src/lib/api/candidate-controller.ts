@@ -16,6 +16,8 @@ export type Candidate = {
   /** Often a home: never shown (reaching a worker is what a contact unlock sells). */
   address: string | null;
   isVerified: boolean;
+  /** Pasted a LinkedIn profile. The link itself comes with an application only. */
+  hasLinkedin?: boolean;
   completedMissions: number;
   portfolioSlug: string | null;
   matchScore: number | null;
