@@ -2,35 +2,30 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useWhyNot } from "#/lib/use-why-not";
-import { useEffect, useRef, useState } from "react";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { IconCheck, IconChevronRight, IconEye, IconMail, IconPlugOff, IconPlus, IconRefresh, IconSearch, IconShieldLock, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronRight, IconEye, IconMail, IconPlus, IconRefresh, IconSearch, IconShieldLock, IconX } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
-import { toast } from "sonner";
 
-import { ActionDialog } from "#/components/action-dialog";
 import { ProviderTile } from "#/components/mail-provider-logos";
 import { PreviewSheet, type PreviewKind } from "#/components/preview-sheet";
 import { Input } from "#/components/ui/input";
 import { INTL_LOCALE } from "#/i18n/config";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import {
-  connectMailbox,
-  disconnectMailbox,
   listMailboxes,
   listMailCvs,
   mailAttachmentUrl,
   mailboxesKey,
-  PROVIDER_LABEL,
   type Mailbox,
   type Mailboxes,
-  type MailProviderSlug,
 } from "#/lib/api/mailbox-controller";
 import { cn } from "#/lib/utils";
 import { initials, kindFromName, looksLikeCv, pickKey, togglePick, toPick, type MailPick } from "../mail-picks";
+import { mailboxService, serviceLabel } from "../mail-services";
+import { ConnectMailboxDialog } from "./connect-mailbox-dialog";
 import { fileSize } from "./cv-bits";
-import { refreshSession } from "#/lib/auth/session-client";
 
 
 const KIND_TILE = {
@@ -49,78 +44,45 @@ function useDebounced<T>(value: T, ms = 400): T {
   return v;
 }
 
+/** Room for another mailbox: the server's limit, counting only the ones read over IMAP. */
 /**
- * Opens a provider's consent screen in a popup and resolves once its page
- * says how it went (see the backend's mailbox callback page).
+ * The mailboxes « Analyse de CV » opens: one's own, and those shared with
+ * the team — not a colleague's to reconnect, which only they can do.
  */
-export function useConnectMailbox(onConnected: (provider: MailProviderSlug) => void) {
-  const queryClient = useQueryClient();
-  const t = useTranslations("cv.mail");
-  const friendlyError = useFriendlyError();
-  const [pending, setPending] = useState<MailProviderSlug | null>(null);
-  const handler = useRef<((ev: MessageEvent) => void) | null>(null);
+export function readableMailboxes(data: Mailboxes): Mailbox[] {
+  return data.mailboxes.filter((b) => b.canRead && (b.mine || !b.expired));
+}
 
-  useEffect(() => () => {
-    if (handler.current) window.removeEventListener("message", handler.current);
-  }, []);
-
-  async function connect(provider: MailProviderSlug) {
-    // Opened on the click itself, or the browser blocks it; the address follows.
-    const popup = window.open("", "rabotka-mailbox", "width=520,height=680");
-    setPending(provider);
-    try {
-      // The provider sends the browser back to us with this session's
-      // cookie, and the backend connects only for it: fresh, it outlasts
-      // the consent screen.
-      await refreshSession();
-      const { url } = await connectMailbox(provider);
-      if (!popup) {
-        window.location.assign(url);
-        return;
-      }
-      popup.location.href = url;
-    } catch (err) {
-      popup?.close();
-      setPending(null);
-      toast.error(friendlyError(err, t("connectFailed")));
-      return;
-    }
-
-    if (handler.current) window.removeEventListener("message", handler.current);
-    const onMessage = (ev: MessageEvent) => {
-      if (ev.origin !== window.location.origin) return;
-      const status = (ev.data as { rabotkaMailbox?: string } | null)?.rabotkaMailbox;
-      if (!status) return;
-      window.removeEventListener("message", onMessage);
-      handler.current = null;
-      setPending(null);
-      if (status === "connected") {
-        void queryClient.invalidateQueries({ queryKey: mailboxesKey }).then(() => onConnected(provider));
-      } else if (status === "scope") {
-        toast.error(t("scope", { provider: PROVIDER_LABEL[provider] }));
-      } else if (status === "api_disabled") {
-        toast.error(t("apiDisabled", { provider: PROVIDER_LABEL[provider] }));
-      } else if (status !== "denied") {
-        toast.error(t("connectError", { provider: PROVIDER_LABEL[provider] }));
-      }
-    };
-    handler.current = onMessage;
-    window.addEventListener("message", onMessage);
-    // Closed by hand without an answer: stop waiting.
-    const watch = window.setInterval(() => {
-      if (!popup || popup.closed) {
-        window.clearInterval(watch);
-        setTimeout(() => setPending((p) => (p === provider ? null : p)), 800);
-      }
-    }, 600);
-  }
-
-  return { connect, pending };
+/** Whether the plan leaves room for another mailbox (null: unlimited). */
+export function canAddMailbox(data: Mailboxes): boolean {
+  if (data.limit === null) return true;
+  return data.mailboxes.filter((b) => b.provider === "imap").length < data.limit;
 }
 
 /**
- * « Ou importez-les depuis votre messagerie »: a button per mail service the
- * server offers. Connected, it opens the mails; not yet, the consent screen.
+ * The connect dialog, opened with `connect` (with the address it had, to
+ * reconnect one); `dialog` is rendered by the caller.
+ */
+export function useConnectMailbox(onConnected: (mailbox: { id: string; email: string }) => void) {
+  const [asked, setAsked] = useState<{ n: number; email?: string } | null>(null);
+  return {
+    connect: (email?: string) => setAsked((a) => ({ n: (a?.n ?? 0) + 1, email })),
+    dialog: (
+      <ConnectMailboxDialog
+        // A fresh form each time it opens.
+        key={asked?.n ?? 0}
+        open={asked !== null}
+        onOpenChange={(open) => !open && setAsked(null)}
+        email={asked?.email}
+        onConnected={onConnected}
+      />
+    ),
+  };
+}
+
+/**
+ * « Ou importez-les depuis votre messagerie »: the connected mailbox opens its
+ * mails; without one (or once its password is refused), the connect dialog.
  */
 export function MailImport({
   picks,
@@ -137,21 +99,18 @@ export function MailImport({
   const t = useTranslations("cv.mail");
   const whyNot = useWhyNot();
   const boxes = useQuery({ queryKey: mailboxesKey, queryFn: listMailboxes, staleTime: 60_000 });
-  const queryClient = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
-  // Once a connection lands (the list is fresh by then), open its mails.
-  const { connect, pending } = useConnectMailbox((provider) => {
-    const box = queryClient
-      .getQueryData<Mailboxes>(mailboxesKey)
-      ?.mailboxes.findLast((b) => b.provider === provider && !b.expired);
-    if (box) setOpenId(box.id);
-  });
+  // Once connected (the list is fresh by then), open its mails.
+  const { connect, dialog } = useConnectMailbox((box) => setOpenId(box.id));
 
   const data = boxes.data;
-  if (!data) return null;
-  const providers = (Object.keys(data.available) as MailProviderSlug[]).filter((p) => data.available[p]);
-  if (providers.length === 0) return null;
-  const open = data.mailboxes.find((b) => b.id === openId);
+  if (!data?.available) return null;
+  const mine = readableMailboxes(data);
+  const connected = mine.filter((b) => !b.expired);
+  const open = mine.find((b) => b.id === openId);
+  const canAdd = canAddMailbox(data);
+  // Nothing to open and nothing to connect (the plan's mailboxes are taken).
+  if (mine.length === 0 && !canAdd) return null;
 
   return (
     <div className="space-y-3">
@@ -160,50 +119,83 @@ export function MailImport({
         {t("orFromMail")}
         <span aria-hidden className="h-px flex-1 bg-page" />
       </div>
-      <div className={cn("grid gap-2.5", providers.length > 1 && "sm:grid-cols-2")}>
-        {providers.map((provider) => {
-          const box = data.mailboxes.find((b) => b.provider === provider && !b.expired);
-          return (
-            <button
-              key={provider}
-              type="button"
-              disabled={disabled || pending !== null}
-              title={whyNot([disabled || pending !== null, "wait"])}
-              onClick={() => (box ? setOpenId(box.id) : void connect(provider))}
-              className="group flex min-w-0 items-center gap-3 rounded-2xl bg-page p-3 text-left transition-colors hover:bg-page/70 disabled:opacity-50"
-            >
-              <ProviderTile provider={provider} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium text-sm">{PROVIDER_LABEL[provider]}</span>
-                <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs">
-                  {box ? (
-                    <>
-                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-whatsapp-dark" />
-                      <span className="truncate">{box.email}</span>
-                    </>
-                  ) : (
-                    t("connectAccount")
-                  )}
+      {mine.length === 0 ? (
+        <button
+          type="button"
+          disabled={disabled}
+          title={whyNot([disabled, "wait"])}
+          onClick={() => connect()}
+          className="group flex w-full min-w-0 items-center gap-3 rounded-2xl bg-page p-3 text-left transition-colors hover:bg-page/70 disabled:opacity-50"
+        >
+          <ProviderTile />
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium text-sm">{t("connectMailbox")}</span>
+            <span className="block text-muted-foreground text-xs">{t("connectHint")}</span>
+          </span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground group-hover:text-foreground">
+            <IconPlus className="size-4" />
+          </span>
+        </button>
+      ) : (
+        <div className="space-y-2">
+          {mine.map((box) => {
+            const count = picks.filter((p) => p.mailboxId === box.id).length;
+            return (
+              <button
+                key={box.id}
+                type="button"
+                disabled={disabled}
+                title={whyNot([disabled, "wait"])}
+                onClick={() => (box.expired ? connect(box.email) : setOpenId(box.id))}
+                className="group flex w-full min-w-0 items-center gap-3 rounded-2xl bg-page p-3 text-left transition-colors hover:bg-page/70 disabled:opacity-50"
+              >
+                <ProviderTile service={mailboxService(box)} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-sm">{box.email}</span>
+                  <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs">
+                    {box.expired ? (
+                      <span className="truncate text-chip-amber-foreground">{t("toReconnectShort")}</span>
+                    ) : (
+                      <>
+                        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-whatsapp-dark" />
+                        <span className="truncate">
+                          {count > 0
+                            ? t("picked", { count })
+                            : box.connectedBy
+                              ? t("sharedBy", { name: box.connectedBy })
+                              : (serviceLabel(box) ?? t("mailbox"))}
+                        </span>
+                      </>
+                    )}
+                  </span>
                 </span>
-              </span>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground group-hover:text-foreground">
-                {pending === provider ? (
-                  <Loader className="size-4 animate-spin" />
-                ) : box ? (
-                  <IconChevronRight className="size-4" />
-                ) : (
-                  <IconPlus className="size-4" />
-                )}
-              </span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground group-hover:text-foreground">
+                  {box.expired ? <IconRefresh className="size-4" /> : <IconChevronRight className="size-4" />}
+                </span>
+              </button>
+            );
+          })}
+          {canAdd && (
+            <button
+              type="button"
+              disabled={disabled}
+              title={whyNot([disabled, "wait"])}
+              onClick={() => connect()}
+              className="inline-flex items-center gap-1.5 px-1 font-medium text-muted-foreground text-xs hover:text-foreground disabled:opacity-50"
+            >
+              <IconPlus className="size-3.5" />
+              {t("addMailbox")}
             </button>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      )}
+      {dialog}
 
       {open && (
         <MailCvSheet
           key={open.id}
           mailbox={open}
+          mailboxes={connected}
           open={openId !== null}
           onOpenChange={(next) => !next && setOpenId(null)}
           picks={picks}
@@ -214,8 +206,9 @@ export function MailImport({
           }}
           onReconnect={() => {
             setOpenId(null);
-            void connect(open.provider);
+            connect(open.email);
           }}
+          canAdd={canAdd}
         />
       )}
     </div>
@@ -226,28 +219,41 @@ export function MailImport({
  * The recent mails of one mailbox that carry a CV, to tick. Nothing leaves the
  * mailbox until the analysis is started; then the server reads the ticked files.
  * With `action`, its button starts that itself (an offer's « Importer depuis
- * Gmail ») rather than handing the picks back to a form.
+ * votre messagerie ») rather than handing the picks back to a form.
  */
 export function MailCvSheet({
-  mailbox,
+  mailbox: first,
+  mailboxes = [],
   open,
   onOpenChange,
   picks,
   room,
   onDone,
   onReconnect,
+  canAdd = false,
   action,
 }: Readonly<{
   mailbox: Mailbox;
+  /** The business's connected mailboxes: with several, tabs switch between them, the ticks kept. */
+  mailboxes?: Mailbox[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   picks: MailPick[];
   room: number;
   onDone: (picks: MailPick[]) => void;
   onReconnect: () => void;
+  /** « + » after the tabs: the plan has room for another mailbox. */
+  canAdd?: boolean;
   action?: { label: (count: number) => string; pending: boolean };
 }>) {
-  const queryClient = useQueryClient();
+  const [currentId, setCurrentId] = useState(first.id);
+  // « + » connects one over the sheet, which stays open (ticks, search); the
+  // new mailbox's tab opens once the list has it.
+  const { connect: addMailbox, dialog: addDialog } = useConnectMailbox((box) => setCurrentId(box.id));
+  // The tabs, with « + » after them: shown with several mailboxes, or room for one more.
+  const tabs = mailboxes.length > 1 || canAdd;
+  const tabList = mailboxes.length > 0 ? mailboxes : [first];
+  const mailbox = mailboxes.find((b) => b.id === currentId) ?? first;
   const t = useTranslations("cv.mail");
   const tc = useTranslations("cv");
   const tCommon = useTranslations("common");
@@ -258,7 +264,6 @@ export function MailCvSheet({
   const search = useDebounced(q.trim());
   const [chosen, setChosen] = useState<MailPick[]>(picks);
   const [preview, setPreview] = useState<{ pick: MailPick; kind: PreviewKind; from: string } | null>(null);
-  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   // For the picks of every mailbox together.
   const total = room;
 
@@ -278,16 +283,6 @@ export function MailCvSheet({
   const picked = new Set(chosen.map(pickKey));
   const added = chosen.filter((p) => !picks.some((o) => pickKey(o) === pickKey(p))).length;
 
-  const disconnect = useMutation({
-    mutationFn: () => disconnectMailbox(mailbox.id),
-    onSuccess: () => {
-      setConfirmDisconnect(false);
-      void queryClient.invalidateQueries({ queryKey: mailboxesKey });
-      onDone(picks.filter((p) => p.mailboxId !== mailbox.id));
-      toast.success(t("disconnected", { provider: PROVIDER_LABEL[mailbox.provider] }));
-    },
-    onError: (err) => toast.error(friendlyError(err, t("disconnectFailed"))),
-  });
 
   return (
     <SheetPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -298,38 +293,72 @@ export function MailCvSheet({
           className="data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-card shadow-soft outline-none data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:w-[min(40rem,92vw)]"
         >
           <header className="flex items-center gap-3 px-5 pt-5 pb-4 sm:px-6">
-            <ProviderTile provider={mailbox.provider} className="size-11 rounded-2xl" />
+            <ProviderTile service={mailboxService(mailbox)} className="size-11 rounded-2xl" />
             <div className="min-w-0 flex-1">
-              <SheetPrimitive.Title className="font-semibold text-lg leading-tight">{t("title")}</SheetPrimitive.Title>
-              <p className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-sm">
-                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-whatsapp-dark" />
-                <span className="truncate">{mailbox.email}</span>
-              </p>
+              <SheetPrimitive.Title className="font-semibold text-lg leading-tight">{t("title", { count: Math.max(mailboxes.length, 1) })}</SheetPrimitive.Title>
+              {/* Several: the tabs below say which one is open. */}
+              {!tabs && (
+                <p className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-sm">
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-whatsapp-dark" />
+                  <span className="truncate">{mailbox.email}</span>
+                </p>
+              )}
             </div>
             <button
               type="button"
               aria-label={t("refreshLabel")}
-              title={whyNot([refreshing, "wait"], [mails.isLoading, "loading"], [expired, { say: t("expired", { provider: PROVIDER_LABEL[mailbox.provider] }) }]) ?? t("refresh")}
+              title={whyNot([refreshing, "wait"], [mails.isLoading, "loading"], [expired, { say: t("expired") }]) ?? t("refresh")}
               disabled={refreshing || mails.isLoading || expired}
               onClick={() => void mails.refetch()}
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-page text-muted-foreground hover:text-foreground disabled:opacity-60"
             >
               <IconRefresh className={cn("size-4", refreshing && "animate-spin")} />
             </button>
-            <button
-              type="button"
-              disabled={disconnect.isPending}
-              title={whyNot([disconnect.isPending, "wait"])}
-              onClick={() => setConfirmDisconnect(true)}
-              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-page px-3.5 font-medium text-muted-foreground text-sm hover:text-foreground disabled:opacity-50 sm:inline-flex"
-            >
-              <IconPlugOff className="size-4" />
-              {t("disconnect")}
-            </button>
             <SheetPrimitive.Close aria-label={tCommon("close")} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-page hover:bg-page/70">
               <IconX className="size-4" />
             </SheetPrimitive.Close>
           </header>
+
+          {tabs && (
+            <div className="flex gap-2 overflow-x-auto px-5 pb-3 sm:px-6">
+              <div role="tablist" aria-label={t("mailboxes")} className="flex min-w-0 gap-2">
+                {tabList.map((b) => {
+                  const on = b.id === mailbox.id;
+                  const count = chosen.filter((p) => p.mailboxId === b.id).length;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => setCurrentId(b.id)}
+                      className={cn(
+                        "inline-flex h-9 min-w-0 max-w-[16rem] shrink-0 items-center gap-2 rounded-full px-3 font-medium text-sm transition-colors",
+                        on ? "bg-foreground text-background" : "bg-page text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <ProviderTile service={mailboxService(b)} className="size-5 rounded-md [&>svg]:size-3" />
+                      <span className="truncate">{b.email}</span>
+                      {count > 0 && (
+                        <span className="shrink-0 rounded-full bg-whatsapp-dark px-1.5 text-[11px] text-white tabular-nums">{count}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {canAdd && (
+                <button
+                  type="button"
+                  aria-label={t("addMailbox")}
+                  title={t("addMailbox")}
+                  onClick={() => addMailbox()}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-page text-muted-foreground hover:text-foreground"
+                >
+                  <IconPlus className="size-4" />
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="space-y-3 px-5 pb-3 sm:px-6">
             <div className="relative">
@@ -342,30 +371,27 @@ export function MailCvSheet({
                 className="h-11 rounded-full border-0 bg-page pr-4 pl-11 shadow-none"
               />
             </div>
-            <button
-              type="button"
-              disabled={disconnect.isPending}
-              title={whyNot([disconnect.isPending, "wait"])}
-              onClick={() => setConfirmDisconnect(true)}
-              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground text-xs hover:text-foreground disabled:opacity-50 sm:hidden"
-            >
-              <IconPlugOff className="size-3.5" />
-              {t("disconnectProvider", { provider: PROVIDER_LABEL[mailbox.provider] })}
-            </button>
           </div>
 
           <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 pb-4 sm:px-6">
             {expired ? (
               <div className="space-y-3 rounded-2xl bg-chip-amber p-4 text-chip-amber-foreground text-sm">
-                <p>{t("expired", { provider: PROVIDER_LABEL[mailbox.provider] })}</p>
-                <button
-                  type="button"
-                  onClick={onReconnect}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-card px-4 font-medium text-foreground hover:bg-card/70"
-                >
-                  <ProviderTile provider={mailbox.provider} className="size-6 rounded-md [&>svg]:size-3.5" />
-                  {t("reconnect", { provider: PROVIDER_LABEL[mailbox.provider] })}
-                </button>
+                {/* Only whoever connected it knows its password. */}
+                {mailbox.mine ? (
+                  <>
+                    <p>{t("expired")}</p>
+                    <button
+                      type="button"
+                      onClick={onReconnect}
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-card px-4 font-medium text-foreground hover:bg-card/70"
+                    >
+                      <ProviderTile service={mailboxService(mailbox)} className="size-6 rounded-md [&>svg]:size-3.5" />
+                      {t("reconnect")}
+                    </button>
+                  </>
+                ) : (
+                  <p>{t("expiredShared", { name: mailbox.connectedBy ?? "" })}</p>
+                )}
               </div>
             ) : mails.isLoading ? (
               Array.from({ length: 5 }, (_, i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-page" />)
@@ -521,25 +547,8 @@ export function MailCvSheet({
             fileName={preview?.pick.name}
             unavailable={t("unavailable")}
           />
-          <ActionDialog
-            open={confirmDisconnect}
-            onOpenChange={setConfirmDisconnect}
-            tone="warning"
-            icon={<IconPlugOff className="size-5" />}
-            title={t("disconnectTitle")}
-            description={t("disconnectText")}
-            confirmLabel={t("disconnect")}
-            pending={disconnect.isPending}
-            onConfirm={() => disconnect.mutate()}
-          >
-            <div className="flex items-center gap-3 rounded-2xl bg-page p-3">
-              <ProviderTile provider={mailbox.provider} className="size-10" />
-              <span className="min-w-0">
-                <span className="block truncate font-medium text-sm">{mailbox.email}</span>
-                <span className="block text-muted-foreground text-xs">{PROVIDER_LABEL[mailbox.provider]}</span>
-              </span>
-            </div>
-          </ActionDialog>
+          {/* Inside the sheet's tree: Radix stacks it above, and a click in it does not close the sheet. */}
+          {addDialog}
         </SheetPrimitive.Content>
       </SheetPrimitive.Portal>
     </SheetPrimitive.Root>

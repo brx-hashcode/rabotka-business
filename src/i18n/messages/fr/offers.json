@@ -140,8 +140,8 @@
     "filled": "Postes pourvus",
     "importDevice": "Importer des CV depuis l'ordinateur",
     "importDeviceHint": "Analysés et classés avec les candidats",
-    "importGmail": "Importer des CV depuis Gmail",
-    "importGmailHint": "Les CV reçus par e-mail, classés avec les candidats",
+    "importMail": "Importer des CV depuis votre messagerie",
+    "importMailHint": "Les CV reçus par e-mail, classés avec les candidats",
     "republishDeadline": "Date limite de candidature (facultatif)"
   },
   "applicants": {

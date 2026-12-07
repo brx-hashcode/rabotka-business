@@ -65,17 +65,28 @@
     "sending": "Sending"
   },
   "mailboxes": {
-    "connected": "{provider} connected.",
+    "connected": "{email} is connected.",
     "disconnectFailed": "The mailbox could not be disconnected.",
     "title": "Connected mailboxes",
-    "text": "To pick CVs received by email in “CV analysis”. Rabotka only reads the attachments you choose.",
+    "text": "To pick CVs received by email in “CV analysis”. A mailbox is private unless whoever connected it shares it with the team. Rabotka reads only the attachments picked.",
     "expired": "Needs reconnecting",
     "reconnect": "Reconnect",
     "disconnect": "Disconnect",
-    "connectAccount": "Connect your account",
+    "connectMailbox": "Connect your mailbox",
+    "connectHint": "Gmail, Yahoo, Zoho or your company's own",
+    "addMailbox": "Add a mailbox",
+    "addHint": "Your plan allows {limit} for the whole team",
     "confirmTitle": "Disconnect this mailbox?",
-    "confirmText": "You won't be able to pick CVs from it in “CV analysis” any more. Analyses already done are kept, and you can reconnect it at any time.",
-    "cancel": "Cancel"
+    "confirmText": "You won't be able to pick CVs from it in “CV analysis” any more, and its password is erased from Rabotka. Analyses already done are kept, and you can reconnect it at any time.",
+    "cancel": "Cancel",
+    "addHintOpen": "One per team member, for instance",
+    "connectedByShared": "{name} · shared with the team",
+    "connectedByPrivate": "{name} · private",
+    "share": "Share with the team",
+    "shareHint": "Administrators and recruiters can pick CVs from it. Otherwise, only you read it.",
+    "sharedOn": "Mailbox shared with the team.",
+    "sharedOff": "Mailbox private: only you read it.",
+    "shareFailed": "Sharing could not be changed."
   },
   "linkedin": {
     "title": "LinkedIn",

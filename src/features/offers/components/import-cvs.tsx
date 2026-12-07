@@ -11,7 +11,7 @@ import { ActionDialog } from "#/components/action-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/components/ui/dialog";
 import { CvLocked, CvUsedUp } from "#/features/cv-screening/components/cv-bits";
 import { CvPicker } from "#/features/cv-screening/components/cv-picker";
-import { MailCvSheet, useConnectMailbox } from "#/features/cv-screening/components/mail-import";
+import { canAddMailbox, MailCvSheet, readableMailboxes, useConnectMailbox } from "#/features/cv-screening/components/mail-import";
 import type { MailPick } from "#/features/cv-screening/mail-picks";
 import { CHUNK_MAX_FILES, chunkCvBatch, mailRefs, sendRest } from "#/features/cv-screening/send-cv-batch";
 import { cvOutOfReach } from "#/features/subscription/packs";
@@ -19,13 +19,13 @@ import { trialLocks } from "#/features/subscription/trial-lock";
 import { usePackOnSale } from "#/features/subscription/use-packs";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { deleteImportedCvs, externalApplicationsKey, importOfferCvs } from "#/lib/api/careers-controller";
-import { listMailboxes, mailboxesKey, type Mailboxes } from "#/lib/api/mailbox-controller";
+import { listMailboxes, mailboxesKey } from "#/lib/api/mailbox-controller";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { useWhyNot } from "#/lib/use-why-not";
 
 /**
  * « Importer des CV » on an offer: CVs the business already has (its
- * computer, its Gmail) join the offer's candidates. Each is read like a
+ * computer, its mailbox) join the offer's candidates. Each is read like a
  * careers CV, on one « CV inclus », and takes its place in the list, ranked
  * with those who applied, as soon as its analysis lands. Nobody is written to.
  */
@@ -177,57 +177,60 @@ export function ImportCvsDialog({
 }
 
 /**
- * From Gmail: the same mail sheet as « Analyse de CV ». `start` opens it, or
- * the consent screen first (on the click itself, or the browser blocks the
- * popup); its button imports what was ticked.
+ * From the organisation's mailbox: the same mail sheet as « Analyse de CV ».
+ * `start` opens it, or the connect dialog first; its button imports what was
+ * ticked.
  */
-export function useGmailImport(offerId: string) {
+export function useMailImport(offerId: string) {
   const t = useTranslations("offers.importCvs");
-  const queryClient = useQueryClient();
   const boxes = useQuery({ queryKey: mailboxesKey, queryFn: listMailboxes, staleTime: 60_000 });
   const { room } = useCvRoom();
   const [openId, setOpenId] = useState<string | null>(null);
-  const gmailBox = (data: Mailboxes | undefined) => data?.mailboxes.findLast((b) => b.provider === "gmail" && !b.expired);
-  const { connect, pending } = useConnectMailbox(() => {
-    const box = gmailBox(queryClient.getQueryData<Mailboxes>(mailboxesKey));
-    if (box) setOpenId(box.id);
-  });
+  const { connect, dialog } = useConnectMailbox((box) => setOpenId(box.id));
   const send = useImportCvs(offerId, () => setOpenId(null));
-  const mailbox = boxes.data?.mailboxes.find((b) => b.id === openId);
+  // One's own, and those shared with the team.
+  const mine = boxes.data ? readableMailboxes(boxes.data) : [];
+  const mailbox = mine.find((b) => b.id === openId);
 
   return {
-    /** The server offers Gmail: the menu shows it. */
-    available: !!boxes.data?.available.gmail,
-    connecting: pending !== null,
+    /** One's own mailbox to open, or one can be connected: the menu shows it. */
+    available: !!boxes.data?.available && (mine.length > 0 || canAddMailbox(boxes.data)),
     start: () => {
-      const box = gmailBox(boxes.data);
+      const box = mine.find((b) => !b.expired);
       if (box) setOpenId(box.id);
-      else void connect("gmail");
+      else connect(mine.find((b) => b.expired)?.email);
     },
-    sheet: mailbox ? (
-      <MailCvSheet
-        key={mailbox.id}
-        mailbox={mailbox}
-        open={openId !== null}
-        onOpenChange={(next) => !next && !send.isPending && setOpenId(null)}
-        picks={[]}
-        room={room}
-        onDone={(mails) => mails.length > 0 && send.mutate({ files: [], mails })}
-        onReconnect={() => {
-          setOpenId(null);
-          void connect(mailbox.provider);
-        }}
-        action={{
-          label: (count) =>
-            send.isPending
-              ? count > CHUNK_MAX_FILES
-                ? t("sendingCount", { sent: send.sent, count })
-                : t("sending")
-              : t("start", { count: count ? String(count) : "none" }),
-          pending: send.isPending,
-        }}
-      />
-    ) : null,
+    sheet: (
+      <>
+        {dialog}
+        {mailbox && (
+          <MailCvSheet
+            key={mailbox.id}
+            mailbox={mailbox}
+            mailboxes={mine.filter((b) => !b.expired)}
+            open={openId !== null}
+            onOpenChange={(next) => !next && !send.isPending && setOpenId(null)}
+            picks={[]}
+            room={room}
+            onDone={(mails) => mails.length > 0 && send.mutate({ files: [], mails })}
+            onReconnect={() => {
+              setOpenId(null);
+              connect(mailbox.email);
+            }}
+            canAdd={!!boxes.data && canAddMailbox(boxes.data)}
+            action={{
+              label: (count) =>
+                send.isPending
+                  ? count > CHUNK_MAX_FILES
+                    ? t("sendingCount", { sent: send.sent, count })
+                    : t("sending")
+                  : t("start", { count: count ? String(count) : "none" }),
+              pending: send.isPending,
+            }}
+          />
+        )}
+      </>
+    ),
   };
 }
 
