@@ -19,13 +19,18 @@ import type { Locale } from "#/i18n/config";
 import { contentMessages } from "#/i18n/content";
 
 import { Input } from "#/components/ui/input";
-import type { OfferQuestion, QuestionKind } from "#/lib/api/offer-controller";
+import type { OfferQuestion, QuestionKind, QuestionScoring } from "#/lib/api/offer-controller";
 import { cn } from "#/lib/utils";
 import {
   blankQuestion,
   CAN_KNOCK_OUT,
+  CAN_SCORE,
+  MAX_POINTS,
   MAX_QUESTIONS,
+  MAX_STEPS,
+  points,
   questionProblem,
+  startScoring,
   suggestions,
   withKind,
 } from "../offer-questions";
@@ -165,6 +170,121 @@ function Threshold({ q, onChange }: Readonly<{ q: OfferQuestion; onChange: (q: O
   );
 }
 
+/** A points field: a whole number from 0 to 10. */
+function PointsInput({ value, label, onChange }: Readonly<{ value: number; label: string; onChange: (n: number) => void }>) {
+  const t = useTranslations("offers.questionsField");
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5">
+      <Input
+        type="number"
+        min={0}
+        max={MAX_POINTS}
+        step={1}
+        inputMode="numeric"
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(points(e.target.value))}
+        className={cn(INPUT, "w-16 bg-page px-2 text-center")}
+      />
+      <span className="text-muted-foreground text-xs">{t("pts")}</span>
+    </span>
+  );
+}
+
+/**
+ * « Noter les réponses »: what each answer is worth, from 0 to 10. The
+ * candidate never sees it; the answers' points make a score out of 100.
+ */
+function Scoring({ q, onChange }: Readonly<{ q: OfferQuestion; onChange: (scoring: QuestionScoring) => void }>) {
+  const t = useTranslations("offers.questionsField");
+  const tc = useTranslations("offers.candidate");
+  const s = q.scoring;
+  if (!s) return null;
+  if (q.kind === "YES_NO" && "yes" in s) {
+    return (
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        {(["yes", "no"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-3 text-sm">
+            <span className="w-10 font-medium">{tc(k)}</span>
+            <PointsInput value={s[k]} label={t("pointsFor", { answer: tc(k) })} onChange={(n) => onChange({ ...s, [k]: n })} />
+          </label>
+        ))}
+      </div>
+    );
+  }
+  if (q.kind === "CHOICE" && "points" in s) {
+    return (
+      <div className="space-y-2">
+        {q.options.map((o, oi) =>
+          o.trim() ? (
+            <label key={oi} className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate">{o}</span>
+              <PointsInput
+                value={s.points[oi] ?? 0}
+                label={t("pointsFor", { answer: o })}
+                onChange={(n) => onChange({ points: q.options.map((_, j) => (j === oi ? n : (s.points[j] ?? 0))) })}
+              />
+            </label>
+          ) : null,
+        )}
+      </div>
+    );
+  }
+  if ((q.kind === "NUMBER" || q.kind === "DATE") && "steps" in s) {
+    const number = q.kind === "NUMBER";
+    const steps = s.steps as { min?: number | string; until?: string; points: number }[];
+    const write = (next: typeof steps) => onChange({ steps: next } as QuestionScoring);
+    return (
+      <div className="space-y-2">
+        {steps.map((st, si) => (
+          <div key={si} className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium">{number ? t("fromValue") : t("byDate")}</span>
+            <Input
+              type={number ? "number" : "date"}
+              min={0}
+              inputMode={number ? "decimal" : undefined}
+              aria-label={number ? t("stepMinimum", { n: si + 1 }) : t("stepDate", { n: si + 1 })}
+              value={String(number ? (st.min ?? "") : (st.until ?? ""))}
+              onChange={(e) =>
+                write(steps.map((x, j) => (j === si ? { ...x, ...(number ? { min: e.target.value } : { until: e.target.value }) } : x)))
+              }
+              className={cn(INPUT, "w-40 bg-page")}
+            />
+            <span className="text-muted-foreground">→</span>
+            <PointsInput
+              value={st.points}
+              label={t("stepPoints", { n: si + 1 })}
+              onChange={(n) => write(steps.map((x, j) => (j === si ? { ...x, points: n } : x)))}
+            />
+            {steps.length > 1 && (
+              <button
+                type="button"
+                aria-label={t("removeStep", { n: si + 1 })}
+                onClick={() => write(steps.filter((_, j) => j !== si))}
+                className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-page hover:text-foreground"
+              >
+                <IconTrash className="size-4" />
+              </button>
+            )}
+          </div>
+        ))}
+        {steps.length < MAX_STEPS && (
+          <button
+            type="button"
+            onClick={() => write([...steps, number ? { min: "", points: 0 } : { until: "", points: 0 }])}
+            className="inline-flex items-center gap-1.5 font-medium text-sm text-whatsapp-dark hover:underline"
+          >
+            <IconPlus className="size-4" />
+            {t("addStep")}
+          </button>
+        )}
+        <p className="text-muted-foreground text-xs">{number ? t("stepsNumberHint") : t("stepsDateHint")}</p>
+      </div>
+    );
+  }
+  return null;
+}
+
 /**
  * « Questions aux candidats »: up to five questions asked when someone
  * applies. An « éliminatoire » one sets aside (without refusing) the
@@ -242,7 +362,15 @@ export function OfferQuestionsField({
                           type="button"
                           aria-label={t("removeAnswer", { n: oi + 1 })}
                           onClick={() =>
-                            set(i, { ...q, options: q.options.filter((_, j) => j !== oi), accepted: q.accepted.filter((a) => a !== o) })
+                            set(i, {
+                              ...q,
+                              options: q.options.filter((_, j) => j !== oi),
+                              accepted: q.accepted.filter((a) => a !== o),
+                              scoring:
+                                q.scoring && "points" in q.scoring
+                                  ? { points: q.scoring.points.filter((_, j) => j !== oi) }
+                                  : q.scoring,
+                            })
                           }
                           className="flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-card hover:text-foreground"
                         >
@@ -254,7 +382,13 @@ export function OfferQuestionsField({
                   {q.options.length < 6 && (
                     <button
                       type="button"
-                      onClick={() => set(i, { ...q, options: [...q.options, ""] })}
+                      onClick={() =>
+                        set(i, {
+                          ...q,
+                          options: [...q.options, ""],
+                          scoring: q.scoring && "points" in q.scoring ? { points: [...q.scoring.points, 0] } : q.scoring,
+                        })
+                      }
                       className="inline-flex items-center gap-1.5 font-medium text-sm text-whatsapp-dark hover:underline"
                     >
                       <IconPlus className="size-4" />
@@ -279,11 +413,26 @@ export function OfferQuestionsField({
                     onChange={(knockout) => set(i, { ...q, knockout, required: knockout ? true : q.required, accepted: [] })}
                   />
                 )}
+                {CAN_SCORE.includes(q.kind) && (
+                  <Toggle
+                    on={!!q.scoring}
+                    label={t("scored")}
+                    title={t("scoredHint")}
+                    onChange={(on) => set(i, { ...q, scoring: on ? startScoring(q) : null })}
+                  />
+                )}
               </div>
 
               {q.knockout && (
                 <div className="rounded-xl bg-card p-3.5">
                   <Threshold q={q} onChange={(next) => set(i, next)} />
+                </div>
+              )}
+
+              {q.scoring && (
+                <div className="space-y-2.5 rounded-xl bg-card p-3.5">
+                  <p className="font-medium text-sm">{t("pointsTitle")}</p>
+                  <Scoring q={q} onChange={(scoring) => set(i, { ...q, scoring })} />
                 </div>
               )}
 

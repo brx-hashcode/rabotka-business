@@ -79,10 +79,21 @@ export type ExternalApplication = {
   phone: string | null;
   /** Applied on the careers page, or a CV the business imported (source import-device / import-gmail). */
   origin?: "CAREERS" | "IMPORT";
-  status: "PENDING" | "RETAINED" | "REFUSED";
+  /** WITHDRAWN: the candidate withdrew it from their status page. */
+  status: "PENDING" | "RETAINED" | "REFUSED" | "WITHDRAWN";
   /** A « Fichier » answer: `value` is the file's name, `fileId` opens it. */
-  answers: { label: string; kind: CareersQuestion["kind"]; value: string; fileId?: string | null; passed: boolean | null }[];
+  answers: {
+    label: string;
+    kind: CareersQuestion["kind"];
+    value: string;
+    fileId?: string | null;
+    passed: boolean | null;
+    points?: number | null;
+    maxPoints?: number | null;
+  }[];
   knockedOut: boolean;
+  /** Its answers' points out of 100; null when no question is scored. */
+  answersScore?: number | null;
   /** Where they came from: google, jooble, qr… Null before it was tracked. */
   source: string | null;
   hasCv: boolean;
@@ -94,6 +105,8 @@ export type ExternalApplication = {
   viewedAt: string | null;
   /** « Présélectionnée », while waiting: the business's own step. */
   shortlistedAt?: string | null;
+  /** When the candidate withdrew it; absent from an older backend. */
+  withdrawnAt?: string | null;
   offer: { id: string; title: string; status: string };
   /** Once the business asked for it: the score lives in Analyse de CV. */
   analysis: CvAnalysis | null;
@@ -102,6 +115,36 @@ export type ExternalApplication = {
 };
 
 export const externalApplicationsKey = ["external-applications"];
+
+/**
+ * An outside candidate's status page (`/carrieres/suivi/<lien>`), in their
+ * words: « Présélectionnée » is never among them.
+ */
+export type CandidateStatus = "RECEIVED" | "REVIEWING" | "RETAINED" | "NOT_RETAINED" | "CLOSED" | "WITHDRAWN";
+
+export type CandidateStatusView = {
+  firstName: string;
+  appliedAt: string;
+  status: CandidateStatus;
+  /** When it was decided or withdrawn. */
+  decidedAt: string | null;
+  /** « Retirer ma candidature »: only while nobody has decided. */
+  canWithdraw: boolean;
+  /** The offer's language: the page speaks it. */
+  language: "fr" | "en";
+  business: { name: string; slug: string | null; logoUrl: string | null };
+  offer: { title: string; reference: string; city: string | null; isRemote: boolean };
+  interviews: {
+    startsAt: string;
+    durationMinutes: number;
+    mode: "IN_PERSON" | "PHONE" | "VIDEO";
+    /** On site only: a video link stays in its invitation e-mail. */
+    location: string | null;
+    status: "PENDING" | "CONFIRMED" | "DECLINED" | "RESCHEDULE_REQUESTED";
+  }[];
+};
+
+export const candidateStatusKey = (token: string) => ["candidate-status", token];
 
 /** A business's public careers page (`public/careers/*`): no session. */
 class CareersController extends BusinessBaseController {
@@ -126,6 +169,36 @@ class CareersController extends BusinessBaseController {
     form.append("cv", cv);
     for (const file of answerFiles) form.append("answerFiles", file);
     return this.post(`/public/careers/${encodeURIComponent(slug)}/offers/${encodeURIComponent(reference)}/apply`, form);
+  }
+
+  /** The candidate's status page, from the link in each e-mail. */
+  candidateStatus(token: string): Promise<CandidateStatusView> {
+    return this.get(`/public/careers/status/${encodeURIComponent(token)}`);
+  }
+
+  /** « Retirer ma candidature », while nobody has decided. */
+  withdrawApplication(token: string): Promise<CandidateStatusView> {
+    return this.post(`/public/careers/status/${encodeURIComponent(token)}/withdraw`);
+  }
+
+  /** « Recevoir les nouvelles offres »: the métiers the form offers. */
+  alertOptions(slug: string): Promise<{ categories: { id: string; name: string }[] }> {
+    return this.get(`/public/careers/${encodeURIComponent(slug)}/alerts`);
+  }
+
+  /** Sends the confirmation e-mail; the same answer whether or not the address was signed up. */
+  subscribeAlert(slug: string, body: { email: string; categoryId?: string }): Promise<{ sent: boolean }> {
+    return this.post(`/public/careers/${encodeURIComponent(slug)}/alerts`, body);
+  }
+
+  /** From the confirmation e-mail. */
+  confirmAlert(token: string): Promise<{ confirmed: boolean; businessName: string; slug: string | null }> {
+    return this.post(`/public/careers/alerts/${encodeURIComponent(token)}/confirm`);
+  }
+
+  /** « Ne plus recevoir ces e-mails ». */
+  stopAlert(token: string): Promise<{ stopped: boolean; businessName: string | null }> {
+    return this.post(`/public/careers/alerts/${encodeURIComponent(token)}/stop`);
   }
 
   /** « Retirer ma candidature de sa liste », from the confirmation e-mail. */
@@ -186,6 +259,12 @@ export const getCareersCompany = controller.company.bind(controller);
 export const getCareersOffer = controller.offer.bind(controller);
 export const applyToOffer = controller.apply.bind(controller);
 export const withdrawFromPool = controller.withdrawFromPool.bind(controller);
+export const getAlertOptions = controller.alertOptions.bind(controller);
+export const subscribeToAlerts = controller.subscribeAlert.bind(controller);
+export const confirmAlert = controller.confirmAlert.bind(controller);
+export const stopAlert = controller.stopAlert.bind(controller);
+export const getCandidateStatus = controller.candidateStatus.bind(controller);
+export const withdrawApplication = controller.withdrawApplication.bind(controller);
 export const listExternalApplications = controller.listExternal.bind(controller);
 export const analyseExternalApplications = controller.analyseExternal.bind(controller);
 export const retainExternalApplication = controller.retainExternal.bind(controller);

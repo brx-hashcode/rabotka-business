@@ -150,7 +150,9 @@
     "analysed": "CV analysed",
     "analysedScore": "CV analysed: {score}/100",
     "shortlisted": "Shortlisted",
-    "shortlistedBy": "Shortlisted by {who}"
+    "shortlistedBy": "Shortlisted by {who}",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "opinion": {
     "button": "Team opinions",
@@ -175,6 +177,8 @@
     "team": "The team",
     "noOpinion": "Nobody has given an opinion yet.",
     "noteHint": "⌘ / Ctrl + Enter to add",
-    "noHistory": "Nothing yet."
+    "noHistory": "Nothing yet: each step of the candidate will show here.",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less"
   }
 }

@@ -73,5 +73,102 @@
       "cta": "Create my account",
       "note": "On WhatsApp · free · no app to install"
     }
+  },
+  "status": {
+    "metaTitle": "Application status",
+    "eyebrow": "My application",
+    "appliedOn": "Sent on {date}",
+    "remote": "Remote",
+    "private": "This page is private: don't share its link.",
+    "label": {
+      "RECEIVED": "Received",
+      "REVIEWING": "Under review",
+      "RETAINED": "Hired",
+      "NOT_RETAINED": "Not selected",
+      "CLOSED": "Job closed",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "says": {
+      "RECEIVED": "{business} has received your application. It will be reviewed soon.",
+      "REVIEWING": "{business} is reviewing your application. You will get an e-mail as soon as there is news.",
+      "RETAINED": "Good news: {business} has hired you. The recruiter will contact you directly for the next steps.",
+      "NOT_RETAINED": "{business} will not take your application further. Thank you for your interest, and all the best.",
+      "CLOSED": "The job closed before a decision was made. If it is published again, you can apply again.",
+      "WITHDRAWN": "You withdrew your application: {business} no longer reviews it."
+    },
+    "steps": {
+      "received": "Received",
+      "reviewing": "Under review",
+      "answer": "Answer"
+    },
+    "on": "on {date}",
+    "interviews": "Interviews",
+    "interviewWhen": "{date} at {time} · {minutes} min",
+    "interviewHint": "To answer or suggest another time, use the link in the invitation e-mail.",
+    "past": "Past",
+    "mode": {
+      "IN_PERSON": "In person",
+      "PHONE": "By phone",
+      "VIDEO": "Video call"
+    },
+    "interviewStatus": {
+      "PENDING": "To confirm",
+      "CONFIRMED": "Confirmed",
+      "DECLINED": "Declined",
+      "RESCHEDULE_REQUESTED": "Another time asked"
+    },
+    "withdraw": {
+      "title": "Withdraw my application",
+      "body": "{business} will no longer review your application, and planned interviews will be cancelled. This cannot be undone.",
+      "button": "Withdraw my application",
+      "confirm": "Yes, withdraw it",
+      "cancel": "Cancel",
+      "failed": "The application could not be withdrawn."
+    },
+    "seeOffers": "See {business}'s jobs",
+    "invalidTitle": "Link not found",
+    "invalid": "This link is no longer valid. Use the one in the latest e-mail about your application.",
+    "unavailable": "Your application can't be shown right now. Try again in a few minutes."
+  },
+  "alert": {
+    "button": "Get new jobs by e-mail",
+    "title": "Get new jobs by e-mail",
+    "text": "{company} writes to you when a job is published: one e-mail a day at most, only when there is something new.",
+    "email": "Your e-mail",
+    "emailPlaceholder": "you@example.com",
+    "category": "Trade",
+    "allCategories": "All trades",
+    "submit": "Get the jobs",
+    "privacy": "Your e-mail is used for this only. Every e-mail has a link to stop them.",
+    "failed": "The sign-up could not be sent. Try again.",
+    "sentTitle": "Check your inbox",
+    "sentText": "If this address isn't signed up yet, a confirmation e-mail is on its way to {email}. Nothing is sent before you confirm.",
+    "close": "Close",
+    "noOffersHint": "Be told as soon as a job is published."
+  },
+  "alertConfirm": {
+    "metaTitle": "Confirm the sign-up",
+    "title": "Confirm the sign-up",
+    "text": "Confirm to get this company's new jobs by e-mail, once a day at most.",
+    "button": "Confirm",
+    "doneTitle": "Confirmed",
+    "doneText": "You will get {company}'s new jobs by e-mail, once a day at most.",
+    "seeOffers": "See its jobs",
+    "invalid": "This link is no longer valid. Sign up again from the company's page."
+  },
+  "alertStop": {
+    "metaTitle": "Stop the job e-mails",
+    "title": "Stop these e-mails",
+    "text": "You will no longer get this company's new jobs. You can sign up again from its page.",
+    "button": "Stop them",
+    "doneTitle": "Done",
+    "doneText": "You will no longer get {company}'s new jobs.",
+    "doneTextNoName": "You will no longer get these e-mails.",
+    "invalid": "This link is no longer valid."
+  },
+  "embed": {
+    "openOffers": "{count, plural, =0 {No open jobs right now.} one {# open job} other {# open jobs}}",
+    "alert": "Get new jobs by e-mail",
+    "notFound": "This page is no longer available."
   }
 }

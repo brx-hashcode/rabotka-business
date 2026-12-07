@@ -61,6 +61,8 @@ import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dia
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { ScheduleInterviewDialog } from "#/features/interviews/components/schedule-interview-dialog";
 import { CandidateInsight, detailsLabel } from "./candidate-insight";
+import { PointsChip } from "./points-chip";
+import { rulesBars } from "../rules-score";
 import { byFit } from "../rank-candidates";
 import { MAX_COMPARED } from "#/features/cv-screening/components/cv-screening-page";
 import { ResumeButton } from "#/features/candidates/components/resume-button";
@@ -87,6 +89,7 @@ import {
   confirmOfferHire,
   republishOffer,
   type ApplicantAssessment,
+  type RulesScore,
   type CvAnalysis,
   type Offer,
   type OfferApplicant,
@@ -105,7 +108,7 @@ import {
   statusClass,
   type ApplicationStage,
 } from "../offer-labels";
-import { failedLabel } from "../offer-questions";
+import { maxOf, failedLabel } from "../offer-questions";
 import { OfferLanguageProvider } from "../offer-language";
 import { ApplicationActions, useApplicationChat } from "./application-actions";
 import { MoreActionsMenu, opinionLabel, type MoreAction } from "./more-actions-menu";
@@ -645,6 +648,8 @@ function ApplicantsCard({
     refetchInterval: (q) => ((q.state.data?.pending ?? 0) > 0 ? 30_000 : false),
   });
   const scores = new Map((assessed.data?.assessments ?? []).map((x) => [x.applicationId, x]));
+  // The Score Rabotka: from the profile, no AI, there from the start.
+  const rules = new Map((assessed.data?.rules ?? []).map((x) => [x.applicationId, x]));
   const pending = assessed.data?.pending ?? 0;
   const waiting = list.filter((a) => a.status === "PENDING" || a.status === "VIEWED");
   const waitingOutsiders = outsiders.filter((a) => a.status === "PENDING");
@@ -661,7 +666,7 @@ function ApplicantsCard({
         key: `r:${a.applicationId}`,
         a,
         // Its CV analysis once in: the same measure as a careers-page CV.
-        score: cvScore(a.analysis) ?? scores.get(a.applicationId)?.score ?? null,
+        score: cvScore(a.analysis) ?? rules.get(a.applicationId)?.score ?? scores.get(a.applicationId)?.score ?? null,
         missing: (cvScore(a.analysis) !== null ? a.analysis : scores.get(a.applicationId))?.scoring?.missing,
         analysis: a.analysis ?? null,
         refusable: a.status === "PENDING" || a.status === "VIEWED",
@@ -673,7 +678,8 @@ function ApplicantsCard({
         kind: "careers",
         key: `e:${a.id}`,
         a,
-        score: a.analysis?.status === "SCORED" ? a.analysis.score : null,
+        // Its CV analysis once in; until then, its answers' points.
+        score: a.analysis?.status === "SCORED" ? a.analysis.score : (a.answersScore ?? null),
         missing: a.analysis?.scoring?.missing,
         analysis: a.analysis,
         refusable: a.status === "PENDING",
@@ -809,6 +815,7 @@ function ApplicantsCard({
               applicant={a}
               rank={0}
               assessment={scores.get(a.applicationId)}
+              rules={rules.get(a.applicationId)}
               waiting={pending > 0}
               asked={asked}
               recruiting={open}
@@ -1007,6 +1014,7 @@ function ApplicantsCard({
                     applicant={e.a}
                     rank={i + 1}
                     assessment={scores.get(e.a.applicationId)}
+                    rules={rules.get(e.a.applicationId)}
                     waiting={pending > 0}
                     asked={asked}
                     recruiting={open}
@@ -1046,6 +1054,7 @@ function ApplicantRow({
   applicant: a,
   rank,
   assessment,
+  rules,
   waiting,
   asked,
   recruiting,
@@ -1060,6 +1069,8 @@ function ApplicantRow({
   applicant: OfferApplicant;
   rank: number;
   assessment?: ApplicantAssessment;
+  /** Its Score Rabotka: the score shown until a CV analysis speaks for it. */
+  rules?: RulesScore;
   waiting: boolean;
   /** The offer asks questions: say when this application has no answers. */
   asked: boolean;
@@ -1078,6 +1089,7 @@ function ApplicantRow({
   const tLabels = useTranslations("labels");
   const t = useTranslations("offers.row");
   const tc = useTranslations("offers.candidate");
+  const tr = useTranslations("offers.rules");
   const locale = useLocale() as Locale;
   const name = `${a.worker.firstName} ${a.worker.lastName}`.trim();
   // What « ⋯ » opens: the CVs, the team's opinions; « Message » goes straight there.
@@ -1147,7 +1159,7 @@ function ApplicantRow({
   // The CV analysis, once in, speaks for the candidate as it does for a
   // careers-page CV; the profile score only until then.
   const analysed = cvScore(a.analysis) !== null ? (a.analysis as CvAnalysis) : null;
-  const score = analysed ? analysed.score : (assessment?.score ?? null);
+  const score = analysed ? analysed.score : (rules?.score ?? assessment?.score ?? null);
   const insight = analysed
     ? {
         summary: analysed.summary,
@@ -1162,7 +1174,16 @@ function ApplicantRow({
             })),
         musts: analysed.scoring?.musts,
       }
-    : assessment
+    : rules && rules.score !== null
+      ? {
+          // The Score Rabotka by criterion; the AI analysis, when in, adds its words.
+          note: tr("note"),
+          summary: assessment?.summary,
+          strengths: assessment?.strengths ?? [],
+          gaps: assessment?.gaps ?? [],
+          criteria: rulesBars(rules, tr, (k) => tLabels(`criterion.${k}`), (n) => n.toLocaleString(INTL_LOCALE[locale])),
+        }
+      : assessment
       ? {
           summary: assessment.summary,
           strengths: assessment.strengths,
@@ -1426,8 +1447,11 @@ function Answers({ answers }: Readonly<{ answers: NonNullable<OfferApplicant["an
                 {x.passed ? <IconCheck className="size-3" /> : <IconX className="size-3" />}
               </span>
             )}
-            <div className="min-w-0">
-              <dt className="text-muted-foreground">{x.label}</dt>
+            <div className="min-w-0 flex-1">
+              <dt className="flex items-start justify-between gap-2 text-muted-foreground">
+                <span className="min-w-0">{x.label}</span>
+                <PointsChip points={x.points} max={x.maxPoints} />
+              </dt>
               <dd className="font-medium">
                 {x.fileId ? <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} /> : <DescriptionText text={x.value} />}
               </dd>
@@ -1462,6 +1486,9 @@ function QuestionsCard({ offer: o }: Readonly<{ offer: Offer }>) {
                 <span className="rounded-full bg-chip-amber px-2 py-0.5 font-medium text-chip-amber-foreground">
                   {t("knockout", { value: q.kind === "YES_NO" ? (q.accepted[0] === "yes" ? tc("yes") : tc("no")) : q.accepted.join(", ") })}
                 </span>
+              )}
+              {q.scoring && maxOf(q.scoring) > 0 && (
+                <span className="rounded-full bg-foreground/[0.07] px-2 py-0.5 font-medium">{t("scored", { max: maxOf(q.scoring) })}</span>
               )}
             </p>
           </li>

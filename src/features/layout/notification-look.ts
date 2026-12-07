@@ -42,6 +42,7 @@ const LINKEDIN = "bg-[#0a66c2] text-white";
 const LOOK: Record<string, Look> = {
   NEW_APPLICATION: { icon: IconUserPlus, tone: CANDIDATE },
   APPLICATION_CANCELLED: { icon: IconUserMinus, tone: WATCH },
+  APPLICATION_WITHDRAWN: { icon: IconUserMinus, tone: WATCH },
   APPLICATION_ACCEPTED: { icon: IconUserFilled, tone: GOOD },
   MISSION_COMPLETED: { icon: IconUserFilled, tone: GOOD },
   CONTACT_UNLOCKED: { icon: IconLockOpen, tone: GOOD },

@@ -45,3 +45,45 @@ export function timelineLabel(e: TimelineEvent, t: Translator<"team.timeline">, 
     }
   }
 }
+
+/** A day of the history: « Aujourd'hui », « Hier », or its date. */
+export type TimelineDay = { key: string; label: string; today: boolean; events: TimelineEvent[] };
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+/**
+ * Groups the events (already in display order) by local day, keeping that
+ * order. The year is written only when it isn't the current one.
+ */
+export function timelineDays(
+  events: TimelineEvent[],
+  t: Translator<"team.timeline">,
+  locale: Locale,
+  now = new Date(),
+): TimelineDay[] {
+  const today = dayKey(now);
+  const yesterday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  const days: TimelineDay[] = [];
+  for (const e of events) {
+    const at = new Date(e.at);
+    const key = dayKey(at);
+    let day = days.at(-1);
+    if (day?.key !== key) {
+      const label =
+        key === today
+          ? t("today")
+          : key === yesterday
+            ? t("yesterday")
+            : at.toLocaleDateString(INTL_LOCALE[locale], {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                ...(at.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+              });
+      day = { key, label, today: key === today, events: [] };
+      days.push(day);
+    }
+    day.events.push(e);
+  }
+  return days;
+}

@@ -44,6 +44,19 @@ const nextConfig: NextConfig = {
     // router.refresh(), which clears this cache.
     staleTimes: { dynamic: 300 },
   },
+  // No other site may frame this one (clickjacking), except a careers page's
+  // list (`?embed=1`), which public/embed.js puts on the business's own site.
+  // The later rule wins for the same header.
+  async headers() {
+    return [
+      { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+      {
+        source: "/carrieres/:slug",
+        has: [{ type: "query", key: "embed", value: "1" }],
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+      },
+    ];
+  },
   // « Tri des CV » became « Analyse de CV »: links already sent (in-app
   // notifications, bookmarks) keep working.
   async redirects() {

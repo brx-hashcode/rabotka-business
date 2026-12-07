@@ -50,7 +50,20 @@ export type OfferQuestion = {
   knockout: boolean;
   /** YES_NO: ["yes"] or ["no"]; CHOICE: some of `options`. */
   accepted: string[];
+  /** Points each answer is worth (0–10), never shown to candidates; null: not scored. */
+  scoring?: QuestionScoring | null;
 };
+
+/**
+ * Points on a question's answers. CHOICE: one per option, in order; NUMBER:
+ * the best step whose minimum the answer reaches; DATE: the best step whose
+ * date the answer is on or before.
+ */
+export type QuestionScoring =
+  | { points: number[] }
+  | { yes: number; no: number }
+  | { steps: { min: number | string; points: number }[] }
+  | { steps: { until: string; points: number }[] };
 
 export type Offer = OfferListItem & {
   reference: string;
@@ -71,6 +84,9 @@ export type ApplicantAnswer = {
   /** A « Fichier » answer: business/me/answer-files/:fileId opens it. */
   fileId?: string | null;
   passed: boolean | null;
+  /** On a scored question: its points, out of the most the question gives. */
+  points?: number | null;
+  maxPoints?: number | null;
 };
 
 /** A CV analysis, as both kinds of candidate carry it. */
@@ -100,6 +116,8 @@ export type OfferApplicant = {
   answers?: ApplicantAnswer[];
   /** A wrong answer to an « éliminatoire » question. */
   knockedOut?: boolean;
+  /** Its answers' points out of 100; null when no question is scored. */
+  answersScore?: number | null;
   /**
    * The CV sent with it: the Rabotka one, or the candidate's own (« CV joint »),
    * which opens once the contact is unlocked or the application retained.
@@ -220,6 +238,7 @@ class OfferController extends BusinessBaseController {
             required: q.required !== false,
             knockout: Boolean(q.knockout),
             accepted: Array.isArray(q.accepted) ? (q.accepted as string[]) : [],
+            scoring: q.scoring && typeof q.scoring === "object" ? (q.scoring as QuestionScoring) : null,
           }))
         : [],
     };
@@ -236,6 +255,7 @@ class OfferController extends BusinessBaseController {
         ratedByEmployer: Boolean(a.ratedByEmployer),
         shortlistedAt: str(a.shortlistedAt),
         knockedOut: Boolean(a.knockedOut),
+        answersScore: typeof a.answersScore === "number" ? a.answersScore : null,
         answers: Array.isArray(a.answers) ? (a.answers as ApplicantAnswer[]) : [],
         cv: (a.cv as OfferApplicant["cv"]) ?? { kind: "RABOTKA" },
         analysis: (a.analysis as CvAnalysis | null) ?? null,
@@ -349,6 +369,27 @@ export function applicationContractUrl(applicationId: string): string {
   return `${appConfig.apiUrl}/business/me/applications/${encodeURIComponent(applicationId)}/contract.pdf`;
 }
 
+/**
+ * One criterion of the « Score Rabotka »: a mark 0–100 (null: Rabotka knows
+ * nothing about it, so it is left out) and what it rests on.
+ */
+export type RulesPart =
+  | { key: "trade"; mark: number | null; weight: number; matched: boolean | null }
+  | { key: "experience"; mark: number | null; weight: number; direct: number; related: number }
+  | {
+      key: "location";
+      mark: number | null;
+      weight: number;
+      remote: boolean;
+      km: number | null;
+      place: "SAME_CITY" | "SAME_COUNTRY" | "OTHER_COUNTRY" | null;
+    }
+  | { key: "reliability"; mark: number | null; weight: number; reliability: number | null; rating: number | null; ratings: number }
+  | { key: "answers"; mark: number | null; weight: number };
+
+/** An applicant's « Score Rabotka »: computed from their profile, with no model. */
+export type RulesScore = { applicationId: string; score: number | null; parts: RulesPart[] };
+
 /** An applicant's fit with the offer, scored in the background (like a CV). */
 export type ApplicantAssessment = {
   applicationId: string;
@@ -364,7 +405,12 @@ export type ApplicantAssessment = {
 export type ShortlistKind = "rabotka" | "external";
 
 class AssessmentController extends BusinessBaseController {
-  forOffer(offerId: string): Promise<{ assessments: ApplicantAssessment[]; pending: number }> {
+  forOffer(offerId: string): Promise<{
+    assessments: ApplicantAssessment[];
+    pending: number;
+    /** Every application's Score Rabotka; missing from an older API. */
+    rules?: RulesScore[];
+  }> {
     return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/assessments`);
   }
 
