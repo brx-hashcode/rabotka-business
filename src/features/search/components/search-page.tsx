@@ -154,7 +154,8 @@ export function SearchPage() {
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1fr_1fr_auto]">
-              {/* A city belongs to one country: changing it clears the city. */}
+              {/* A city belongs to one country: changing it clears the city,
+                  which sits right after it. */}
               <Select value={abroad ?? ""} onValueChange={(v) => void setFilters({ country: v === own ? "" : v, city: null })}>
                 <SelectTrigger aria-label={t("country")} className={trigger}>
                   <SelectValue placeholder={ownName ? t("ownCountry", { name: ownName }) : t("country")} />
@@ -167,19 +168,6 @@ export function SearchPage() {
                     </SelectItem>
                   ))}
                   <SelectItem value={ALL_COUNTRIES}>{t("allCountries")}</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={categoryId} onValueChange={set("categoryId")}>
-                <SelectTrigger aria-label={t("trade")} className={trigger}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent position="popper" sideOffset={8} className="max-h-80">
-                  <SelectItem value={ANY}>{t("allTrades")}</SelectItem>
-                  {(categories.data ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {trade(c.name)}
-                    </SelectItem>
-                  ))}
                 </SelectContent>
               </Select>
               {/* A city is in one country: no city filter across them all. */}
@@ -198,6 +186,19 @@ export function SearchPage() {
                   </SelectContent>
                 </Select>
               )}
+              <Select value={categoryId} onValueChange={set("categoryId")}>
+                <SelectTrigger aria-label={t("trade")} className={trigger}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent position="popper" sideOffset={8} className="max-h-80">
+                  <SelectItem value={ANY}>{t("allTrades")}</SelectItem>
+                  {(categories.data ?? []).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {trade(c.name)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Select value={minReliability} onValueChange={set("minReliability")}>
                 <SelectTrigger aria-label={t("reliability")} className={trigger}>
                   <SelectValue />
