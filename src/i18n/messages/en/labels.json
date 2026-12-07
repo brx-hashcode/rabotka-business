@@ -61,7 +61,7 @@
     "direct": "Direct link",
     "qr": "Poster (QR code)",
     "importDevice": "Import (computer)",
-    "importGmail": "Import (Gmail)"
+    "importGmail": "Import (mailbox)"
   },
   "offer": {
     "dayAt": "{day} at {time}",

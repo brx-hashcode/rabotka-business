@@ -140,8 +140,8 @@
     "filled": "Positions filled",
     "importDevice": "Import CVs from your computer",
     "importDeviceHint": "Analysed and ranked with the candidates",
-    "importGmail": "Import CVs from Gmail",
-    "importGmailHint": "CVs you received by email, ranked with the candidates",
+    "importMail": "Import CVs from your mailbox",
+    "importMailHint": "CVs you received by email, ranked with the candidates",
     "republishDeadline": "Application deadline (optional)"
   },
   "applicants": {

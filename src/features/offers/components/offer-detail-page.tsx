@@ -113,7 +113,7 @@ import { useConfirmedShortlist } from "../use-shortlist";
 import { BulkRefuseDialog } from "./bulk-refuse-dialog";
 import { BulkMessageDialog } from "#/features/messages/components/bulk-message-dialog";
 import { OfferBoard } from "./offer-board";
-import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useGmailImport } from "./import-cvs";
+import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
 import { OfferDescriptionCard } from "./offer-description-card";
 import { linkedinOffer } from "../linkedin-post";
@@ -176,9 +176,9 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [republishing, setRepublishing] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
-  // « Importer des CV »: from the computer (a dialog), or from Gmail (its mail sheet).
+  // « Importer des CV »: from the computer (a dialog), or from the mailbox (its mail sheet).
   const [importing, setImporting] = useState(false);
-  const gmail = useGmailImport(id);
+  const mailImport = useMailImport(id);
   const cvRoom = useCvRoom();
   const [newDate, setNewDate] = useState("");
 
@@ -336,16 +336,15 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                     ...(hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED")
                       ? [
                           { key: "import", label: t("importDevice"), icon: IconFileUpload, onSelect: () => setImporting(true), hint: t("importDeviceHint") },
-                          ...(gmail.available
+                          ...(mailImport.available
                             ? [
                                 {
                                   key: "import-gmail",
-                                  label: t("importGmail"),
+                                  label: t("importMail"),
                                   icon: IconMail,
                                   // No CV left to read them with: the dialog says why, rather than a mailbox to pick from for nothing.
-                                  onSelect: () => (cvRoom.room === 0 ? setImporting(true) : gmail.start()),
-                                  hint: t("importGmailHint"),
-                                  disabled: gmail.connecting,
+                                  onSelect: () => (cvRoom.room === 0 ? setImporting(true) : mailImport.start()),
+                                  hint: t("importMailHint"),
                                 },
                               ]
                             : []),
@@ -420,7 +419,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
       />
 
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
-      {gmail.sheet}
+      {mailImport.sheet}
 
       <ActionDialog
         open={confirmClose}

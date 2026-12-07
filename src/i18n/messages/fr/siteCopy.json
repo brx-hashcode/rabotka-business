@@ -4,7 +4,7 @@
       "label": "Analyse de CV",
       "description": "Les CV lus, notés et classés pour chaque poste.",
       "title": "Des dizaines de CV, classés en quelques minutes",
-      "text": "Déposez les CV reçus pour un poste, ou choisissez-les directement dans votre messagerie Gmail. Rabotka lit chacun, même scanné ou pris en photo, et le note par rapport au poste.",
+      "text": "Déposez les CV reçus pour un poste, ou choisissez-les directement dans votre messagerie. Rabotka lit chacun, même scanné ou pris en photo, et le note par rapport au poste.",
       "points": [
         "Une note sur 100, les points forts et les points d'attention",
         "Le parcours relu : années en lien avec le poste, temps plein ou partiel",
@@ -220,8 +220,8 @@
       "a": "Rédiger et publier une offre en quelques minutes, recevoir les candidatures et les suivre étape par étape, faire lire et classer des CV pour un poste, obtenir le contact des candidats qui vous intéressent, proposer des entretiens en visio ou sur place avec un compte rendu à partager, et travailler à plusieurs avec vos recruteurs et évaluateurs. Le détail dépend de votre formule."
     },
     {
-      "q": "Puis-je importer des CV depuis Gmail ?",
-      "a": "Oui. Connectez votre messagerie Gmail une fois, en lecture seule : vous voyez les e-mails récents qui contiennent un CV, vous cochez ceux à analyser, et seules ces pièces jointes sont lues. Aucun e-mail n'est conservé ni envoyé, et vous pouvez déconnecter Gmail à tout moment. Vous pouvez aussi déposer des PDF, des fichiers Word ou des photos de CV depuis votre appareil."
+      "q": "Puis-je importer des CV depuis ma messagerie ?",
+      "a": "Oui. Connectez votre messagerie une fois (Gmail, Yahoo, Zoho ou celle de votre entreprise), en lecture seule : vous voyez les e-mails récents qui contiennent un CV, vous cochez ceux à analyser, et seules ces pièces jointes sont lues. Aucun e-mail n'est conservé ni envoyé, et vous pouvez la déconnecter à tout moment. Les messageries Outlook et Microsoft 365 ne peuvent pas être connectées. Vous pouvez aussi déposer des PDF, des fichiers Word ou des photos de CV depuis votre appareil."
     },
     {
       "q": "Puis-je publier mes offres sur LinkedIn ?",
@@ -233,7 +233,7 @@
     },
     {
       "q": "Quels CV puis-je envoyer ?",
-      "a": "Des PDF, des fichiers Word (.docx) et des photos ou scans (JPG, PNG, WEBP), déposés depuis votre appareil ou choisis directement dans votre messagerie Gmail. Un fichier illisible, ou qui n'est pas un CV, n'est pas décompté."
+      "a": "Des PDF, des fichiers Word (.docx) et des photos ou scans (JPG, PNG, WEBP), déposés depuis votre appareil ou choisis directement dans votre messagerie. Un fichier illisible, ou qui n'est pas un CV, n'est pas décompté."
     },
     {
       "q": "Que fait Rabotka dans ma messagerie ?",
@@ -315,13 +315,13 @@
   "featurePages": {
     "cv": {
       "metaTitle": "Analyse de CV",
-      "metaDescription": "Déposez vos CV ou choisissez-les dans Gmail : Rabotka les lit, les note sur 100 par rapport au poste et les classe en quelques minutes.",
+      "metaDescription": "Déposez vos CV ou choisissez-les dans votre messagerie : Rabotka les lit, les note sur 100 par rapport au poste et les classe en quelques minutes.",
       "heading": "L'analyse de CV qui lit vraiment chaque candidat",
       "intro": "Des dizaines de CV pour un poste ? Rabotka les lit à votre place, même scannés ou pris en photo, et vous rend un classement expliqué. Vous passez votre temps sur les bons candidats, pas sur la pile.",
       "benefits": [
         {
           "title": "Tous vos CV, d'où qu'ils viennent",
-          "text": "PDF, Word, photos et scans, déposés depuis votre appareil ou choisis directement dans votre messagerie Gmail, en lecture seule."
+          "text": "PDF, Word, photos et scans, déposés depuis votre appareil ou choisis directement dans votre messagerie, en lecture seule."
         },
         {
           "title": "Une note que l'on comprend",
@@ -598,7 +598,7 @@
         {
           "heading": "2. Laisser Rabotka faire la première lecture",
           "paragraphs": [
-            "Déposez tous les CV d'un coup, ou choisissez-les dans votre messagerie Gmail. Chacun est lu, noté sur 100 et accompagné de ses points forts et de ses points d'attention."
+            "Déposez tous les CV d'un coup, ou choisissez-les dans votre messagerie. Chacun est lu, noté sur 100 et accompagné de ses points forts et de ses points d'attention."
           ],
           "list": [
             "Commencez par les notes les plus hautes, mais lisez le « pourquoi »",
@@ -675,7 +675,7 @@
       "title": "Analyse de CV · Caissier en supermarché",
       "heading": "Caissier en supermarché",
       "ranked": "4 CV classés",
-      "gmail": "2 CV importés de Gmail",
+      "gmail": "2 CV importés de la messagerie",
       "gmailAddress": "recrutement@monentreprise.cg",
       "confirmed": "Entretien confirmé",
       "confirmedWhen": "Grâce · jeudi 10 h"
