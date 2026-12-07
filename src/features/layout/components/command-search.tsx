@@ -191,7 +191,7 @@ export function CommandSearch() {
                     router.push(href);
                   }}
                 >
-                  <Icon />
+                  <Icon weight="duotone" />
                   {t(`nav.${label}`)}
                 </CommandItem>
               ))}
