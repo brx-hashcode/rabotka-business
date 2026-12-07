@@ -14,6 +14,8 @@ export type ScoreBar = {
   value: number | null;
   /** What the mark rests on: the CV's words. */
   title?: string;
+  /** What the mark rests on, said under the bar (the Score Rabotka's facts). */
+  detail?: string;
 };
 
 /** An offer's own criteria, as bars: the mark of each, and the CV's words on hover. */
@@ -41,7 +43,7 @@ export function ScoreDetails({
   return (
     <div className={cn("space-y-2.5 rounded-2xl p-4", className)}>
       {bars.map((b) => (
-        <CriterionBar key={b.key} label={b.label} value={b.value} title={b.title} />
+        <CriterionBar key={b.key} label={b.label} value={b.value} title={b.title} detail={b.detail} />
       ))}
       {musts.length > 0 && (
         <div className="space-y-1.5 pt-1.5">

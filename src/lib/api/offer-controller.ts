@@ -349,6 +349,26 @@ export function applicationContractUrl(applicationId: string): string {
   return `${appConfig.apiUrl}/business/me/applications/${encodeURIComponent(applicationId)}/contract.pdf`;
 }
 
+/**
+ * One criterion of the « Score Rabotka »: a mark 0–100 (null: Rabotka knows
+ * nothing about it, so it is left out) and what it rests on.
+ */
+export type RulesPart =
+  | { key: "trade"; mark: number | null; weight: number; matched: boolean | null }
+  | { key: "experience"; mark: number | null; weight: number; direct: number; related: number }
+  | {
+      key: "location";
+      mark: number | null;
+      weight: number;
+      remote: boolean;
+      km: number | null;
+      place: "SAME_CITY" | "SAME_COUNTRY" | "OTHER_COUNTRY" | null;
+    }
+  | { key: "reliability"; mark: number | null; weight: number; reliability: number | null; rating: number | null; ratings: number };
+
+/** An applicant's « Score Rabotka »: computed from their profile, with no model. */
+export type RulesScore = { applicationId: string; score: number | null; parts: RulesPart[] };
+
 /** An applicant's fit with the offer, scored in the background (like a CV). */
 export type ApplicantAssessment = {
   applicationId: string;
@@ -364,7 +384,12 @@ export type ApplicantAssessment = {
 export type ShortlistKind = "rabotka" | "external";
 
 class AssessmentController extends BusinessBaseController {
-  forOffer(offerId: string): Promise<{ assessments: ApplicantAssessment[]; pending: number }> {
+  forOffer(offerId: string): Promise<{
+    assessments: ApplicantAssessment[];
+    pending: number;
+    /** Every application's Score Rabotka; missing from an older API. */
+    rules?: RulesScore[];
+  }> {
     return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/assessments`);
   }
 
