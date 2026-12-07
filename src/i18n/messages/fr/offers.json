@@ -692,5 +692,30 @@
     "deleteText": "{count, plural, one {Le CV, son analyse et les avis de l'équipe sont supprimés} other {Les CV, leur analyse et les avis de l'équipe sont supprimés}}. Les CV inclus déjà utilisés ne sont pas rendus.",
     "deleted": "{count, plural, =0 {Aucun CV supprimé} one {# CV supprimé} other {# CV supprimés}}.",
     "deleteFailed": "La suppression n'a pas abouti."
+  },
+  "rules": {
+    "note": "Score Rabotka : calculé à partir du profil (métier, lieu, missions, avis), sans IA. Un critère inconnu n’est pas compté.",
+    "aiNote": "Analyse IA",
+    "trade": {
+      "yes": "A le métier de l’offre",
+      "no": "N’a pas le métier de l’offre",
+      "none": "L’offre ne précise pas de métier"
+    },
+    "experience": {
+      "none": "Pas encore de mission menée sur Rabotka",
+      "some": "{direct, plural, =0 {Aucune mission dans ce métier} one {# mission dans ce métier} other {# missions dans ce métier}}{related, plural, =0 {} one {, # dans un autre} other {, # dans d’autres}}"
+    },
+    "location": {
+      "remote": "Poste à distance : le lieu ne compte pas",
+      "km": "À {km} km du poste",
+      "SAME_CITY": "Même ville que le poste",
+      "SAME_COUNTRY": "Même pays, autre ville",
+      "OTHER_COUNTRY": "Autre pays",
+      "unknown": "Lieu non renseigné"
+    },
+    "reliability": {
+      "none": "Pas encore d’historique sur Rabotka",
+      "known": "Fiabilité {reliability}/100{ratings, plural, =0 {} one {, {rating}/5 sur # avis} other {, {rating}/5 sur # avis}}"
+    }
   }
 }

@@ -692,5 +692,30 @@
     "deleteText": "{count, plural, one {The CV, its analysis and the team's opinions are deleted} other {The CVs, their analyses and the team's opinions are deleted}}. Included CVs already used are not given back.",
     "deleted": "{count, plural, =0 {No CV deleted} one {# CV deleted} other {# CVs deleted}}.",
     "deleteFailed": "The deletion did not go through."
+  },
+  "rules": {
+    "note": "Score Rabotka: worked out from the profile (trade, place, missions, ratings), with no AI. An unknown criterion is not counted.",
+    "aiNote": "AI analysis",
+    "trade": {
+      "yes": "Has the job’s trade",
+      "no": "Doesn’t have the job’s trade",
+      "none": "The job names no trade"
+    },
+    "experience": {
+      "none": "No mission completed on Rabotka yet",
+      "some": "{direct, plural, =0 {No mission in this trade} one {# mission in this trade} other {# missions in this trade}}{related, plural, =0 {} one {, # in another} other {, # in others}}"
+    },
+    "location": {
+      "remote": "Remote job: place doesn’t count",
+      "km": "{km} km from the job",
+      "SAME_CITY": "Same city as the job",
+      "SAME_COUNTRY": "Same country, another city",
+      "OTHER_COUNTRY": "Another country",
+      "unknown": "Place not given"
+    },
+    "reliability": {
+      "none": "No history on Rabotka yet",
+      "known": "Reliability {reliability}/100{ratings, plural, =0 {} one {, {rating}/5 from # rating} other {, {rating}/5 from # ratings}}"
+    }
   }
 }

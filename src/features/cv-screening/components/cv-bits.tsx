@@ -92,7 +92,12 @@ export function ScoreRing({ score, size = 56 }: Readonly<{ score: number; size?:
 
 /** One criterion's mark, as a thin bar. */
 /** `value` null: the CV does not show it. `title`: the words the mark rests on. */
-export function CriterionBar({ label, value, title }: Readonly<{ label: string; value: number | null; title?: string }>) {
+export function CriterionBar({
+  label,
+  value,
+  title,
+  detail,
+}: Readonly<{ label: string; value: number | null; title?: string; detail?: string }>) {
   const t = useTranslations("labels");
   return (
     <div className="space-y-1" title={title}>
@@ -103,6 +108,7 @@ export function CriterionBar({ label, value, title }: Readonly<{ label: string; 
       <div className="h-1.5 overflow-hidden rounded-full bg-card">
         {value !== null && <div className={cn("h-full rounded-full bg-current", band(value).ring)} style={{ width: `${value}%` }} />}
       </div>
+      {detail && <p className="text-[11px] text-muted-foreground leading-snug">{detail}</p>}
     </div>
   );
 }

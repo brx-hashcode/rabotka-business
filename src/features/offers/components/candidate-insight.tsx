@@ -16,6 +16,7 @@ export function CandidateInsight({
   gaps,
   criteria,
   musts = [],
+  note,
 }: Readonly<{
   summary?: string | null;
   strengths: string[];
@@ -23,11 +24,14 @@ export function CandidateInsight({
   criteria: ScoreBar[];
   /** What the offer requires; none on the previous method. */
   musts?: CvScoring["musts"];
+  /** How the score was made, said once above it (the Score Rabotka). */
+  note?: string;
 }>) {
   const t = useTranslations("offers.candidate");
   if (!summary && strengths.length + gaps.length + criteria.length + musts.length === 0) return null;
   return (
     <div className="mt-4 space-y-4">
+      {note && <p className="text-muted-foreground text-xs">{note}</p>}
       {summary && <p className="text-sm leading-relaxed">{summary}</p>}
       <div className="grid gap-5 md:grid-cols-[1fr_1fr_14rem]">
         <Points title={t("strengths")} items={strengths} tone="good" />
