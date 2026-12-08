@@ -193,6 +193,15 @@
       "incomplete": "Indiquez le nom, l’adresse e-mail et le lien de chaque personne.",
       "send": "Envoyer",
       "failed": "L’envoi n’a pas abouti. Réessayez."
+    },
+    "test": {
+      "title": "{business} vous propose un test",
+      "body": "{count, plural, one {# question} other {# questions}}{limit, plural, =0 {, sans limite de temps} other {, # minutes une fois commencé}}. À passer avant le {date}.",
+      "started": "Vous avez commencé le test : le temps continue de courir.",
+      "open": "Passer le test",
+      "resume": "Reprendre le test",
+      "done": "Vos réponses ont été envoyées à {business}. Merci !",
+      "closed": "Ce test n’est plus disponible."
     }
   },
   "referee": {
@@ -221,6 +230,40 @@
     "closedTitle": "Cette demande est close",
     "closed": "Il n’est plus possible d’y répondre. Merci d’avoir pris le temps.",
     "private": "Votre lien est personnel : ne le transférez pas."
+  },
+  "test": {
+    "invalidTitle": "Ce lien n’est plus valable",
+    "invalid": "Vérifiez que vous avez ouvert le lien complet reçu par e-mail.",
+    "unavailable": "Cette page n’a pas pu être chargée. Réessayez dans un instant.",
+    "back": "Retour au suivi de ma candidature",
+    "private": "Votre lien est personnel : ne le transférez pas.",
+    "eyebrow": "Test pratique · {job}",
+    "title": "Le test de {business}",
+    "until": "À passer avant le {date}.",
+    "rules": {
+      "count": "{count, plural, one {# question} other {# questions}}.",
+      "time": "{minutes} minutes à partir de « Commencer le test ». Le temps continue de courir si vous quittez la page.",
+      "noTime": "Pas de limite de temps.",
+      "saved": "Vos réponses sont enregistrées au fur et à mesure.",
+      "once": "Vous ne pouvez le passer qu’une fois."
+    },
+    "start": "Commencer le test",
+    "failed": "Cela n’a pas abouti. Réessayez.",
+    "saving": "Enregistrement…",
+    "saved": "Réponses enregistrées",
+    "answered": "{done} sur {total} répondues",
+    "timeLeft": "Temps restant",
+    "noTimeShort": "Sans limite de temps",
+    "numberPlaceholder": "Votre réponse",
+    "confirmBlank": "{count, plural, one {Une question est sans réponse.} other {# questions sont sans réponse.}} Vous ne pourrez plus changer vos réponses.",
+    "submit": "Terminer le test",
+    "submitAnyway": "Terminer quand même",
+    "doneTitle": "Test terminé",
+    "done": "Vos réponses ont été envoyées à {business}. Merci !",
+    "closedTitle": "Test indisponible",
+    "closed": "La date pour passer ce test est passée, ou la candidature n’est plus en cours.",
+    "yes": "Oui",
+    "no": "Non"
   },
   "alert": {
     "button": "Recevoir les nouvelles offres",

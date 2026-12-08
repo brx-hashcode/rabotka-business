@@ -19,6 +19,7 @@ const K = {
   outsiders: ["external-applications"],
   offerLetter: ["offer-letter"],
   references: ["references"],
+  applicationTest: ["application-test"],
   business: ["business", "me"],
   stats: ["business", "me", "stats"],
   contacts: ["business", "me", "contacts"],
@@ -75,6 +76,10 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
     // A referee answered or declined: the card's chip and the dialog.
     case "REFERENCE_ANSWERED":
       add(K.outsiders, K.references);
+      break;
+    // A « Test pratique » handed in (or out of time): the chip, the score, the dialog.
+    case "TEST_SUBMITTED":
+      add(K.outsiders, K.applicationTest);
       break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":

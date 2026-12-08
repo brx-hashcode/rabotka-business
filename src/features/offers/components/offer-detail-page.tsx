@@ -38,6 +38,7 @@ import {
   IconX,
   type Icon as TablerIcon,
   IconFileSpreadsheet,
+  IconClipboardCheck,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
@@ -126,6 +127,8 @@ import { Checkbox } from "#/components/ui/checkbox";
 import { AnalysingChip, CRITERIA, CvBlockedNote, ScoreRing, VerdictChip } from "#/features/cv-screening/components/cv-bits";
 import { isAnalysing } from "#/features/applications/analysing";
 import { scheduledIso } from "./offer-form";
+import { OfferTestSheet } from "#/features/offers/components/offer-test-card";
+import { getOfferTest, offerTestKey } from "#/lib/api/practical-test-controller";
 import { canHire } from "#/features/team/member-access";
 import { useMember } from "#/features/team/use-member";
 import { TeamOpinionButton } from "#/features/team/components/team-opinion";
@@ -143,6 +146,7 @@ import { pollEvery } from "#/features/layout/socket-status";
 export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const t = useTranslations("offers.detail");
+  const tTest = useTranslations("offers.test");
   const friendlyError = useFriendlyError();
   const queryClient = useQueryClient();
   const offer = useQuery({ queryKey: [...offersKey, id], queryFn: () => getOffer(id) });
@@ -181,6 +185,9 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [confirmClose, setConfirmClose] = useState(false);
   // « Importer des CV »: from the computer (a dialog), or from the mailbox (its mail sheet).
   const [importing, setImporting] = useState(false);
+  // « Test pratique »: the offer's test in a sheet, from the « ⋯ » menu.
+  const [testOpen, setTestOpen] = useState(false);
+  const offerTest = useQuery({ queryKey: offerTestKey(id), queryFn: () => getOfferTest(id) });
   const mailImport = useMailImport(id);
   const cvRoom = useCvRoom();
   const [newDate, setNewDate] = useState("");
@@ -316,6 +323,18 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                   wide
                   className="bg-page hover:bg-page/70"
                   actions={[
+                    // « Test pratique »: read it, and edit it for those who hire.
+                    ...(hire || offerTest.data?.test
+                      ? [
+                          {
+                            key: "test",
+                            label: tTest("menu"),
+                            icon: IconClipboardCheck,
+                            onSelect: () => setTestOpen(true),
+                            hint: tTest("menuHint", { count: offerTest.data?.test?.questions.length ?? 0 }),
+                          },
+                        ]
+                      : []),
                     // « Exports RH »: Excel of every candidate; without the service, to the plans.
                     {
                       key: "export",
@@ -421,6 +440,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         onConfirm={() => remove.mutate()}
       />
 
+      {o && <OfferTestSheet open={testOpen} onOpenChange={setTestOpen} offerId={o.id} jobTitle={o.title} canEdit={hire} />}
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
       {mailImport.sheet}
 
@@ -678,8 +698,9 @@ function ApplicantsCard({
         kind: "careers",
         key: `e:${a.id}`,
         a,
-        // Its CV analysis once in; until then, its answers' points.
-        score: a.analysis?.status === "SCORED" ? a.analysis.score : (a.answersScore ?? null),
+        // The backend's one score: its CV analysis (mixed with the test once
+        // graded); until then, its Score Rabotka (answers and test).
+        score: a.score !== undefined ? a.score : a.analysis?.status === "SCORED" ? a.analysis.score : (a.rulesScore ?? a.answersScore ?? null),
         missing: a.analysis?.scoring?.missing,
         analysis: a.analysis,
         refusable: a.status === "PENDING",

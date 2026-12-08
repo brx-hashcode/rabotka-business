@@ -1,6 +1,7 @@
 import { BusinessBaseController } from "./base-controller";
 import type { MailAttachmentRef } from "./mailbox-controller";
 import type { CvAnalysis, EmploymentType, PaymentFlow, QuestionKind } from "./offer-controller";
+import type { CandidateTestCard, TestBadge } from "./practical-test-controller";
 
 export type CareersCompany = {
   slug: string;
@@ -94,6 +95,20 @@ export type ExternalApplication = {
   knockedOut: boolean;
   /** Its answers' points out of 100; null when no question is scored. */
   answersScore?: number | null;
+  /**
+   * Score Rabotka of an outside candidate: their answers' points and their
+   * « Test pratique », weighted by the backend; null when neither is scored.
+   */
+  rulesScore?: number | null;
+  /**
+   * The score the card shows and the offer ranks by, from the backend: the
+   * CV analysis, mixed with the test once graded; before the analysis, the
+   * Score Rabotka. `scoreKind` says which; null when nothing is scored.
+   */
+  score?: number | null;
+  scoreKind?: "CV_TEST" | "CV" | "RULES" | "ANSWERS" | null;
+  /** « Test pratique »: where it stands; its points once handed in. */
+  test?: TestBadge | null;
   /** Where they came from: google, jooble, qr… Null before it was tracked. */
   source: string | null;
   hasCv: boolean;
@@ -289,6 +304,8 @@ export type CandidateStatusView = {
   offerLetter?: OfferLetter | null;
   /** « Références » asked by the business; null: none; absent from an older backend. */
   references?: CandidateReferences | null;
+  /** « Test pratique »: one to take, or taken; never the score. */
+  test?: CandidateTestCard | null;
 };
 
 export const candidateStatusKey = (token: string) => ["candidate-status", token];

@@ -30,6 +30,12 @@ describe("refreshKeysFor", () => {
     expect(k).toContain(JSON.stringify(["references"]));
   });
 
+  it("a handed-in test refreshes the cards and the test dialog", () => {
+    const k = keys("TEST_SUBMITTED", { attemptId: "t1", applicationId: "a1", jobOfferId: "o1" });
+    expect(k).toContain(JSON.stringify(["external-applications"]));
+    expect(k).toContain(JSON.stringify(["application-test"]));
+  });
+
   it("without an offer id, it falls back to all the offers", () => {
     const k = keys("NEW_APPLICATION", { applicationId: "a1" });
     expect(k).toContain(JSON.stringify(["offers"]));

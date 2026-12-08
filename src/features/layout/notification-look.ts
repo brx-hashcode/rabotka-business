@@ -8,6 +8,7 @@ import {
   IconCreditCardOff,
   IconCrownFilled,
   IconCirclePlusFilled,
+  IconClipboardCheck,
   IconFileAlert,
   IconFileCertificate,
   IconFileSearch,
@@ -51,6 +52,7 @@ const LOOK: Record<string, Look> = {
   // « Proposition d'emploi » answered, lapsed, or accepted on a full offer: the sentence says which.
   OFFER_LETTER_ANSWERED: { icon: IconFileCertificate, tone: CANDIDATE },
   REFERENCE_ANSWERED: { icon: IconUsersGroup, tone: CANDIDATE },
+  TEST_SUBMITTED: { icon: IconClipboardCheck, tone: CANDIDATE },
   // « Rappel hebdomadaire »: candidates have waited more than a week for an answer.
   APPLICATIONS_WAITING: { icon: IconHourglassFilled, tone: CANDIDATE },
   APPLICATION_ACCEPTED: { icon: IconUserFilled, tone: GOOD },

@@ -9,6 +9,7 @@ import type {
   CareersOfferSummary,
   CareersPartner,
 } from "./careers-controller";
+import type { CandidateTestView } from "./practical-test-controller";
 
 /** The careers API read from the server, for what search engines get in the HTML. */
 async function getPublic<T>(path: string, base = "/api/v1/public/careers"): Promise<T | null | undefined> {
@@ -64,4 +65,9 @@ export const candidateStatusServer = cache((token: string) =>
 /** A referee's page: null for a link that isn't valid. */
 export const refereeServer = cache((token: string) =>
   getPublic<RefereeView>(`/${encodeURIComponent(token)}`, "/api/v1/public/references"),
+);
+
+/** A candidate's « Test pratique » page: null for a link that isn't valid, or no test. */
+export const candidateTestServer = cache((token: string) =>
+  getPublic<CandidateTestView>(`/status/${encodeURIComponent(token)}/test`),
 );
