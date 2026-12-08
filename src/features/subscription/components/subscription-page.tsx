@@ -20,6 +20,7 @@ import {
   IconUserCheck,
   IconUserSearch,
   IconWand,
+  IconId,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
@@ -285,6 +286,10 @@ function CurrentPlan({ data, focused }: Readonly<{ data: MySubscription; focused
             packs={packCredits(e, "OFFER_DRAFT")}
             hint={renews}
           />
+        )}
+        {/* « Vérifier l'identité »: absent from an older backend; one never answered is given back. */}
+        {e.identityChecksQuota !== undefined && e.identityChecksQuota !== 0 && (
+          <Meter icon={IconId} label={t("identityChecks")} used={e.identityChecksUsed ?? 0} limit={e.identityChecksQuota} hint={renews} />
         )}
         {/* Added this period, like the offers: a new period frees them, the team stays. */}
         {e.adminsLimit !== undefined && e.adminsLimit !== 0 && (

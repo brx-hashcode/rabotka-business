@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -29,11 +29,13 @@ import {
   analyseExternalApplications,
   externalApplicationsKey,
   refuseExternalApplication,
+  requestCandidateIdentity,
   retainExternalApplication,
   unretainExternalApplication,
   type ExternalApplication,
 } from "#/lib/api/careers-controller";
-import { mySubscriptionKey } from "#/lib/api/business-controller";
+import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
+import { IdentityChip, identityOpen } from "#/features/applications/components/identity-chip";
 import { sourceLabel } from "#/features/careers/candidate-source";
 import { showExternalStatus } from "#/features/offers/application-cache";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
@@ -120,6 +122,19 @@ export function ExternalApplicationCard({
   const [chatting, setChatting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletingCv, setDeletingCv] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  // « Vérifier l'identité »: someone who applied, still in the running, not verified yet.
+  const canVerify =
+    hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED") && a.identity?.status !== "VERIFIED";
+  const { data: subscription } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription, enabled: canVerify });
+  const checksLeft = subscription?.entitlements.identityChecksRemaining;
+  const verifyBlocked = identityOpen(a.identity)
+    ? t("identity.pending")
+    : subscription?.entitlements.identityChecksQuota === 0
+      ? t("identity.notIncluded")
+      : checksLeft === 0
+        ? t("identity.usedUp")
+        : null;
   const score = a.analysis?.status === "SCORED" ? a.analysis.score : null;
   // On the card until a CV analysis speaks for it: its answers' points.
   const shown = score ?? a.answersScore ?? null;
@@ -161,6 +176,17 @@ export function ExternalApplicationCard({
             icon: a.shortlistedAt ? IconStarOff : IconStar,
             onSelect: () => shortlist.ask({ targets: { rabotka: [], external: [a.id] }, shortlisted: !a.shortlistedAt, who: name }),
             disabled: shortlist.isPending,
+          },
+        ]
+      : []),
+    ...(canVerify
+      ? [
+          {
+            key: "identity",
+            label: t("identity.action"),
+            icon: IconShieldCheck,
+            onSelect: () => setVerifying(true),
+            ...(verifyBlocked ? { disabled: true, hint: verifyBlocked } : {}),
           },
         ]
       : []),
@@ -244,6 +270,21 @@ export function ExternalApplicationCard({
     onError: failed(t("retainFailed")),
   });
 
+  const verify = useMutation({
+    mutationFn: () => requestCandidateIdentity(a.id),
+    onSuccess: () => {
+      setVerifying(false);
+      refreshList();
+      void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      toast.success(t("identity.sent", { name }));
+    },
+    onError: (err) => {
+      refreshList();
+      void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      toast.error(friendlyError(err, t("identity.failed")));
+    },
+  });
+
   const unretain = useMutation({
     mutationFn: () => unretainExternalApplication(a.id),
     onMutate: decide("PENDING", () => setUnretaining(false)),
@@ -302,11 +343,14 @@ export function ExternalApplicationCard({
             {score === null && shown !== null && (
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("answersScore")}</span>
             )}
+            {a.identity && <IdentityChip identity={a.identity} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
             </span>
-            {a.source && a.source !== "direct" && a.source !== "import-device" && (
+            {a.referrer ? (
+              <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">{t("referredBy", { name: a.referrer })}</span>
+            ) : a.source && a.source !== "direct" && a.source !== "import-device" && (
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("via", { source: sourceLabel(a.source, tLabels) })}</span>
             )}
           </p>
@@ -517,6 +561,16 @@ export function ExternalApplicationCard({
       )}
 
       {imported && <DeleteImportedDialog ids={[a.id]} name={name} open={deleting} onOpenChange={setDeleting} />}
+
+      <ActionDialog
+        open={verifying}
+        onOpenChange={setVerifying}
+        title={t("identity.title", { name })}
+        description={t("identity.text", { name })}
+        confirmLabel={t("identity.confirm")}
+        pending={verify.isPending}
+        onConfirm={() => verify.mutate()}
+      />
 
       <ActionDialog
         open={retaining}

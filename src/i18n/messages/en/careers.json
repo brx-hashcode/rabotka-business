@@ -41,6 +41,9 @@
     "firstName": "First name",
     "email": "Email",
     "phone": "Phone",
+    "phoneCountry": "Country of the number",
+    "phoneInvalid": "This number is not valid for this country ({country}). Example: {example}",
+    "phoneCheck": "Check the phone number.",
     "cv": "CV",
     "removeCv": "Remove this CV",
     "addCv": "Add your CV",
@@ -128,7 +131,25 @@
     "seeOffers": "See {business}'s jobs",
     "invalidTitle": "Link not found",
     "invalid": "This link is no longer valid. Use the one in the latest e-mail about your application.",
-    "unavailable": "Your application can't be shown right now. Try again in a few minutes."
+    "unavailable": "Your application can't be shown right now. Try again in a few minutes.",
+    "identity": {
+      "title": "Confirm your identity",
+      "body": "{business} asks you to confirm your identity with your Rabotka account. {business} only learns whether it is verified, never your documents. You have until {date}.",
+      "step1": "Enter your WhatsApp number.",
+      "step2": "Open the message from Rabotka on WhatsApp.",
+      "step3": "Accept the request in Rabotka.",
+      "phone": "Your WhatsApp number",
+      "phoneFirst": "Enter your number first.",
+      "send": "Get the request on WhatsApp",
+      "failed": "The request could not be sent. Try again.",
+      "noneLeft": "You have asked for this message several times today. Try again tomorrow.",
+      "sent": "Asked on {date} at {time}. If this number has a verified Rabotka account, the message arrives on WhatsApp within a few minutes.",
+      "noAccountTitle": "No verified Rabotka account?",
+      "noAccount": "Create your account on WhatsApp and send your ID: the Rabotka team checks it. Then come back to this page to get the request.",
+      "signup": "Create my account on WhatsApp",
+      "answeredTitle": "Identity: answer sent",
+      "answered": "Your answer was passed on to {business}."
+    }
   },
   "alert": {
     "button": "Get new jobs by e-mail",

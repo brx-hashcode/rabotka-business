@@ -108,10 +108,25 @@ export type ExternalApplication = {
   /** When the candidate withdrew it; absent from an older backend. */
   withdrawnAt?: string | null;
   offer: { id: string; title: string; status: string };
+  /** « Vérifier l'identité »: the latest request's outcome; null when never asked, absent from an older backend. */
+  identity?: CandidateIdentity | null;
+  /** « Recommandé par … »: who among the staff brought them; absent from an older backend. */
+  referrer?: string | null;
   /** Once the business asked for it: the score lives in Analyse de CV. */
   analysis: CvAnalysis | null;
   /** Queued or being read, though no analysis shows yet: its score is on its way. */
   analysisQueued?: boolean;
+};
+
+/** The business only ever learns one of these: never the data nor the reason. */
+export type CandidateIdentityStatus = "REQUESTED" | "VERIFIED" | "TO_REVIEW" | "NOT_VERIFIED";
+
+export type CandidateIdentity = {
+  status: CandidateIdentityStatus;
+  requestedAt: string;
+  /** The candidate has until then to answer. */
+  expiresAt: string;
+  decidedAt: string | null;
 };
 
 export const externalApplicationsKey = ["external-applications"];
@@ -142,6 +157,18 @@ export type CandidateStatusView = {
     location: string | null;
     status: "PENDING" | "CONFIRMED" | "DECLINED" | "RESCHEDULE_REQUESTED";
   }[];
+  /**
+   * « Vérifier l'identité » asked by the business. Never says whether a
+   * number has an account: anyone holding the link could type one.
+   */
+  identity?: {
+    status: "REQUESTED" | "ANSWERED";
+    expiresAt: string;
+    lastSentAt: string | null;
+    sendsLeftToday: number;
+    /** The number they applied with, to start from. */
+    phone: string | null;
+  } | null;
 };
 
 export const candidateStatusKey = (token: string) => ["candidate-status", token];
@@ -179,6 +206,11 @@ class CareersController extends BusinessBaseController {
   /** « Retirer ma candidature », while nobody has decided. */
   withdrawApplication(token: string): Promise<CandidateStatusView> {
     return this.post(`/public/careers/status/${encodeURIComponent(token)}/withdraw`);
+  }
+
+  /** « Recevoir la demande sur WhatsApp »: the same answer whether or not the number has an account. */
+  sendIdentityRequest(token: string, phone: string): Promise<CandidateStatusView["identity"]> {
+    return this.post(`/public/careers/status/${encodeURIComponent(token)}/identity`, { phone });
   }
 
   /** « Recevoir les nouvelles offres »: the métiers the form offers. */
@@ -225,6 +257,11 @@ class CareersController extends BusinessBaseController {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/retain`);
   }
 
+  /** « Vérifier l'identité »: the candidate is asked by e-mail; uses one of the plan's checks. */
+  requestIdentity(id: string): Promise<CandidateIdentity> {
+    return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/identity`);
+  }
+
   /** Takes a retention back: the candidate waits again, and is told by e-mail. */
   unretainExternal(id: string): Promise<unknown> {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/unretain`);
@@ -265,6 +302,8 @@ export const confirmAlert = controller.confirmAlert.bind(controller);
 export const stopAlert = controller.stopAlert.bind(controller);
 export const getCandidateStatus = controller.candidateStatus.bind(controller);
 export const withdrawApplication = controller.withdrawApplication.bind(controller);
+export const sendIdentityRequest = controller.sendIdentityRequest.bind(controller);
+export const requestCandidateIdentity = controller.requestIdentity.bind(controller);
 export const listExternalApplications = controller.listExternal.bind(controller);
 export const analyseExternalApplications = controller.analyseExternal.bind(controller);
 export const retainExternalApplication = controller.retainExternal.bind(controller);

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { labelsIn } from "#/i18n/test-translators";
-import { candidateSource, sourceLabel } from "./candidate-source";
+import { candidateSource, sourceLabel, visitSource } from "./candidate-source";
 
 describe("candidateSource", () => {
   it("trusts a clean ?source= first", () => {
+    // A colleague's cooptation link (referral.ts in the backend).
+    expect(candidateSource("ref-abcd2345", "", "x")).toBe("ref-abcd2345");
     expect(candidateSource("jooble", "https://www.google.com/", "business.rabotka.work")).toBe("jooble");
   });
 
@@ -25,6 +27,22 @@ describe("sourceLabel", () => {
   it("says it in words, even for a site it does not know", () => {
     expect(sourceLabel("qr", labelsIn("fr"))).toBe("Affiche (QR code)");
     expect(sourceLabel("qr", labelsIn("en"))).toBe("Poster (QR code)");
+    expect(sourceLabel("cooptation", labelsIn("fr"))).toBe("Cooptation");
+    expect(sourceLabel("cooptation", labelsIn("en"))).toBe("Staff referral");
     expect(sourceLabel("emploicg", labelsIn("fr"))).toBe("Emploicg");
+  });
+});
+
+describe("visitSource", () => {
+  const own = "business.rabotka.work";
+  it("keeps the visit's source while the candidate moves between offers", () => {
+    expect(visitSource(null, `https://${own}/carrieres/acme`, own, "ref-abcd2345")).toBe("ref-abcd2345");
+    expect(visitSource(null, `https://${own}/carrieres/acme`, own, null)).toBe("direct");
+  });
+  it("lets a new link or another site speak for itself", () => {
+    expect(visitSource("linkedin", `https://${own}/x`, own, "ref-abcd2345")).toBe("linkedin");
+    expect(visitSource(null, "https://www.google.com/", own, "ref-abcd2345")).toBe("google");
+    // Typed in or opened from an app: a new visit, not the old one's source.
+    expect(visitSource(null, "", own, "ref-abcd2345")).toBe("direct");
   });
 });

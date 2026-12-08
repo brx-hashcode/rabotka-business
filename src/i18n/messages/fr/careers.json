@@ -41,6 +41,9 @@
     "firstName": "Prénom",
     "email": "E-mail",
     "phone": "Téléphone",
+    "phoneCountry": "Pays du numéro",
+    "phoneInvalid": "Ce numéro n'est pas valide pour ce pays ({country}). Exemple : {example}",
+    "phoneCheck": "Vérifiez le numéro de téléphone.",
     "cv": "CV",
     "removeCv": "Retirer ce CV",
     "addCv": "Ajouter votre CV",
@@ -128,7 +131,25 @@
     "seeOffers": "Voir les offres de {business}",
     "invalidTitle": "Lien introuvable",
     "invalid": "Ce lien n'est plus valable. Utilisez celui du dernier e-mail reçu au sujet de votre candidature.",
-    "unavailable": "Votre candidature ne peut pas s'afficher pour le moment. Réessayez dans quelques minutes."
+    "unavailable": "Votre candidature ne peut pas s'afficher pour le moment. Réessayez dans quelques minutes.",
+    "identity": {
+      "title": "Confirmez votre identité",
+      "body": "{business} vous demande de confirmer votre identité avec votre compte Rabotka. {business} saura seulement si elle est vérifiée, jamais vos documents. Vous avez jusqu'au {date}.",
+      "step1": "Indiquez votre numéro WhatsApp.",
+      "step2": "Ouvrez le message de Rabotka reçu sur WhatsApp.",
+      "step3": "Acceptez la demande dans Rabotka.",
+      "phone": "Votre numéro WhatsApp",
+      "phoneFirst": "Indiquez d'abord votre numéro.",
+      "send": "Recevoir la demande sur WhatsApp",
+      "failed": "La demande n'a pas pu être envoyée. Réessayez.",
+      "noneLeft": "Vous avez demandé ce message plusieurs fois aujourd'hui. Réessayez demain.",
+      "sent": "Demandé le {date} à {time}. Si ce numéro a un compte Rabotka vérifié, le message arrive sur WhatsApp dans quelques minutes.",
+      "noAccountTitle": "Pas de compte Rabotka vérifié ?",
+      "noAccount": "Créez votre compte sur WhatsApp et envoyez votre pièce d'identité : l'équipe Rabotka la vérifie. Revenez ensuite sur cette page pour recevoir la demande.",
+      "signup": "Créer mon compte sur WhatsApp",
+      "answeredTitle": "Identité : réponse envoyée",
+      "answered": "Votre réponse a été transmise à {business}."
+    }
   },
   "alert": {
     "button": "Recevoir les nouvelles offres",

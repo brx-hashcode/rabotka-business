@@ -10,6 +10,7 @@ import {
   IconBrandWhatsapp,
   IconLink,
   IconShare,
+  IconUsersGroup,
 } from "@tabler/icons-react";
 import { useState } from "react";
 
@@ -23,6 +24,7 @@ import { PreviewSheet } from "#/components/preview-sheet";
 import { appConfig } from "#/config";
 import { useOfferShare } from "../use-offer-share";
 import { LinkedinPostDialog, type LinkedinOffer } from "./linkedin-post-dialog";
+import { ReferralLinksDialog } from "./referral-links-dialog";
 
 const ITEM = "cursor-pointer gap-2.5 rounded-xl px-3 py-2.5 text-sm focus:bg-page";
 
@@ -41,6 +43,8 @@ export function ShareOfferMenu({ slug, offer }: Readonly<{ slug: string; offer: 
   const [visualOpen, setVisualOpen] = useState(false);
   // LinkedIn: published from the recruiter's account, or its share box (the dialog decides).
   const [linkedinOpen, setLinkedinOpen] = useState(false);
+  // « Liens de cooptation »: each colleague's own link, their candidates named.
+  const [referralsOpen, setReferralsOpen] = useState(false);
 
   return (
     <>
@@ -49,7 +53,7 @@ export function ShareOfferMenu({ slug, offer }: Readonly<{ slug: string; offer: 
           <IconShare className="size-4" />
           {t("share")}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56 rounded-2xl border-0 bg-card p-1.5 shadow-soft">
+        <DropdownMenuContent align="end" className="w-64 rounded-2xl border-0 bg-card p-2 shadow-soft">
           <DropdownMenuItem
             className={ITEM}
             onSelect={() => setLinkedinOpen(true)}
@@ -79,6 +83,10 @@ export function ShareOfferMenu({ slug, offer }: Readonly<{ slug: string; offer: 
             <IconLink className="size-4" />
             {t("copyLink")}
           </DropdownMenuItem>
+          <DropdownMenuItem className={ITEM} onSelect={() => setReferralsOpen(true)}>
+            <IconUsersGroup className="size-4" />
+            {t("referrals")}
+          </DropdownMenuItem>
           <DropdownMenuItem className={ITEM} onSelect={() => setPosterOpen(true)}>
             <IconPrinter className="size-4" />
             {t("poster")}
@@ -95,6 +103,7 @@ export function ShareOfferMenu({ slug, offer }: Readonly<{ slug: string; offer: 
         slug={slug}
         offer={offer}
       />
+      <ReferralLinksDialog open={referralsOpen} onOpenChange={setReferralsOpen} slug={slug} offer={offer} />
       {/* Read, downloaded and printed from the drawer, like the dashboard's report. */}
       <PreviewSheet
         open={posterOpen}

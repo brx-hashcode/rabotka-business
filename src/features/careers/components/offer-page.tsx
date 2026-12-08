@@ -19,7 +19,7 @@ import {
 
 import { Bone } from "#/components/page-skeletons";
 import { DescriptionText } from "#/features/careers/components/description-text";
-import { candidateSource, SOURCE_KEY } from "#/features/careers/candidate-source";
+import { SOURCE_KEY, visitSource } from "#/features/careers/candidate-source";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { formatMoney } from "#/features/money/money";
 import type { Translator } from "#/i18n/translator";
@@ -105,7 +105,8 @@ export function OfferPage({
   const sourceParam = useSearchParams().get("source");
   useEffect(() => {
     try {
-      sessionStorage.setItem(SOURCE_KEY, candidateSource(sourceParam, document.referrer, window.location.hostname));
+      const kept = sessionStorage.getItem(SOURCE_KEY);
+      sessionStorage.setItem(SOURCE_KEY, visitSource(sourceParam, document.referrer, window.location.hostname, kept));
     } catch {
       // Private browsing: the application simply says « direct ».
     }

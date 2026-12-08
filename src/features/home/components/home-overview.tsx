@@ -177,7 +177,7 @@ export function HomeOverview() {
           <div className="grid gap-6 lg:grid-cols-3">
             <OffersCard offers={st.topOffers} />
             <div className="flex flex-col gap-6">
-              <SourcesCard sources={st.sources ?? []} />
+              <SourcesCard sources={st.sources ?? []} referrers={st.referrers ?? []} />
               <CategoriesCard categories={st.categories} />
             </div>
           </div>
@@ -684,7 +684,10 @@ function CategoriesCard({ categories }: Readonly<{ categories: BusinessStats["ca
   );
 }
 
-function SourcesCard({ sources }: Readonly<{ sources: NonNullable<BusinessStats["sources"]> }>) {
+function SourcesCard({
+  sources,
+  referrers,
+}: Readonly<{ sources: NonNullable<BusinessStats["sources"]>; referrers: NonNullable<BusinessStats["referrers"]> }>) {
   const t = useTranslations("home");
   return (
     <Card title={t("sources.title")} href="/espace/candidatures?onglet=all">
@@ -692,6 +695,24 @@ function SourcesCard({ sources }: Readonly<{ sources: NonNullable<BusinessStats[
         <p className="text-muted-foreground text-sm">{t("funnel.empty")}</p>
       ) : (
         <SourcesDonut sources={sources} />
+      )}
+      {/* « Cooptation »: the staff whose links brought the most, hires first. */}
+      {referrers.length > 0 && (
+        <div className="rounded-2xl bg-page p-4">
+          <p className="font-medium text-sm">{t("sources.referrers")}</p>
+          <ul className="mt-2 space-y-1.5">
+            {referrers.map((r, i) => (
+              // Two colleagues may share a name.
+              <li key={`${i}-${r.name}`} className="flex items-baseline gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                <span className="shrink-0 text-muted-foreground tabular-nums">
+                  {t("sources.referred", { count: r.received })}
+                  {r.hired > 0 && ` · ${t("sources.hired", { count: r.hired })}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <p className="mt-auto text-muted-foreground text-xs">{t("sources.note")}</p>
     </Card>

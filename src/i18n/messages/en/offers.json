@@ -52,6 +52,7 @@
     "openFailed": "This CV could not be opened.",
     "careersPage": "Careers page",
     "via": "via {source}",
+    "referredBy": "Referred by {name}",
     "analysing": "Reading the CV",
     "unreadable": "This CV could not be read.",
     "forOffer": "For the job",
@@ -91,7 +92,30 @@
     "cvRemoved": "CV deleted",
     "cvRemovedByTeam": "CV deleted by your team",
     "points": "{points}/{max} pts",
-    "answersScore": "Answers score"
+    "answersScore": "Answers score",
+    "identity": {
+      "action": "Verify identity",
+      "title": "Verify {name}'s identity?",
+      "text": "{name} receives an e-mail asking them to confirm their identity with their verified Rabotka account. You only learn whether it is verified, never their documents. The candidate has 7 days to answer.",
+      "confirm": "Send the request",
+      "sent": "Request sent to {name}.",
+      "failed": "The request could not be sent.",
+      "usedUp": "No verification left until your plan renews",
+      "notIncluded": "Not included in your plan",
+      "pending": "Request sent, waiting for the candidate",
+      "chip": {
+        "REQUESTED": "Identity requested",
+        "VERIFIED": "Identity verified",
+        "TO_REVIEW": "Identity to check",
+        "NOT_VERIFIED": "Identity not verified"
+      },
+      "hint": {
+        "REQUESTED": "Waiting for the candidate until {date}.",
+        "VERIFIED": "Rabotka verified their identity against their official documents.",
+        "TO_REVIEW": "Their identity could not be fully confirmed: check it at the interview.",
+        "NOT_VERIFIED": "Rabotka could not verify their identity."
+      }
+    }
   },
   "answerFile": {
     "photo": "Photo",
@@ -623,6 +647,7 @@
     "public": "Share it on LinkedIn or elsewhere: candidates apply directly on your careers page.",
     "notYet": "It will be on your careers page, and can be shared, as soon as your organisation is verified.",
     "copyLink": "Copy the link",
+    "referrals": "Referral links",
     "close": "Close",
     "share": "Share",
     "poster": "Printable poster",
@@ -638,6 +663,32 @@
     "note": "Note for candidates",
     "less": "See less",
     "more": "See more"
+  },
+  "referrals": {
+    "title": "Referral links",
+    "text": "Each colleague shares the offer with their own link: the applications they bring carry their name. They don't need an account.",
+    "namePlaceholder": "Colleague's name",
+    "nameFirst": "Enter their name first.",
+    "add": "Add",
+    "addFailed": "This person couldn't be added.",
+    "loadFailed": "The list couldn't be loaded. Try again in a moment.",
+    "empty": "Add a colleague: their link shows here, to copy or send them on WhatsApp.",
+    "brought": "{count, plural, =0 {No applications yet} one {# application} other {# applications}}",
+    "hired": "{count, plural, one {# retained} other {# retained}}",
+    "copyLink": "Copy their link",
+    "linkCopied": "{name}'s link copied.",
+    "linkFailed": "The link couldn't be copied.",
+    "sendWhatsapp": "Send {name} their link on WhatsApp",
+    "whatsappText": "Hello {name}, here is your personal link to share our job « {title} »: {url}",
+    "rename": "Edit the name",
+    "save": "Save",
+    "renameFailed": "The name couldn't be changed.",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name}? Their links won't name them any more; the applications they already brought keep their name.",
+    "removed": "{name} was removed from the list.",
+    "removeFailed": "This person couldn't be removed.",
+    "cancel": "Cancel",
+    "note": "The link opens this offer; if the candidate picks another one on your careers page, their application still says « Referred by » and counts in Sources. Any bonus stays between you and your colleague."
   },
   "linkedin": {
     "badType": "Choose a JPEG, PNG or WEBP image.",
