@@ -41,6 +41,7 @@ import { cleanQuestions, questionProblem } from "../offer-questions";
 import { OfferLanguageProvider } from "../offer-language";
 import { AUTO_REFUSE_DEFAULT_DAYS, AUTO_REFUSE_MESSAGE_MAX, AutoRefuseField } from "./auto-refuse-field";
 import { OfferAiDialog } from "./offer-ai-dialog";
+import { PayBenchmarkLine } from "./pay-benchmark-line";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
 
@@ -272,6 +273,7 @@ export function OfferForm({
   const description = useWatch({ control: form.control, name: "description" });
   const amount = useWatch({ control: form.control, name: "amount" });
   const questions = useWatch({ control: form.control, name: "questions" });
+  const categoryId = useWatch({ control: form.control, name: "categoryId" });
   const hasKnockout = questions.some((q) => q.knockout);
   const { data: countries } = useCountries();
   const { data: cities } = useCities(country);
@@ -555,6 +557,14 @@ export function OfferForm({
                 placeholder={isCfa(currency) ? "15000" : undefined}
               />
             </div>
+            <PayBenchmarkLine
+              category={categoryId}
+              employmentType={type}
+              paymentFlow={paymentFlow as PaymentFlow | ""}
+              currency={currency}
+              country={remote ? "" : country}
+              city={remote ? "" : city}
+            />
             {amount && (
               <Choice
                 control={form.control}

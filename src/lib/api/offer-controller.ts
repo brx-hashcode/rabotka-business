@@ -329,6 +329,20 @@ class OfferController extends BusinessBaseController {
     return this.get(`/job-offers/amount-rules${qs.size ? `?${qs}` : ""}`);
   }
 
+  /** « Repères de salaire »: null for a mission, or too few comparable offers. */
+  async payBenchmark(q: PayBenchmarkQuery): Promise<PayBenchmark | null> {
+    const qs = new URLSearchParams({
+      category: q.category,
+      employmentType: q.employmentType,
+      paymentFlow: q.paymentFlow,
+      currency: q.currency,
+      country: q.country,
+    });
+    if (q.city) qs.set("city", q.city);
+    const res = await this.get<{ benchmark: PayBenchmark | null }>(`/business/me/pay-benchmark?${qs}`);
+    return res.benchmark;
+  }
+
   create(input: OfferInput): Promise<{ id: string; reference: string }> {
     return this.post("/job-offers", input as unknown as Record<string, unknown>);
   }
@@ -369,6 +383,31 @@ export const getOfferApplicants = controller.applicants.bind(controller);
 export const listReceivedApplications = controller.received.bind(controller);
 export const createOffer = controller.create.bind(controller);
 export const getAmountRules = controller.amountRules.bind(controller);
+export const getPayBenchmark = controller.payBenchmark.bind(controller);
+
+export type PayBenchmarkQuery = {
+  category: string;
+  employmentType: EmploymentType;
+  paymentFlow: PaymentFlow;
+  currency: string;
+  country: string;
+  city?: string;
+};
+
+/**
+ * What offers published on Rabotka pay for the same métier, type and period
+ * (other employers', last 12 months): quartiles computed and rounded by the
+ * backend; the city's when enough, else the country's.
+ */
+export type PayBenchmark = {
+  low: number;
+  median: number;
+  high: number;
+  offers: number;
+  scope: "CITY" | "COUNTRY";
+  currency: string;
+  paymentFlow: PaymentFlow;
+};
 export const updateOffer = controller.update.bind(controller);
 export const deleteOffer = controller.remove.bind(controller);
 export const closeOffer = controller.close.bind(controller);

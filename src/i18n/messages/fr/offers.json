@@ -621,6 +621,13 @@
       "message": "Message de refus",
       "usual": "Laissé vide : le refus habituel.",
       "replaced": "Remplacés pour chaque candidat :"
+    },
+    "benchmark": {
+      "inCity": "à {city}",
+      "inCountry": "dans tout le pays",
+      "range": "Pour ce métier {where}, les offres publiées sur Rabotka paient entre {low} et {high} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
+      "about": "Pour ce métier {where}, les offres publiées sur Rabotka paient environ {amount} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
+      "median": "Médiane : {amount} {per}."
     }
   },
   "ai": {

@@ -621,6 +621,13 @@
       "message": "Rejection message",
       "usual": "Left empty: the usual rejection.",
       "replaced": "Filled in for each candidate:"
+    },
+    "benchmark": {
+      "inCity": "in {city}",
+      "inCountry": "across the country",
+      "range": "For this trade {where}, jobs posted on Rabotka pay between {low} and {high} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
+      "about": "For this trade {where}, jobs posted on Rabotka pay about {amount} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
+      "median": "Median: {amount} {per}."
     }
   },
   "ai": {
