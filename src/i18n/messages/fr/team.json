@@ -119,8 +119,10 @@
       "logoChanged": "a changé le logo",
       "organisationEdited": "a modifié l'organisation",
       "planChosen": "a choisi une formule",
-      "other": "a fait une modification"
-    }
+      "other": "a fait une modification",
+      "candidateAutoRefused": "a refusé un candidat éliminé (refus automatique)"
+    },
+    "automation": "Rabotka"
   },
   "timeline": {
     "applied": "A postulé",
@@ -152,7 +154,8 @@
     "shortlisted": "Présélectionné",
     "shortlistedBy": "Présélectionné par {who}",
     "today": "Aujourd'hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "refusedAuto": "Refusé automatiquement (question éliminatoire)"
   },
   "opinion": {
     "button": "Avis de l'équipe",

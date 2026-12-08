@@ -612,7 +612,16 @@
     "contractChoiceHint": "Vous recrutez, puis vous fermez l'offre",
     "contractType": "Type de contrat",
     "deadline": "Date limite de candidature",
-    "deadlineHint": "Facultatif. À cette date, l'offre ne reçoit plus de candidatures et quitte les recherches ; vous gardez celles déjà reçues et clôturez l'offre vous-même. Sans date, elle reste en ligne jusqu'à ce que vous la clôturiez."
+    "deadlineHint": "Facultatif. À cette date, l'offre ne reçoit plus de candidatures et quitte les recherches ; vous gardez celles déjà reçues et clôturez l'offre vous-même. Sans date, elle reste en ligne jusqu'à ce que vous la clôturiez.",
+    "autoRefuse": {
+      "label": "Refuser automatiquement les candidats éliminés",
+      "hint": "Un candidat qui ne remplit pas une question éliminatoire est refusé après le délai choisi, sauf si quelqu'un de l'équipe l'a ouvert, présélectionné, noté, contacté ou invité à un entretien entre-temps.",
+      "delay": "Délai",
+      "days": "{count, plural, one {# jour} other {{n} jours}} après la candidature",
+      "message": "Message de refus",
+      "usual": "Laissé vide : le refus habituel.",
+      "replaced": "Remplacés pour chaque candidat :"
+    }
   },
   "ai": {
     "examples": [
