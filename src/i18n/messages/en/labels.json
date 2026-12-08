@@ -1,6 +1,7 @@
 {
   "offerStatus": {
     "DRAFT": "Draft",
+    "PENDING_APPROVAL": "Awaiting approval",
     "ACTIVE": "Live",
     "PARTIALLY_FILLED": "Partly filled",
     "FILLED": "Filled",

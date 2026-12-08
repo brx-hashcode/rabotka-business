@@ -50,7 +50,8 @@ import {
 } from "#/lib/api/interview-controller";
 import type { InterviewReport, VisioCandidate } from "#/lib/api/types";
 import { cn } from "#/lib/utils";
-import { Elapsed, joinText, LiveWaveform } from "./interview-report-panel";
+import { LiveWaveform } from "#/components/live-waveform";
+import { Elapsed, joinText } from "./interview-report-panel";
 import { ScheduleInterviewDialog } from "./schedule-interview-dialog";
 
 const MAX_NOTES = 8000;

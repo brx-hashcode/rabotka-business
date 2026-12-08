@@ -54,6 +54,15 @@ describe("numbers, dates and long answers", () => {
   it("drops « éliminatoire » when a question becomes a free answer", () => {
     expect(withKind({ ...base, kind: "NUMBER", accepted: ["3"] }, "LONG_TEXT")).toMatchObject({ knockout: false, accepted: [] });
   });
+
+  it("never scores nor knocks out a « Réponse vocale »", () => {
+    const scored: OfferQuestion = { ...base, kind: "YES_NO", accepted: ["yes"], scoring: { yes: 5, no: 0 } };
+    expect(withKind(scored, "VOICE")).toMatchObject({ knockout: false, accepted: [], scoring: null, options: [] });
+    expect(startScoring({ ...base, kind: "VOICE" })).toBeNull();
+    expect(cleanQuestions([{ ...base, kind: "VOICE", knockout: true, scoring: { yes: 5, no: 0 } }])).toEqual([
+      { kind: "VOICE", label: "Années d'expérience", options: [], required: true, knockout: false, accepted: [], scoring: null },
+    ]);
+  });
 });
 
 describe("points on the answers", () => {

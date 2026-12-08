@@ -10,6 +10,7 @@ import { IconBriefcase, IconCalendar, IconMapPin, IconPlus, IconSearch, IconUser
 import { CardGridSkeleton } from "#/components/page-skeletons";
 import { Input } from "#/components/ui/input";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
+import { getOfferApprovalSettings, offerApprovalSettingsKey } from "#/lib/api/offer-approval-controller";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import type { Translator } from "#/i18n/translator";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -26,8 +27,10 @@ const PAGE = 12;
 
 // The same words as the cards' chips: « En ligne » is every offer still taking
 // candidates, « en partie pourvue » included; « Pourvues » those filled.
-const TABS: { key: "all" | "active" | "filled" | "running" | "done" | "expired"; statuses?: OfferStatus[] }[] = [
+// « À valider »: offers waiting for an Administrateur, shown when the organisation asks for approval.
+const TABS: { key: "all" | "pending" | "active" | "filled" | "running" | "done" | "expired"; statuses?: OfferStatus[] }[] = [
   { key: "all" },
+  { key: "pending", statuses: ["PENDING_APPROVAL"] },
   { key: "active", statuses: ["ACTIVE", "PARTIALLY_FILLED"] },
   { key: "filled", statuses: ["FILLED"] },
   { key: "running", statuses: ["IN_PROGRESS"] },
@@ -65,6 +68,9 @@ export function OffersPage() {
   const { data: sub } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   const e = sub?.entitlements;
   const atLimit = !!e && offersFull(e);
+  const { data: approval } = useQuery({ queryKey: offerApprovalSettingsKey, queryFn: getOfferApprovalSettings });
+  // Without approval, nothing waits: no tab for it (unless a link leads there).
+  const tabs = TABS.filter((x) => x.key !== "pending" || approval?.offersNeedApproval || tab === "pending");
 
   return (
     <div className="w-full space-y-6 pt-2">
@@ -106,7 +112,7 @@ export function OffersPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div role="tablist" aria-label={t("state")} className="flex flex-1 flex-wrap gap-2">
-          {TABS.map((x) => (
+          {tabs.map((x) => (
             <button
               key={x.key}
               type="button"

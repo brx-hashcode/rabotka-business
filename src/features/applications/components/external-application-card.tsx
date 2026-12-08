@@ -20,6 +20,7 @@ import { CandidateInsight, detailsLabel } from "#/features/offers/components/can
 import { MoreActionsMenu, opinionLabel, type MoreAction } from "#/features/offers/components/more-actions-menu";
 import { DeleteImportedDialog, useCvBlock } from "#/features/offers/components/import-cvs";
 import { AnswerFileLink } from "#/features/offers/components/answer-file-link";
+import { AudioAnswer } from "#/features/offers/components/audio-answer";
 import type { CvAnalysis } from "#/lib/api/offer-controller";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { INTL_LOCALE } from "#/i18n/config";
@@ -539,7 +540,9 @@ export function ExternalApplicationCard({
                 <PointsChip points={answer.points} max={answer.maxPoints} />
               </dt>
               <dd className="font-medium">
-                {answer.fileId ? (
+                {answer.fileId && answer.kind === "VOICE" ? (
+                  <AudioAnswer fileId={answer.fileId} />
+                ) : answer.fileId ? (
                   <AnswerFileLink fileId={answer.fileId} name={answer.value} label={answer.label} />
                 ) : (
                   <DescriptionText text={answer.value === "yes" ? t("yes") : answer.value === "no" ? t("no") : answer.value} />

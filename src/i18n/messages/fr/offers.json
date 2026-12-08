@@ -2,6 +2,7 @@
   "list": {
     "tabs": {
       "all": "Toutes",
+      "pending": "À valider",
       "active": "En ligne",
       "filled": "Pourvues",
       "running": "En cours",
@@ -322,6 +323,43 @@
     "menuHint": "{count, plural, =0 {Le créer, Rabotka propose les questions} one {# question : la voir, la modifier} other {# questions : les voir, les modifier}}",
     "copyShort": "Reprendre un autre test"
   },
+  "approval": {
+    "pendingTitle": "En attente de validation",
+    "pendingBy": "Écrite par {name}. Les candidats ne la voient pas tant qu'un administrateur ne l'a pas validée.",
+    "pendingText": "Les candidats ne la voient pas tant qu'un administrateur ne l'a pas validée.",
+    "adminsTold": "Les administrateurs sont prévenus.",
+    "sentBackTitle": "À revoir",
+    "sentBackText": "Renvoyée au recruteur le {date}. Une fois modifiée, elle peut être renvoyée pour validation ; d'ici là, les candidats ne la voient pas.",
+    "approve": "Valider l'offre",
+    "refuse": "Renvoyer au recruteur",
+    "edit": "Modifier",
+    "submit": "Renvoyer pour validation",
+    "approved": "Offre validée : elle est en ligne.",
+    "refused": "Offre renvoyée au recruteur.",
+    "submitted": "Offre renvoyée pour validation.",
+    "failed": "Cela n'a pas abouti. Réessayez.",
+    "refuseTitle": "Renvoyer au recruteur",
+    "refuseText": "L'offre reste invisible des candidats. Le recruteur la reçoit avec votre message, la modifie, puis vous la renvoie.",
+    "refuseTextBy": "L'offre reste invisible des candidats. {name} la reçoit avec votre message, la modifie, puis vous la renvoie.",
+    "reason": "Ce qu'il faut revoir (facultatif)",
+    "reasonPlaceholder": "Ex. : précisez la rémunération et les horaires."
+  },
+  "manager": {
+    "title": "Responsable du recrutement",
+    "none": "Aucun",
+    "hint": "Reçoit les e-mails de cette offre avec les administrateurs. Sans responsable, toute l'équipe les reçoit.",
+    "saved": "{name} est responsable du recrutement de cette offre.",
+    "cleared": "Plus de responsable : toute l'équipe reçoit les e-mails de cette offre.",
+    "failed": "Le responsable n'a pas pu être changé. Réessayez."
+  },
+  "audioAnswer": {
+    "listen": "Écouter la réponse",
+    "loadFailed": "La réponse n'a pas pu être chargée. Réessayez.",
+    "transcript": "Transcription",
+    "pending": "Transcription en cours…",
+    "silent": "Aucune parole détectée",
+    "unavailable": "Transcription indisponible"
+  },
   "answerFile": {
     "photo": "Photo",
     "pdf": "Document PDF",
@@ -339,6 +377,7 @@
     "deleted": "Offre supprimée. Les candidats en attente sont prévenus.",
     "deleteFailed": "L'offre n'a pas pu être supprimée.",
     "republished": "Offre republiée.",
+    "republishedForApproval": "Offre envoyée pour validation : elle sera en ligne dès qu'un administrateur l'aura validée.",
     "republishFailed": "L'offre n'a pas pu être republiée.",
     "edit": "Modifier",
     "finish": "Terminer l'offre",
@@ -466,7 +505,8 @@
       "LONG_TEXT": "Réponse longue",
       "NUMBER": "Nombre",
       "DATE": "Date",
-      "FILE": "Fichier"
+      "FILE": "Fichier",
+      "VOICE": "Réponse vocale"
     },
     "hint": {
       "YES_NO": "Le candidat répond par oui ou par non.",
@@ -475,7 +515,8 @@
       "LONG_TEXT": "Le candidat écrit un texte, comme une lettre de motivation (3 000 caractères).",
       "NUMBER": "Le candidat répond par un nombre, comme ses années d'expérience.",
       "DATE": "Le candidat choisit une date, comme sa disponibilité.",
-      "FILE": "Le candidat joint un document : diplôme, lettre, attestation… (PDF, Word ou photo, 10 Mo)."
+      "FILE": "Le candidat joint un document : diplôme, lettre, attestation… (PDF, Word ou photo, 10 Mo).",
+      "VOICE": "Le candidat s'enregistre, 2 minutes au plus ; vous l'écoutez et lisez sa transcription."
     },
     "problem": {
       "tooShort": "La question est trop courte.",
@@ -819,6 +860,7 @@
   "new": {
     "linkedinFailed": "L'offre n'a pas pu être publiée sur LinkedIn : réessayez depuis « Partager ».",
     "published": "Offre publiée. Les candidats correspondants sont prévenus.",
+    "sentForApproval": "Offre envoyée pour validation : elle sera en ligne dès qu'un administrateur l'aura validée.",
     "failed": "L'offre n'a pas pu être publiée.",
     "title": "Nouvelle offre",
     "intro": "Décrivez le poste : les candidats correspondants en sont prévenus dès sa publication.",

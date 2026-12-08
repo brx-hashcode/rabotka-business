@@ -1,6 +1,7 @@
 {
   "offerStatus": {
     "DRAFT": "Brouillon",
+    "PENDING_APPROVAL": "En attente de validation",
     "ACTIVE": "En ligne",
     "PARTIALLY_FILLED": "En partie pourvue",
     "FILLED": "Pourvue",

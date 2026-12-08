@@ -52,6 +52,28 @@
     "removeFile": "Retirer ce fichier",
     "attach": "Joindre un fichier",
     "attachHint": "PDF, Word ou photo, 10 Mo au plus",
+    "voice": {
+      "record": "Enregistrer ma réponse",
+      "recordHint": "2 minutes au plus. Votre navigateur vous demandera l'accès au micro.",
+      "orPick": "Ou joindre un enregistrement déjà fait",
+      "elapsed": "{time} / {max}",
+      "stop": "Arrêter",
+      "ready": "Votre réponse ({time}) : écoutez-la avant d'envoyer.",
+      "readyFile": "Votre enregistrement : écoutez-le avant d'envoyer.",
+      "restart": "Recommencer",
+      "remove": "Retirer cet enregistrement",
+      "fileName": "reponse-vocale",
+      "pick": "Joindre un enregistrement",
+      "pickHint": "Fichier audio, 2 minutes et 8 Mo au plus",
+      "unsupported": "Ce navigateur ne peut pas enregistrer. Sur un téléphone, touchez « Joindre un enregistrement » pour vous enregistrer, ou ouvrez cette page dans Chrome ou Safari.",
+      "problem": {
+        "denied": "Le micro n'est pas autorisé. Autorisez-le dans les réglages de votre navigateur puis rechargez la page, ou joignez un enregistrement fait avec votre téléphone.",
+        "failed": "L'enregistrement n'a pas pu démarrer. Réessayez, ou joignez un enregistrement.",
+        "empty": "Rien n'a été enregistré. Réessayez.",
+        "tooBig": "Cet enregistrement dépasse 8 Mo.",
+        "tooLong": "Cet enregistrement dépasse 2 minutes."
+      }
+    },
     "yes": "Oui",
     "no": "Non",
     "choose": "Choisir",

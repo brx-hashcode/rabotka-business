@@ -4,6 +4,8 @@ import type { CvCriterion, CvScoring } from "./types";
 
 export type OfferStatus =
   | "DRAFT"
+  /** A Recruteur's offer waiting for an Administrateur (« Les offres des recruteurs doivent être validées »): hidden from candidates. */
+  | "PENDING_APPROVAL"
   | "ACTIVE"
   | "PARTIALLY_FILLED"
   | "FILLED"
@@ -37,7 +39,8 @@ export type OfferListItem = {
   address: string | null;
 };
 
-export type QuestionKind = "YES_NO" | "CHOICE" | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "FILE";
+/** VOICE: « Réponse vocale », a recording of 2 minutes at most, sent like a FILE. */
+export type QuestionKind = "YES_NO" | "CHOICE" | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "FILE" | "VOICE";
 
 /** A question the candidates answer when they apply (« Questions aux candidats »). */
 export type OfferQuestion = {
@@ -84,9 +87,9 @@ export type AutoRefuse = { days: number; message: string | null };
 export type ApplicantAnswer = {
   label: string;
   kind: QuestionKind;
-  /** A « Fichier » answer: the file's name. */
+  /** A « Fichier » or « Réponse vocale » answer: the file's name. */
   value: string;
-  /** A « Fichier » answer: business/me/answer-files/:fileId opens it. */
+  /** A « Fichier » or « Réponse vocale » answer: business/me/answer-files/:fileId opens it. */
   fileId?: string | null;
   passed: boolean | null;
   /** On a scored question: its points, out of the most the question gives. */
@@ -175,6 +178,8 @@ export type OfferInput = {
   questions?: OfferQuestion[];
   /** null turns it off; omitted leaves it alone. */
   autoRefuse?: AutoRefuse | null;
+  /** On creation only: the « Responsable du recrutement », an active member of the team. */
+  hiring_manager_member_id?: string;
 };
 
 /**
@@ -343,7 +348,8 @@ class OfferController extends BusinessBaseController {
     return res.benchmark;
   }
 
-  create(input: OfferInput): Promise<{ id: string; reference: string }> {
+  /** PENDING_APPROVAL: a Recruteur's offer waits for an Administrateur, hidden until then. */
+  create(input: OfferInput): Promise<{ id: string; reference: string; status?: OfferStatus }> {
     return this.post("/job-offers", input as unknown as Record<string, unknown>);
   }
 

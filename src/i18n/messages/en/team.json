@@ -65,6 +65,13 @@
     "roleText": "{role, select, ADMIN {They will be able to do everything, including the subscription, invoices, the organisation and the team of recruiters and reviewers.} RECRUITER {They will publish jobs, sort candidates, organise interviews and talk with them, without access to the subscription or the team.} other {They will only view candidates and give their opinion.}} The change applies from their next action.",
     "removeFromTeam": "Remove from the team"
   },
+  "approval": {
+    "title": "Recruiters' jobs must be approved",
+    "hint": "A job written by a recruiter stays hidden until an administrator approves it. Later edits don't need approval.",
+    "on": "Recruiters' jobs will wait for your approval.",
+    "off": "Recruiters' jobs go live as soon as they're published.",
+    "failed": "The setting couldn't be saved. Try again."
+  },
   "invite": {
     "sent": "Invitation sent to {email}.",
     "failed": "The invitation could not be sent.",

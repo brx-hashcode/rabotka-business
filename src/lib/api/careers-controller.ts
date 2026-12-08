@@ -66,7 +66,7 @@ export type ApplyInput = {
   answers: { questionId: string; value: string }[];
   /** « Garder ma candidature pour d'autres postes »: an opt-in. */
   poolConsent?: boolean;
-  /** « Fichier » answers: an answer `file:<i>` is the i-th of these. */
+  /** « Fichier » and « Réponse vocale » answers: an answer `file:<i>` is the i-th of these. */
   answerFiles?: File[];
 };
 
@@ -82,7 +82,7 @@ export type ExternalApplication = {
   origin?: "CAREERS" | "IMPORT";
   /** WITHDRAWN: the candidate withdrew it from their status page. */
   status: "PENDING" | "RETAINED" | "REFUSED" | "WITHDRAWN";
-  /** A « Fichier » answer: `value` is the file's name, `fileId` opens it. */
+  /** A « Fichier » or « Réponse vocale » answer: `value` is the file's name, `fileId` opens it. */
   answers: {
     label: string;
     kind: CareersQuestion["kind"];
