@@ -180,5 +180,37 @@
     "noHistory": "Rien pour l'instant : chaque étape du candidat s'affichera ici.",
     "showAll": "Tout afficher ({count})",
     "showLess": "Afficher moins"
+  },
+  "scorecard": {
+    "title": "Grille d'entretien",
+    "editCriteria": "Modifier les critères",
+    "teamAverage": "Équipe : {average}/5",
+    "rateLabel": "Ma note pour « {criterion} »",
+    "level": {
+      "1": "1 : insuffisant",
+      "2": "2 : faible",
+      "3": "3 : correct",
+      "4": "4 : bon",
+      "5": "5 : excellent"
+    },
+    "comment": "Commentaire",
+    "commentFirst": "Notez d'abord ce critère",
+    "commentPlaceholder": "Ce qui justifie cette note…",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "hidden": "{count, plural, one {Un membre a déjà noté} other {# membres ont déjà noté}} : notez chaque critère pour voir les notes de l'équipe.",
+    "nobodyYet": "Personne d'autre n'a encore noté. Les notes de l'équipe s'affichent une fois tous les critères notés.",
+    "teamTitle": "{count, plural, one {Moyenne de l'équipe (# membre)} other {Moyenne de l'équipe (# membres)}}",
+    "criteriaNote": "Ces critères valent pour tous les candidats de l'offre. Un critère retiré garde les notes déjà données, mais n'est plus demandé.",
+    "criterionLabel": "Critère {n}",
+    "addCriterion": "Ajouter un critère",
+    "removeCriterion": "Retirer ce critère",
+    "keepOne": "Gardez au moins un critère",
+    "full": "{max} critères au plus",
+    "nameEach": "Donnez un intitulé à chaque critère",
+    "criteriaFailed": "Les critères n'ont pas pu être enregistrés.",
+    "saveFailed": "Votre note n'a pas pu être enregistrée.",
+    "loadFailed": "La grille d'entretien n'a pas pu être chargée."
   }
 }

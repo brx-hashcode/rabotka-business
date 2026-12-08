@@ -53,6 +53,7 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { timeAgo } from "#/lib/api/notification-controller";
 import { cn, getInitials } from "#/lib/utils";
 import { timelineDays, timelineLabel } from "../timeline-labels";
+import { ScorecardSection } from "./scorecard-section";
 
 export const VERDICTS: { v: Verdict; icon: typeof IconMoodHappy; on: string }[] = [
   { v: "YES", icon: IconMoodHappy, on: "bg-chip-green text-chip-green-foreground" },
@@ -231,6 +232,9 @@ function TeamPanel({ kind, id }: Readonly<{ kind: ApplicationKind; id: string }>
           )}
         </div>
       </section>
+
+      {/* « Grille d'entretien »: the verdict, criterion by criterion. */}
+      <ScorecardSection kind={kind} id={id} onChanged={after} />
 
       <section className="space-y-3">
         <p className="flex items-center gap-2 font-medium text-sm">
