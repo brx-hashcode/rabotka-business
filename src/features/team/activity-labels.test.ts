@@ -15,6 +15,8 @@ describe("activity labels", () => {
     ["POST /profile/applications/:id/accept", "a retenu un candidat"],
     ["POST /business/me/external-applications/:id/refuse", "a refusé un candidat"],
     ["POST /business/me/external-applications/:id/references", "a demandé des références"],
+    ["POST /business/me/external-applications/:id/test", "a envoyé un test pratique"],
+    ["PUT /business/me/offers/:offerId/test", "a modifié le test d'une offre"],
     ["POST /profile/applications/:id/unlock/pay-wallet", "a obtenu un contact"],
     ["PUT /business/me/applications/:kind/:id/opinion", "a donné son avis"],
     ["POST /business/me/interviews/calendar/reset", "a changé le lien de l'agenda"],

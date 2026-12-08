@@ -20,6 +20,7 @@ import {
   IconUserCheck,
   IconUserSearch,
   IconWand,
+  IconClipboardCheck,
   IconId,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
@@ -290,6 +291,10 @@ function CurrentPlan({ data, focused }: Readonly<{ data: MySubscription; focused
         {/* « Vérifier l'identité »: absent from an older backend; one never answered is given back. */}
         {e.identityChecksQuota !== undefined && e.identityChecksQuota !== 0 && (
           <Meter icon={IconId} label={t("identityChecks")} used={e.identityChecksUsed ?? 0} limit={e.identityChecksQuota} hint={renews} />
+        )}
+        {/* « Test pratique »: one never started before its date is given back. */}
+        {e.testsQuota !== undefined && e.testsQuota !== 0 && (
+          <Meter icon={IconClipboardCheck} label={t("tests")} used={e.testsUsed ?? 0} limit={e.testsQuota} hint={renews} />
         )}
         {/* Added this period, like the offers: a new period frees them, the team stays. */}
         {e.adminsLimit !== undefined && e.adminsLimit !== 0 && (

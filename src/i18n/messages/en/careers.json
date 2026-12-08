@@ -193,6 +193,15 @@
       "incomplete": "Give each person’s name, e-mail address and relationship.",
       "send": "Send",
       "failed": "That didn’t go through. Try again."
+    },
+    "test": {
+      "title": "{business} invites you to a test",
+      "body": "{count, plural, one {# question} other {# questions}}{limit, plural, =0 {, no time limit} other {, # minutes once started}}. To take before {date}.",
+      "started": "You started the test: the clock keeps running.",
+      "open": "Take the test",
+      "resume": "Resume the test",
+      "done": "Your answers were sent to {business}. Thank you!",
+      "closed": "This test is no longer available."
     }
   },
   "referee": {
@@ -221,6 +230,40 @@
     "closedTitle": "This request is closed",
     "closed": "It can no longer be answered. Thank you for your time.",
     "private": "This link is personal: please don’t forward it."
+  },
+  "test": {
+    "invalidTitle": "This link is no longer valid",
+    "invalid": "Check that you opened the full link from the e-mail.",
+    "unavailable": "This page couldn’t be loaded. Try again in a moment.",
+    "back": "Back to my application",
+    "private": "This link is personal: please don’t forward it.",
+    "eyebrow": "Practical test · {job}",
+    "title": "{business}’s test",
+    "until": "To take before {date}.",
+    "rules": {
+      "count": "{count, plural, one {# question} other {# questions}}.",
+      "time": "{minutes} minutes from “Start the test”. The clock keeps running if you leave the page.",
+      "noTime": "No time limit.",
+      "saved": "Your answers are saved as you go.",
+      "once": "You can take it only once."
+    },
+    "start": "Start the test",
+    "failed": "That didn’t go through. Try again.",
+    "saving": "Saving…",
+    "saved": "Answers saved",
+    "answered": "{done} of {total} answered",
+    "timeLeft": "Time left",
+    "noTimeShort": "No time limit",
+    "numberPlaceholder": "Your answer",
+    "confirmBlank": "{count, plural, one {One question has no answer.} other {# questions have no answer.}} You won’t be able to change your answers.",
+    "submit": "Finish the test",
+    "submitAnyway": "Finish anyway",
+    "doneTitle": "Test finished",
+    "done": "Your answers were sent to {business}. Thank you!",
+    "closedTitle": "Test unavailable",
+    "closed": "The date to take this test has passed, or the application has ended.",
+    "yes": "Yes",
+    "no": "No"
   },
   "alert": {
     "button": "Get new jobs by e-mail",

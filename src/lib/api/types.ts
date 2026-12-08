@@ -270,6 +270,10 @@ export type MySubscription = {
     identityChecksRemaining?: number | null;
     identityChecksQuota?: number | null;
     identityChecksUsed?: number;
+    /** « Test pratique » sent to outside candidates this period. Null: unlimited. */
+    testsRemaining?: number | null;
+    testsQuota?: number | null;
+    testsUsed?: number;
     includesPreselection: boolean;
     priorityVisibility: boolean;
     /** « Publier sur LinkedIn » from Rabotka (the share link is open to all). */
