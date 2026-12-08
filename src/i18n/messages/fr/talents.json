@@ -75,7 +75,7 @@
       "hint": "Les CV de vos « Analyse de CV », tant que vous ne les supprimez pas.",
       "origin": "Analysé pour <o>{title}</o>{until, select, none {} other { · conservé jusqu'au {until}}}"
     },
-    "placeholder": "Un métier, une compétence, une ville, un nom… dans le CV",
+    "placeholder": "Comptable à Pointe-Noire, 5 ans d'expérience… ou un nom",
     "search": "Rechercher",
     "keptOnly": "Gardés seulement",
     "failed": "La recherche n'a pas abouti.",

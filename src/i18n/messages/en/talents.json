@@ -75,7 +75,7 @@
       "hint": "The CVs from your “CV analysis”, until you delete them.",
       "origin": "Analysed for <o>{title}</o>{until, select, none {} other { · kept until {until}}}"
     },
-    "placeholder": "A trade, a skill, a city, a name… in the CV",
+    "placeholder": "Accountant in Pointe-Noire, 5 years' experience… or a name",
     "search": "Search",
     "keptOnly": "Kept only",
     "failed": "The search didn't go through.",

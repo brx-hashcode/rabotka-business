@@ -56,6 +56,8 @@
     "analysing": "Analyse du CV",
     "unreadable": "Ce CV n'a pas pu être lu.",
     "forOffer": "Pour l'offre",
+    "alsoApplied": "A déjà postulé à :",
+    "alsoAppliedHint": "Même e-mail ou même numéro sur une autre de vos offres. Rien n'est fusionné : chaque candidature reste à part.",
     "knockedOut": "Ne remplit pas un critère éliminatoire",
     "analyse": "Analyser le CV",
     "ask": "Interroger le CV",
