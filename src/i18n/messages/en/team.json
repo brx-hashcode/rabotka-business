@@ -180,5 +180,37 @@
     "noHistory": "Nothing yet: each step of the candidate will show here.",
     "showAll": "Show all ({count})",
     "showLess": "Show less"
+  },
+  "scorecard": {
+    "title": "Interview scorecard",
+    "editCriteria": "Edit the criteria",
+    "teamAverage": "Team: {average}/5",
+    "rateLabel": "My rating for « {criterion} »",
+    "level": {
+      "1": "1: poor",
+      "2": "2: weak",
+      "3": "3: fair",
+      "4": "4: good",
+      "5": "5: excellent"
+    },
+    "comment": "Comment",
+    "commentFirst": "Rate this criterion first",
+    "commentPlaceholder": "What this rating rests on…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "hidden": "{count, plural, one {One member has rated} other {# members have rated}}: rate every criterion to see the team's ratings.",
+    "nobodyYet": "Nobody else has rated yet. The team's ratings show once you have rated every criterion.",
+    "teamTitle": "{count, plural, one {Team average (# member)} other {Team average (# members)}}",
+    "criteriaNote": "These criteria apply to every candidate of the offer. A criterion you remove keeps the ratings already given, but is no longer asked.",
+    "criterionLabel": "Criterion {n}",
+    "addCriterion": "Add a criterion",
+    "removeCriterion": "Remove this criterion",
+    "keepOne": "Keep at least one criterion",
+    "full": "{max} criteria at most",
+    "nameEach": "Give each criterion a name",
+    "criteriaFailed": "The criteria couldn't be saved.",
+    "saveFailed": "Your rating couldn't be saved.",
+    "loadFailed": "The interview scorecard couldn't be loaded."
   }
 }

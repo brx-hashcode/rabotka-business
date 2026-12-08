@@ -37,6 +37,24 @@ export type TimelineEvent = {
 };
 export type OfferOpinions = Record<ApplicationKind, Record<string, Record<Verdict, number>>>;
 
+/** « Grille d'entretien »: what the team rates every candidate of an offer on. */
+export type Criterion = { id: string; label: string };
+export type CriterionRating = { criterionId: string; rating: number; comment: string | null };
+/** A candidate's scorecard as you see it: the team's only once you rated every criterion. */
+export type Scorecard = {
+  offerId: string;
+  criteria: Criterion[];
+  mine: CriterionRating[];
+  /** Members who rated at least one criterion, you included. */
+  raters: number;
+  complete: boolean;
+  team: {
+    average: number | null;
+    criteria: { criterionId: string; average: number | null; count: number }[];
+    members: { member: Author; ratings: CriterionRating[]; at: string }[];
+  } | null;
+};
+
 const base = (kind: ApplicationKind, id: string) => `/business/me/applications/${kind}/${encodeURIComponent(id)}`;
 
 /** The team's private side of a candidate (never shown to the candidate). */
@@ -68,6 +86,24 @@ class CandidateNotesController extends BusinessBaseController {
   offerOpinions(offerId: string): Promise<OfferOpinions> {
     return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/opinions`);
   }
+  scorecard(kind: ApplicationKind, id: string): Promise<Scorecard> {
+    return this.get(`${base(kind, id)}/scorecard`);
+  }
+  /** Each given criterion set to 1–5, or taken back with `rating: null`. */
+  rate(
+    kind: ApplicationKind,
+    id: string,
+    ratings: { criterionId: string; rating: number | null; comment?: string | null }[],
+  ): Promise<Scorecard> {
+    return this.put(`${base(kind, id)}/scorecard`, { ratings });
+  }
+  criteria(offerId: string): Promise<Criterion[]> {
+    return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/criteria`);
+  }
+  /** The grid as it should now be: kept criteria keep their id. */
+  setCriteria(offerId: string, criteria: { id?: string; label: string }[]): Promise<Criterion[]> {
+    return this.put(`/business/me/offers/${encodeURIComponent(offerId)}/criteria`, { criteria });
+  }
 }
 
 const c = new CandidateNotesController();
@@ -80,6 +116,10 @@ export const setOpinion = c.setOpinion.bind(c);
 export const clearOpinion = c.clearOpinion.bind(c);
 export const getTimeline = c.timeline.bind(c);
 export const getOfferOpinions = c.offerOpinions.bind(c);
+export const getScorecard = c.scorecard.bind(c);
+export const rateCandidate = c.rate.bind(c);
+export const getCriteria = c.criteria.bind(c);
+export const setCriteria = c.setCriteria.bind(c);
 
 export const candidateKey = (kind: ApplicationKind, id: string) => ["candidate-team", kind, id] as const;
 export const offerOpinionsKey = (offerId: string) => ["offer-opinions", offerId] as const;
