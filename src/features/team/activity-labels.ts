@@ -20,6 +20,8 @@ const RULES = [
   [/^POST \/profile\/applications\/:\w+\/reject$/, "candidateRefused"],
   [/^POST \/business\/me\/external-applications\/:\w+\/refuse$/, "candidateRefused"],
   [/^POST \/business\/me\/offers\/:\w+\/applications\/refuse$/, "candidatesRefused"],
+  // An offer's « Refus automatique », by nobody (the backend's AUTO_REFUSE_ACTION).
+  [/^AUTO \/refuse$/, "candidateAutoRefused"],
   [/^POST \/profile\/applications\/:\w+\/rate$/, "candidateRated"],
   [/\/unlock\//, "contactObtained"],
   [/^POST \/business\/me\/contacts\/:\w+$/, "contactObtained"],
@@ -59,6 +61,11 @@ export type ActivityDid = (typeof RULES)[number][1] | "other";
 /** Which change a logged action is. */
 export function activityDid(action: string): ActivityDid {
   return RULES.find(([r]) => r.test(action))?.[1] ?? "other";
+}
+
+/** A line Rabotka wrote for the business (an automation), not a member. */
+export function isAutomatic(action: string): boolean {
+  return action.startsWith("AUTO ");
 }
 
 export function activityLabel(action: string, t: Translator<"team.activity">): string {

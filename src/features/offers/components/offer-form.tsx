@@ -38,6 +38,8 @@ import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFlowsFor } from "../offer-labels";
 import { cleanQuestions, questionProblem } from "../offer-questions";
+import { OfferLanguageProvider } from "../offer-language";
+import { AUTO_REFUSE_DEFAULT_DAYS, AUTO_REFUSE_MESSAGE_MAX, AutoRefuseField } from "./auto-refuse-field";
 import { OfferAiDialog } from "./offer-ai-dialog";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
@@ -89,6 +91,9 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
         accepted: z.array(z.string()),
       }),
     ),
+    autoRefuse: z.boolean(),
+    autoRefuseDays: z.number().int(),
+    autoRefuseMessage: z.string().trim().max(AUTO_REFUSE_MESSAGE_MAX),
   })
   .superRefine((d, ctx) => {
     if (!d.scheduledDate && isDatedMission(d.employmentType as EmploymentType)) {
@@ -151,6 +156,9 @@ export function offerFormValues(offer?: Offer, home?: { countryCode?: string | n
     categoryId: offer?.categoryId ?? "",
     note: offer?.note ?? "",
     questions: offer?.questions ?? [],
+    autoRefuse: Boolean(offer?.autoRefuse),
+    autoRefuseDays: offer?.autoRefuse?.days ?? AUTO_REFUSE_DEFAULT_DAYS,
+    autoRefuseMessage: offer?.autoRefuse?.message ?? "",
   };
 }
 
@@ -183,6 +191,11 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
     ...(v.note ? { note: v.note } : {}),
     category_id: v.categoryId,
     questions: cleanQuestions(v.questions),
+    // Only a knocked-out candidate is refused: with no éliminatoire question, off.
+    autoRefuse:
+      v.autoRefuse && v.questions.some((q) => q.knockout)
+        ? { days: v.autoRefuseDays, message: v.autoRefuseMessage.trim() || null }
+        : null,
   };
 }
 
@@ -258,6 +271,8 @@ export function OfferForm({
   const title = useWatch({ control: form.control, name: "title" });
   const description = useWatch({ control: form.control, name: "description" });
   const amount = useWatch({ control: form.control, name: "amount" });
+  const questions = useWatch({ control: form.control, name: "questions" });
+  const hasKnockout = questions.some((q) => q.knockout);
   const { data: countries } = useCountries();
   const { data: cities } = useCities(country);
   const { data: categories } = useQuery({ queryKey: ["job-categories"], queryFn: getJobCategories, staleTime: Infinity });
@@ -579,6 +594,11 @@ export function OfferForm({
                 </FormItem>
               )}
             />
+            {hasKnockout && (
+              <OfferLanguageProvider offer={{ title, description }}>
+                <AutoRefuseField control={form.control} />
+              </OfferLanguageProvider>
+            )}
           </Section>
 
           <StepActions onBack={onCancel} continueLabel={submitLabel} pending={pending} />

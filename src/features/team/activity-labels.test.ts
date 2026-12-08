@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { MESSAGES } from "#/i18n/messages";
 
-import { activityLabel, activityOfferId } from "./activity-labels";
+import { activityLabel, activityOfferId, isAutomatic } from "./activity-labels";
 
 const t = createTranslator({ locale: "fr", messages: MESSAGES.fr, namespace: "team.activity" });
 const en = createTranslator({ locale: "en", messages: MESSAGES.en, namespace: "team.activity" });
@@ -21,8 +21,14 @@ describe("activity labels", () => {
     ["DELETE /business/me/careers-page/photos/:index", "a modifié la page carrières"],
     ["PATCH /business/me", "a modifié l'organisation"],
     ["POST /business/me/team", "a invité un membre"],
+    ["AUTO /refuse", "a refusé un candidat éliminé (refus automatique)"],
   ])("%s → %s", (action, label) => {
     expect(activityLabel(action, t)).toBe(label);
+  });
+
+  it("tells an automation's line from a member's", () => {
+    expect(isAutomatic("AUTO /refuse")).toBe(true);
+    expect(isAutomatic("POST /profile/applications/:id/reject")).toBe(false);
   });
 
   it("still shows a change nobody worded yet", () => {

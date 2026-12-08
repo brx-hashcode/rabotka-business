@@ -612,7 +612,16 @@
     "contractChoiceHint": "You recruit, then you close the job",
     "contractType": "Contract type",
     "deadline": "Application deadline",
-    "deadlineHint": "Optional. On that date the offer stops receiving applications and leaves search; you keep the ones already received and close the offer yourself. Without a date, it stays online until you close it."
+    "deadlineHint": "Optional. On that date the offer stops receiving applications and leaves search; you keep the ones already received and close the offer yourself. Without a date, it stays online until you close it.",
+    "autoRefuse": {
+      "label": "Automatically reject knocked-out candidates",
+      "hint": "A candidate who fails a knock-out question is rejected after the chosen delay, unless someone in the team opened, shortlisted, rated, contacted or invited them to an interview in the meantime.",
+      "delay": "Delay",
+      "days": "{count, plural, one {# day} other {{n} days}} after applying",
+      "message": "Rejection message",
+      "usual": "Left empty: the usual rejection.",
+      "replaced": "Filled in for each candidate:"
+    }
   },
   "ai": {
     "examples": [

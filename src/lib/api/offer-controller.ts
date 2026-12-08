@@ -73,7 +73,12 @@ export type Offer = OfferListItem & {
   categoryId: string | null;
   note: string | null;
   questions: OfferQuestion[];
+  /** « Refus automatique » of knocked-out candidates; null: off. Its owner alone reads it. */
+  autoRefuse: AutoRefuse | null;
 };
+
+/** After `days`, a knocked-out candidate nobody in the team touched is refused with `message` (none: the usual words). */
+export type AutoRefuse = { days: number; message: string | null };
 
 /** A candidate's answer, as the business reads it (« Oui », « Non », the choice, the text). */
 export type ApplicantAnswer = {
@@ -168,6 +173,8 @@ export type OfferInput = {
   category_id: string;
   /** Replaces the offer's questions; omitted leaves them alone. */
   questions?: OfferQuestion[];
+  /** null turns it off; omitted leaves it alone. */
+  autoRefuse?: AutoRefuse | null;
 };
 
 /**
@@ -203,6 +210,12 @@ function toListItem(o: Raw): OfferListItem {
     description: String(o.description ?? ""),
     address: str(o.address),
   };
+}
+
+function toAutoRefuse(v: unknown): AutoRefuse | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Raw;
+  return typeof r.days === "number" ? { days: r.days, message: str(r.message) } : null;
 }
 
 /**
@@ -241,6 +254,7 @@ class OfferController extends BusinessBaseController {
             scoring: q.scoring && typeof q.scoring === "object" ? (q.scoring as QuestionScoring) : null,
           }))
         : [],
+      autoRefuse: toAutoRefuse(o.autoRefuse),
     };
   }
 

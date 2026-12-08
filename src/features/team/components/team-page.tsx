@@ -50,7 +50,7 @@ import {
   type TeamMember,
 } from "#/lib/api/team-controller";
 import { cn, getInitials } from "#/lib/utils";
-import { activityLabel, activityOfferId } from "../activity-labels";
+import { activityLabel, activityOfferId, isAutomatic } from "../activity-labels";
 import { isAdmin } from "../member-access";
 import { useMember } from "../use-member";
 
@@ -659,7 +659,8 @@ function Activity() {
                   </AvatarFallback>
                 </Avatar>
                 <p className="min-w-0 flex-1 text-sm">
-                  <span className="font-medium">{it.member?.name ?? t("formerMember")}</span> {activityLabel(it.action, t)}
+                  <span className="font-medium">{it.member?.name ?? (isAutomatic(it.action) ? t("automation") : t("formerMember"))}</span>{" "}
+                  {activityLabel(it.action, t)}
                   {offerId && (
                     <>
                       {" · "}

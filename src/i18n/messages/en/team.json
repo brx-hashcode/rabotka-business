@@ -119,8 +119,10 @@
       "logoChanged": "changed the logo",
       "organisationEdited": "edited the organisation",
       "planChosen": "chose a plan",
-      "other": "made a change"
-    }
+      "other": "made a change",
+      "candidateAutoRefused": "rejected a knocked-out candidate (automatic rejection)"
+    },
+    "automation": "Rabotka"
   },
   "timeline": {
     "applied": "Applied",
@@ -152,7 +154,8 @@
     "shortlisted": "Shortlisted",
     "shortlistedBy": "Shortlisted by {who}",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "refusedAuto": "Rejected automatically (knock-out question)"
   },
   "opinion": {
     "button": "Team opinions",

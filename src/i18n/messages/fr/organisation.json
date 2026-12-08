@@ -99,5 +99,20 @@
     "confirmText": "Vous ne pourrez plus publier vos offres sur LinkedIn depuis Rabotka. Les publications déjà faites restent en ligne, et vous pourrez le reconnecter à tout moment.",
     "cancel": "Annuler",
     "disconnectFailed": "LinkedIn n'a pas pu être déconnecté."
+  },
+  "automations": {
+    "title": "Automatisations",
+    "intro": "Elles agissent pour toute l'équipe, sur toutes les offres. Le refus automatique se règle sur chaque offre, à côté de ses questions.",
+    "reminder": "Rappel hebdomadaire",
+    "reminderHint": "Chaque lundi, une notification et un e-mail disent combien de candidats attendent une réponse depuis plus de 7 jours.",
+    "shortlist": "Message de présélection",
+    "shortlistHint": "Envoyé à chaque candidat dès qu'il est présélectionné : dans ses messages s'il est sur Rabotka, par e-mail sinon.",
+    "shortlistDefault": "Bonjour {prenom}, votre candidature au poste {poste} a retenu notre attention et passe à l'étape suivante. Nous revenons vers vous très vite. L'équipe {entreprise}",
+    "replaced": "Remplacés pour chaque candidat :",
+    "noContact": "· pas de téléphone, d'e-mail ni de lien.",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saved": "Automatisations enregistrées.",
+    "saveFailed": "Les automatisations n'ont pas pu être enregistrées."
   }
 }

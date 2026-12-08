@@ -33,6 +33,16 @@ class BusinessController extends BusinessBaseController {
     return this.post("/profile/avatar", form);
   }
 
+  /** « Message de présélection » and « Rappel hebdomadaire » (administrator only). */
+  getAutomations(): Promise<BusinessAutomations> {
+    return this.get("/business/me/automations");
+  }
+
+  /** Answers them as they now are. A null or empty message turns it off. */
+  setAutomations(body: Partial<BusinessAutomations>): Promise<BusinessAutomations> {
+    return this.put("/business/me/automations", body);
+  }
+
   getCareersPage(): Promise<CareersPage> {
     return this.get("/business/me/careers-page");
   }
@@ -142,6 +152,17 @@ export const removeCareersCover = controller.removeCover.bind(controller);
 export const addCareersPhoto = controller.addPhoto.bind(controller);
 export const removeCareersPhoto = controller.removePhoto.bind(controller);
 export const careersPageKey = ["business", "me", "careers-page"] as const;
+export const getAutomations = controller.getAutomations.bind(controller);
+export const setAutomations = controller.setAutomations.bind(controller);
+export const automationsKey = ["business", "me", "automations"] as const;
+
+/** The organisation's automations; « Refus automatique » is set per offer. */
+export type BusinessAutomations = {
+  /** Sent as a candidate is shortlisted; null: off. */
+  shortlistMessage: string | null;
+  /** Every Monday, how many candidates have waited more than a week. */
+  waitingReminder: boolean;
+};
 
 /** What a business shows of itself on its careers page. */
 export type CareersPage = {

@@ -34,6 +34,8 @@ export type TimelineEvent = {
   interview?: { startsAt: string; status: string };
   /** WITHDRAWN: who ended it. Absent from an older backend. */
   cancelledBy?: "WORKER" | "EMPLOYER" | "SYSTEM" | null;
+  /** REFUSED: by the offer's « Refus automatique ». Absent from an older backend. */
+  automatic?: boolean;
 };
 export type OfferOpinions = Record<ApplicationKind, Record<string, Record<Verdict, number>>>;
 
