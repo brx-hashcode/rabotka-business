@@ -9,6 +9,7 @@ import {
   IconCrownFilled,
   IconCirclePlusFilled,
   IconFileAlert,
+  IconFileCertificate,
   IconFileSearch,
   IconFileTextFilled,
   IconGiftFilled,
@@ -46,6 +47,8 @@ const LOOK: Record<string, Look> = {
   APPLICATION_WITHDRAWN: { icon: IconUserMinus, tone: WATCH },
   // « Vérifier l'identité » answered: the outcome is in the sentence, the colour stays one kind of news.
   CANDIDATE_IDENTITY_RESULT: { icon: IconShieldCheckFilled, tone: CANDIDATE },
+  // « Proposition d'emploi » answered, lapsed, or accepted on a full offer: the sentence says which.
+  OFFER_LETTER_ANSWERED: { icon: IconFileCertificate, tone: CANDIDATE },
   APPLICATION_ACCEPTED: { icon: IconUserFilled, tone: GOOD },
   MISSION_COMPLETED: { icon: IconUserFilled, tone: GOOD },
   CONTACT_UNLOCKED: { icon: IconLockOpen, tone: GOOD },
