@@ -115,6 +115,54 @@
         "TO_REVIEW": "Son identité n'a pas pu être confirmée entièrement : vérifiez-la lors de l'entretien.",
         "NOT_VERIFIED": "Rabotka n'a pas pu vérifier son identité."
       }
+    },
+    "offerLetter": {
+      "action": "Proposition d’emploi",
+      "view": "Voir la proposition",
+      "title": "Proposition d’emploi",
+      "loadFailed": "La proposition n’a pas pu être chargée. Réessayez.",
+      "intro": "{name} la reçoit par e-mail et l’accepte ou la refuse depuis le suivi de sa candidature. En l’acceptant, sa candidature est retenue.",
+      "position": "Poste",
+      "contractType": "Type de contrat",
+      "startDate": "Date de début",
+      "amount": "Rémunération ({currency})",
+      "paymentFlow": "Période",
+      "pay": "Rémunération",
+      "conditions": "Conditions",
+      "conditionsPlaceholder": "Période d’essai, avantages, horaires…",
+      "days": "Jours pour répondre",
+      "daysInvalid": "Entre 1 et 30 jours.",
+      "amountInvalid": "Indiquez un montant valide.",
+      "amountFirst": "Indiquez d’abord un montant.",
+      "emptyToAgree": "Vide : « à convenir ».",
+      "toAgree": "À convenir",
+      "notBinding": "Une proposition d’emploi n’est pas un contrat de travail : le contrat reste à établir avec le candidat.",
+      "send": "Envoyer la proposition",
+      "sending": "Envoi…",
+      "sent": "Proposition envoyée à {name}.",
+      "failed": "La proposition n’a pas pu être envoyée. Réessayez.",
+      "close": "Fermer",
+      "waiting": "En attente de la réponse de {name}, jusqu’au {date}.",
+      "acceptedOn": "{name} a accepté la proposition le {date} : sa candidature est retenue.",
+      "theirMessage": "Le mot de {name}",
+      "pdf": "Télécharger le PDF",
+      "pdfFailed": "Le PDF n’a pas pu être téléchargé. Réessayez.",
+      "cancel": "Annuler la proposition",
+      "cancelling": "Annulation…",
+      "cancelled": "Proposition annulée.",
+      "cancelFailed": "La proposition n’a pas pu être annulée. Réessayez.",
+      "previous": {
+        "DECLINED": "{name} a refusé votre proposition le {date}. Vous pouvez en faire une nouvelle.",
+        "EXPIRED": "{name} n’a pas répondu à votre proposition, expirée le {date}. Vous pouvez en faire une nouvelle.",
+        "CANCELLED": "Votre dernière proposition a été annulée."
+      },
+      "chip": {
+        "SENT": "Proposition envoyée",
+        "ACCEPTED": "Proposition acceptée",
+        "DECLINED": "Proposition refusée",
+        "EXPIRED": "Proposition expirée",
+        "CANCELLED": "Proposition annulée"
+      }
     }
   },
   "answerFile": {

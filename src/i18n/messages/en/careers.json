@@ -149,6 +149,30 @@
       "signup": "Create my account on WhatsApp",
       "answeredTitle": "Identity: answer sent",
       "answered": "Your answer was passed on to {business}."
+    },
+    "offerLetter": {
+      "title": "{business} offers you a job",
+      "body": "Read it, then accept or decline it before {date}.",
+      "position": "Position",
+      "contractType": "Contract type",
+      "startDate": "Start date",
+      "pay": "Pay",
+      "conditions": "Conditions",
+      "toAgree": "To be agreed",
+      "pdf": "Download the offer (PDF)",
+      "accept": "I accept",
+      "decline": "I decline",
+      "confirmAccept": "You accept {business}’s offer. Your application will be retained and {business} will contact you.",
+      "confirmDecline": "You decline {business}’s offer.",
+      "message": "A note for {business} (optional)",
+      "back": "Back",
+      "confirmAcceptButton": "Confirm I accept",
+      "confirmDeclineButton": "Confirm I decline",
+      "failed": "Your answer could not be sent. Try again.",
+      "notBinding": "This offer is not an employment contract: the contract will be drawn up between you and {business}.",
+      "accepted": "You accepted this offer on {date}. {business} will contact you.",
+      "declined": "You declined this offer on {date}.",
+      "expired": "This offer expired on {date} without an answer."
     }
   },
   "alert": {

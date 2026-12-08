@@ -115,6 +115,54 @@
         "TO_REVIEW": "Their identity could not be fully confirmed: check it at the interview.",
         "NOT_VERIFIED": "Rabotka could not verify their identity."
       }
+    },
+    "offerLetter": {
+      "action": "Job offer",
+      "view": "See the job offer",
+      "title": "Job offer",
+      "loadFailed": "The job offer could not be loaded. Try again.",
+      "intro": "{name} receives it by e-mail and accepts or declines it from their application page. Accepting it retains their application.",
+      "position": "Position",
+      "contractType": "Contract type",
+      "startDate": "Start date",
+      "amount": "Pay ({currency})",
+      "paymentFlow": "Period",
+      "pay": "Pay",
+      "conditions": "Conditions",
+      "conditionsPlaceholder": "Probation period, benefits, hours…",
+      "days": "Days to answer",
+      "daysInvalid": "Between 1 and 30 days.",
+      "amountInvalid": "Enter a valid amount.",
+      "amountFirst": "Enter an amount first.",
+      "emptyToAgree": "Empty: “to be agreed”.",
+      "toAgree": "To be agreed",
+      "notBinding": "A job offer is not an employment contract: the contract is still to be drawn up with the candidate.",
+      "send": "Send the job offer",
+      "sending": "Sending…",
+      "sent": "Job offer sent to {name}.",
+      "failed": "The job offer could not be sent. Try again.",
+      "close": "Close",
+      "waiting": "Waiting for {name}’s answer, until {date}.",
+      "acceptedOn": "{name} accepted the job offer on {date}: their application is retained.",
+      "theirMessage": "{name}’s note",
+      "pdf": "Download the PDF",
+      "pdfFailed": "The PDF could not be downloaded. Try again.",
+      "cancel": "Cancel the job offer",
+      "cancelling": "Cancelling…",
+      "cancelled": "Job offer cancelled.",
+      "cancelFailed": "The job offer could not be cancelled. Try again.",
+      "previous": {
+        "DECLINED": "{name} declined your job offer on {date}. You can make a new one.",
+        "EXPIRED": "{name} did not answer your job offer, which expired on {date}. You can make a new one.",
+        "CANCELLED": "Your last job offer was cancelled."
+      },
+      "chip": {
+        "SENT": "Job offer sent",
+        "ACCEPTED": "Job offer accepted",
+        "DECLINED": "Job offer declined",
+        "EXPIRED": "Job offer expired",
+        "CANCELLED": "Job offer cancelled"
+      }
     }
   },
   "answerFile": {

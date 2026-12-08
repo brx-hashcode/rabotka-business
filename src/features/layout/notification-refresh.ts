@@ -17,6 +17,7 @@ const K = {
   offerLists: ["offers", "list"],
   received: ["offers", "received"],
   outsiders: ["external-applications"],
+  offerLetter: ["offer-letter"],
   business: ["business", "me"],
   stats: ["business", "me", "stats"],
   contacts: ["business", "me", "contacts"],
@@ -65,6 +66,10 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
     // « Vérifier l'identité » answered or lapsed: the badge, and a check given back.
     case "CANDIDATE_IDENTITY_RESULT":
       add(K.outsiders, K.subscription);
+      break;
+    // « Proposition d'emploi » answered: its badge and dialog; accepted, a post is taken.
+    case "OFFER_LETTER_ANSWERED":
+      add(K.outsiders, K.offerLetter, ...offerKeys());
       break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":

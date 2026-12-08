@@ -112,6 +112,8 @@ export type ExternalApplication = {
   identity?: CandidateIdentity | null;
   /** « Recommandé par … »: who among the staff brought them; absent from an older backend. */
   referrer?: string | null;
+  /** « Proposition d'emploi »: the latest one's state; null when none, absent from an older backend. */
+  offerLetter?: OfferLetterStatus | null;
   /** Once the business asked for it: the score lives in Analyse de CV. */
   analysis: CvAnalysis | null;
   /** Queued or being read, though no analysis shows yet: its score is on its way. */
@@ -128,6 +130,56 @@ export type CandidateIdentity = {
   expiresAt: string;
   decidedAt: string | null;
 };
+
+/** CANCELLED: taken back by the business, or the application ended first. */
+export type OfferLetterStatus = "SENT" | "ACCEPTED" | "DECLINED" | "EXPIRED" | "CANCELLED";
+/** « Proposition d'emploi », as both sides read it. */
+export type OfferLetter = {
+  id: string;
+  status: OfferLetterStatus;
+  sentAt: string;
+  expiresAt: string;
+  answeredAt: string | null;
+  position: string;
+  contractType: EmploymentType;
+  /** yyyy-mm-dd; null: « à convenir ». */
+  startDate: string | null;
+  /** Worded by the backend in the letter's language; null: « à convenir ». */
+  pay: string | null;
+  amount: number | null;
+  currency: string;
+  paymentFlow: PaymentFlow | null;
+  conditions: string | null;
+  /** The candidate's word with their answer; the business's eyes only. */
+  message: string | null;
+};
+
+export type BusinessOfferLetter = {
+  current: OfferLetter | null;
+  /** What a new one starts from: the offer's terms. */
+  draft: {
+    position: string;
+    contractType: EmploymentType;
+    amount: number | null;
+    currency: string;
+    paymentFlow: PaymentFlow | null;
+    expiresInDays: number;
+  };
+  /** Why none can be sent now; null: it can. */
+  blocked: string | null;
+};
+
+export type OfferLetterInput = {
+  position: string;
+  contractType: EmploymentType;
+  startDate?: string | null;
+  amount?: number | null;
+  paymentFlow?: PaymentFlow | null;
+  conditions?: string | null;
+  expiresInDays?: number;
+};
+
+export const offerLetterKey = (applicationId: string) => ["offer-letter", applicationId];
 
 export const externalApplicationsKey = ["external-applications"];
 
@@ -169,6 +221,8 @@ export type CandidateStatusView = {
     /** The number they applied with, to start from. */
     phone: string | null;
   } | null;
+  /** « Proposition d'emploi »: the latest one not taken back; absent from an older backend. */
+  offerLetter?: OfferLetter | null;
 };
 
 export const candidateStatusKey = (token: string) => ["candidate-status", token];
@@ -209,6 +263,11 @@ class CareersController extends BusinessBaseController {
   }
 
   /** « Recevoir la demande sur WhatsApp »: the same answer whether or not the number has an account. */
+  /** « J'accepte » / « Je refuse »: the status page as it now stands. */
+  answerOfferLetter(token: string, accept: boolean, message?: string): Promise<CandidateStatusView> {
+    return this.post(`/public/careers/status/${encodeURIComponent(token)}/offer-letter`, { accept, message: message || undefined });
+  }
+
   sendIdentityRequest(token: string, phone: string): Promise<CandidateStatusView["identity"]> {
     return this.post(`/public/careers/status/${encodeURIComponent(token)}/identity`, { phone });
   }
@@ -258,6 +317,18 @@ class CareersController extends BusinessBaseController {
   }
 
   /** « Vérifier l'identité »: the candidate is asked by e-mail; uses one of the plan's checks. */
+  getOfferLetter(id: string): Promise<BusinessOfferLetter> {
+    return this.get(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter`);
+  }
+
+  sendOfferLetter(id: string, input: OfferLetterInput): Promise<BusinessOfferLetter> {
+    return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter`, input);
+  }
+
+  cancelOfferLetter(id: string): Promise<BusinessOfferLetter> {
+    return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter/cancel`);
+  }
+
   requestIdentity(id: string): Promise<CandidateIdentity> {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/identity`);
   }
@@ -304,6 +375,10 @@ export const getCandidateStatus = controller.candidateStatus.bind(controller);
 export const withdrawApplication = controller.withdrawApplication.bind(controller);
 export const sendIdentityRequest = controller.sendIdentityRequest.bind(controller);
 export const requestCandidateIdentity = controller.requestIdentity.bind(controller);
+export const getOfferLetter = controller.getOfferLetter.bind(controller);
+export const sendOfferLetter = controller.sendOfferLetter.bind(controller);
+export const cancelOfferLetter = controller.cancelOfferLetter.bind(controller);
+export const answerOfferLetter = controller.answerOfferLetter.bind(controller);
 export const listExternalApplications = controller.listExternal.bind(controller);
 export const analyseExternalApplications = controller.analyseExternal.bind(controller);
 export const retainExternalApplication = controller.retainExternal.bind(controller);

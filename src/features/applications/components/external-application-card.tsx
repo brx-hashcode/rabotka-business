@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -36,6 +36,7 @@ import {
 } from "#/lib/api/careers-controller";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { IdentityChip, identityOpen } from "#/features/applications/components/identity-chip";
+import { OfferLetterChip, OfferLetterDialog } from "#/features/applications/components/offer-letter-dialog";
 import { sourceLabel } from "#/features/careers/candidate-source";
 import { showExternalStatus } from "#/features/offers/application-cache";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
@@ -123,6 +124,11 @@ export function ExternalApplicationCard({
   const [deleting, setDeleting] = useState(false);
   const [deletingCv, setDeletingCv] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [proposing, setProposing] = useState(false);
+  // « Proposition d'emploi »: someone who applied and is still in the running,
+  // or one sent before (to read the answer).
+  const letterShown = a.offerLetter === "SENT" || a.offerLetter === "ACCEPTED";
+  const canPropose = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || letterShown);
   // « Vérifier l'identité »: someone who applied, still in the running, not verified yet.
   const canVerify =
     hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED") && a.identity?.status !== "VERIFIED";
@@ -187,6 +193,16 @@ export function ExternalApplicationCard({
             icon: IconShieldCheck,
             onSelect: () => setVerifying(true),
             ...(verifyBlocked ? { disabled: true, hint: verifyBlocked } : {}),
+          },
+        ]
+      : []),
+    ...(canPropose
+      ? [
+          {
+            key: "offer-letter",
+            label: letterShown ? t("offerLetter.view") : t("offerLetter.action"),
+            icon: IconFileCertificate,
+            onSelect: () => setProposing(true),
           },
         ]
       : []),
@@ -344,6 +360,7 @@ export function ExternalApplicationCard({
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("answersScore")}</span>
             )}
             {a.identity && <IdentityChip identity={a.identity} />}
+            {a.offerLetter && <OfferLetterChip status={a.offerLetter} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
@@ -562,6 +579,9 @@ export function ExternalApplicationCard({
 
       {imported && <DeleteImportedDialog ids={[a.id]} name={name} open={deleting} onOpenChange={setDeleting} />}
 
+      {canPropose && (
+        <OfferLetterDialog open={proposing} onOpenChange={setProposing} applicationId={a.id} name={name} jobTitle={a.offer.title} />
+      )}
       <ActionDialog
         open={verifying}
         onOpenChange={setVerifying}

@@ -149,6 +149,30 @@
       "signup": "Créer mon compte sur WhatsApp",
       "answeredTitle": "Identité : réponse envoyée",
       "answered": "Votre réponse a été transmise à {business}."
+    },
+    "offerLetter": {
+      "title": "{business} vous fait une proposition d’emploi",
+      "body": "Lisez-la, puis acceptez-la ou refusez-la avant le {date}.",
+      "position": "Poste",
+      "contractType": "Type de contrat",
+      "startDate": "Date de début",
+      "pay": "Rémunération",
+      "conditions": "Conditions",
+      "toAgree": "À convenir",
+      "pdf": "Télécharger la proposition (PDF)",
+      "accept": "J’accepte",
+      "decline": "Je refuse",
+      "confirmAccept": "Vous acceptez la proposition de {business}. Votre candidature sera retenue et {business} vous contactera.",
+      "confirmDecline": "Vous refusez la proposition de {business}.",
+      "message": "Un mot pour {business} (facultatif)",
+      "back": "Retour",
+      "confirmAcceptButton": "Confirmer mon acceptation",
+      "confirmDeclineButton": "Confirmer mon refus",
+      "failed": "Votre réponse n’a pas pu être envoyée. Réessayez.",
+      "notBinding": "Cette proposition n’est pas un contrat de travail : le contrat sera établi entre vous et {business}.",
+      "accepted": "Vous avez accepté cette proposition le {date}. {business} vous contactera.",
+      "declined": "Vous avez refusé cette proposition le {date}.",
+      "expired": "Cette proposition a expiré le {date} sans réponse."
     }
   },
   "alert": {
