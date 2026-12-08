@@ -93,7 +93,9 @@ export function IdentityRequest({ token, business, identity }: Readonly<{ token:
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+242 06 123 45 67"
-            className="h-12 min-w-0 flex-1 rounded-full bg-page px-5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            // Stacked on a phone: its full height (a flex-1 there collapsed it to
+            // the text); beside the button from sm up, it takes the room left.
+            className="h-12 w-full min-w-0 shrink-0 rounded-full bg-page px-5 text-base tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:flex-1 sm:text-sm"
           />
           <button
             type="submit"
