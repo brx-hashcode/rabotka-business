@@ -62,6 +62,10 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
       add(...offerKeys(), K.outsiders, K.stats, K.interviews);
       if (application) add(["candidate-team", "external", application]);
       break;
+    // « Vérifier l'identité » answered or lapsed: the badge, and a check given back.
+    case "CANDIDATE_IDENTITY_RESULT":
+      add(K.outsiders, K.subscription);
+      break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":
     case "MISSION_RATED":

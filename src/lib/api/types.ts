@@ -266,6 +266,10 @@ export type MySubscription = {
     /** Offers the AI may still write this period (« Rédiger avec l'IA »). Null: unlimited; 0: none. */
     offerDraftsRemaining: number | null;
     offerDraftsQuota: number | null;
+    /** « Vérifier l'identité » requests left this period. Null: unlimited; 0: none. Absent from an older backend. */
+    identityChecksRemaining?: number | null;
+    identityChecksQuota?: number | null;
+    identityChecksUsed?: number;
     includesPreselection: boolean;
     priorityVisibility: boolean;
     /** « Publier sur LinkedIn » from Rabotka (the share link is open to all). */
@@ -387,6 +391,8 @@ export type BusinessStats = {
   categories: { name: string; applications: number }[];
   /** This period's candidates and hires per source; absent from an older backend. */
   sources?: { source: string; received: number; hired: number }[];
+  /** « Cooptation »: the staff who brought the most this period, hires first; absent from an older backend. */
+  referrers?: { name: string; received: number; hired: number }[];
 };
 
 /** `GET business/me/contacts`: a worker whose contact the business unlocked. */

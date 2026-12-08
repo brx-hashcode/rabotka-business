@@ -52,6 +52,7 @@
     "openFailed": "Ce CV n'a pas pu être ouvert.",
     "careersPage": "Page carrières",
     "via": "via {source}",
+    "referredBy": "Recommandé par {name}",
     "analysing": "Analyse du CV",
     "unreadable": "Ce CV n'a pas pu être lu.",
     "forOffer": "Pour l'offre",
@@ -91,7 +92,30 @@
     "cvRemoved": "CV supprimé",
     "cvRemovedByTeam": "CV supprimé par votre équipe",
     "points": "{points}/{max} pts",
-    "answersScore": "Score des réponses"
+    "answersScore": "Score des réponses",
+    "identity": {
+      "action": "Vérifier l'identité",
+      "title": "Vérifier l'identité de {name} ?",
+      "text": "{name} reçoit un e-mail pour confirmer son identité avec son compte Rabotka vérifié. Vous saurez seulement si elle est vérifiée, jamais ses documents. Le candidat a 7 jours pour répondre.",
+      "confirm": "Envoyer la demande",
+      "sent": "Demande envoyée à {name}.",
+      "failed": "La demande n'a pas pu être envoyée.",
+      "usedUp": "Plus de vérification disponible avant le renouvellement de votre formule",
+      "notIncluded": "Non incluse dans votre formule",
+      "pending": "Demande en cours, en attente du candidat",
+      "chip": {
+        "REQUESTED": "Identité demandée",
+        "VERIFIED": "Identité vérifiée",
+        "TO_REVIEW": "Identité à vérifier",
+        "NOT_VERIFIED": "Identité non vérifiée"
+      },
+      "hint": {
+        "REQUESTED": "En attente du candidat jusqu'au {date}.",
+        "VERIFIED": "Rabotka a vérifié son identité sur ses documents officiels.",
+        "TO_REVIEW": "Son identité n'a pas pu être confirmée entièrement : vérifiez-la lors de l'entretien.",
+        "NOT_VERIFIED": "Rabotka n'a pas pu vérifier son identité."
+      }
+    }
   },
   "answerFile": {
     "photo": "Photo",
@@ -623,6 +647,7 @@
     "public": "Partagez-la sur LinkedIn ou ailleurs : les candidats postulent directement sur votre page carrières.",
     "notYet": "Elle sera sur votre page carrières, et pourra être partagée, dès que votre organisation sera vérifiée.",
     "copyLink": "Copier le lien",
+    "referrals": "Liens de cooptation",
     "close": "Fermer",
     "share": "Partager",
     "poster": "Affiche à imprimer",
@@ -638,6 +663,32 @@
     "note": "Note pour les candidats",
     "less": "Voir moins",
     "more": "Voir plus"
+  },
+  "referrals": {
+    "title": "Liens de cooptation",
+    "text": "Chaque collègue partage l'offre avec son propre lien : les candidatures qu'il amène portent son nom. Il n'a pas besoin de compte.",
+    "namePlaceholder": "Nom du collègue",
+    "nameFirst": "Indiquez d'abord son nom.",
+    "add": "Ajouter",
+    "addFailed": "Cette personne n'a pas pu être ajoutée.",
+    "loadFailed": "La liste n'a pas pu être chargée. Réessayez dans un instant.",
+    "empty": "Ajoutez un collègue : son lien apparaît ici, à copier ou à lui envoyer sur WhatsApp.",
+    "brought": "{count, plural, =0 {Aucune candidature pour l'instant} one {# candidature} other {# candidatures}}",
+    "hired": "{count, plural, one {# retenue} other {# retenues}}",
+    "copyLink": "Copier son lien",
+    "linkCopied": "Lien de {name} copié.",
+    "linkFailed": "Le lien n'a pas pu être copié.",
+    "sendWhatsapp": "Envoyer son lien à {name} sur WhatsApp",
+    "whatsappText": "Bonjour {name}, voici votre lien personnel pour partager notre offre « {title} » : {url}",
+    "rename": "Modifier le nom",
+    "save": "Enregistrer",
+    "renameFailed": "Le nom n'a pas pu être modifié.",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer {name} ? Ses liens ne le nommeront plus ; les candidatures qu'il a déjà amenées gardent son nom.",
+    "removed": "{name} a été retiré de la liste.",
+    "removeFailed": "Cette personne n'a pas pu être retirée.",
+    "cancel": "Annuler",
+    "note": "Le lien mène à cette offre ; le candidat peut en choisir une autre sur votre page carrières, sa candidature porte toujours « Recommandé par » et compte dans Provenance. Une éventuelle prime reste entre vous et votre collègue."
   },
   "linkedin": {
     "badType": "Choisissez une image JPEG, PNG ou WEBP.",

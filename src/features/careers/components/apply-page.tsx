@@ -29,6 +29,8 @@ import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { appConfig } from "#/config";
 import { CareersShell, CompanyLogo } from "./careers-shell";
+import { PhoneField, useApplyCountries } from "./phone-field";
+import { applicantPhone } from "../applicant-phone";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -73,13 +75,20 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
   const questions = page?.offer.questions ?? [];
   const missing = questions.some((q) => q.required && !answers[q.id]?.trim());
-  const ready = !!cv && consent && !missing && Object.values(details).every((v) => v.trim());
+  // The number's country: the one picked, else the offer's when offered, else Congo.
+  const offered = useApplyCountries();
+  const [pickedCountry, setPickedCountry] = useState<string | null>(null);
+  const offerCountry = page?.offer.countryCode?.toUpperCase();
+  const phoneCountry = pickedCountry ?? (offerCountry && offered.includes(offerCountry) ? offerCountry : "CG");
+  const phone = applicantPhone(phoneCountry, details.phone, offered);
+  const ready = !!cv && consent && !missing && !!phone && Object.values(details).every((v) => v.trim());
 
   const [sent, setSent] = useQueryState("envoyee", parseAsBoolean.withDefault(false));
   const send = useMutation({
     mutationFn: () =>
       applyToOffer(slug, reference, {
         ...details,
+        phone: phone ?? details.phone,
         cv: cv as File,
         website: trap,
         source: sentFrom(sourceParam),
@@ -168,7 +177,13 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               <TextField title={t("apply.lastName")} autoComplete="family-name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
               <TextField title={t("apply.firstName")} autoComplete="given-name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
               <TextField title={t("apply.email")} type="email" autoComplete="email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} />
-              <TextField title={t("apply.phone")} type="tel" autoComplete="tel" value={details.phone} onChange={(v) => setDetails({ ...details, phone: v })} />
+              <PhoneField
+                country={phoneCountry}
+                onCountryChange={setPickedCountry}
+                value={details.phone}
+                onChange={(v) => setDetails({ ...details, phone: v })}
+                offered={offered}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -262,7 +277,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
             <button
               type="submit"
               disabled={!ready || send.isPending}
-              title={whyNot([send.isPending, "wait"], [!ready, "complete"])}
+              title={whyNot([send.isPending, "wait"], [details.phone.trim() && !phone, { say: t("apply.phoneCheck") }], [!ready, "complete"])}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white disabled:opacity-50"
             >
               {send.isPending && <Loader className="size-5 animate-spin" />}

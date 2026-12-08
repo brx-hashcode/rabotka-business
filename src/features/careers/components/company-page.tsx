@@ -54,7 +54,7 @@ export function CompanyPage({
               <>
                 <a
                   href="#offres"
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 font-medium text-sm text-white"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 font-medium text-sm text-white max-sm:h-11"
                 >
                   <IconBriefcase className="size-4" />
                   {page.offers.length > 0
@@ -66,19 +66,22 @@ export function CompanyPage({
                     href={websiteHref(page.company.website)!}
                     target="_blank"
                     rel="noreferrer nofollow"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm"
+                    title="Site web"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm max-sm:size-11 max-sm:px-0"
                   >
                     <IconExternalLink className="size-4" />
-                    Site web
+                    {/* On a phone, an icon beside « Voir les offres »: the three on one row. */}
+                    <span className="max-sm:sr-only">Site web</span>
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => setAlertOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm"
+                  title={t("button")}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm max-sm:size-11 max-sm:px-0"
                 >
                   <IconBell className="size-4" />
-                  {t("button")}
+                  <span className="max-sm:sr-only">{t("button")}</span>
                 </button>
               </>
             }
