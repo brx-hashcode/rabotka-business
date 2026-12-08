@@ -163,6 +163,47 @@
         "EXPIRED": "Proposition expirée",
         "CANCELLED": "Proposition annulée"
       }
+    },
+    "references": {
+      "action": "Demander des références",
+      "view": "Voir les références",
+      "title": "Références",
+      "loadFailed": "Les références n’ont pas pu être chargées. Réessayez.",
+      "intro": "{name} reçoit un e-mail et indique, depuis le suivi de sa candidature, des personnes qui peuvent parler de son travail. Chacune reçoit un court questionnaire.",
+      "howMany": "Nombre de références",
+      "count": "{count, plural, one {# référence} other {# références}}",
+      "ask": "Demander",
+      "askOneMore": "En demander une de plus",
+      "asking": "Envoi…",
+      "asked": "Demande envoyée à {name}.",
+      "failed": "La demande n’a pas pu être envoyée. Réessayez.",
+      "noneYet": "{count, plural, one {Une référence demandée} other {# références demandées}} : {name} n’a encore indiqué personne.",
+      "progress": "{name} a indiqué {named, plural, one {# personne} other {# personnes}} sur {asked}.",
+      "close": "Fermer",
+      "private": "Les réponses sont réservées à votre équipe : {name} ne les voit pas. Elles ne changent pas le Score Rabotka.",
+      "chip": "Références {answered}/{asked}",
+      "state": {
+        "REQUESTED": "En attente de sa réponse jusqu’au {date}",
+        "ANSWERED": "A répondu le {date}",
+        "DECLINED": "N’a pas pu répondre",
+        "EXPIRED": "N’a pas répondu à temps",
+        "CANCELLED": "Annulée"
+      },
+      "rehire": {
+        "YES": "Le reprendrait",
+        "MAYBE": "Le reprendrait peut-être",
+        "NO": "Ne le reprendrait pas"
+      },
+      "questions": {
+        "title": "Questions envoyées",
+        "rehire": "Retravailleriez-vous avec {name} ? (Oui / Peut-être / Non)",
+        "always": "Toujours posée",
+        "label": "Question {n}",
+        "placeholder": "Votre question",
+        "remove": "Retirer cette question",
+        "add": "Ajouter une question",
+        "sent": "{count, plural, one {# question envoyée} other {# questions envoyées}}"
+      }
     }
   },
   "answerFile": {

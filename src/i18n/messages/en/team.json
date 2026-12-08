@@ -90,6 +90,7 @@
       "hireConfirmed": "confirmed a hire",
       "candidateRetained": "hired a candidate",
       "candidateRefused": "declined a candidate",
+      "referencesAsked": "asked for references",
       "candidatesRefused": "declined candidates",
       "candidateRated": "rated a candidate",
       "contactObtained": "got a contact",

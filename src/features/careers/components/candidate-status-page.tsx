@@ -37,6 +37,7 @@ import { cn, getInitials } from "#/lib/utils";
 import { sortInterviews, statusStep, statusTone } from "../candidate-status";
 import { IdentityRequest } from "./identity-request";
 import { OfferLetterCard } from "./offer-letter-card";
+import { ReferencesCard } from "./references-card";
 
 const STATUS_ICON: Record<CandidateStatus, typeof IconInbox> = {
   RECEIVED: IconInbox,
@@ -187,6 +188,8 @@ function StatusView({ token, view }: Readonly<{ token: string; view: CandidateSt
       </section>
 
       {view.offerLetter && view.offerLetter.status !== "CANCELLED" && <OfferLetterCard token={token} business={business} letter={view.offerLetter} />}
+
+      {view.references && <ReferencesCard token={token} business={business} references={view.references} />}
 
       {view.identity && <IdentityRequest token={token} business={business} identity={view.identity} />}
 

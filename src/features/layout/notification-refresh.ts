@@ -18,6 +18,7 @@ const K = {
   received: ["offers", "received"],
   outsiders: ["external-applications"],
   offerLetter: ["offer-letter"],
+  references: ["references"],
   business: ["business", "me"],
   stats: ["business", "me", "stats"],
   contacts: ["business", "me", "contacts"],
@@ -70,6 +71,10 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
     // « Proposition d'emploi » answered: its badge and dialog; accepted, a post is taken.
     case "OFFER_LETTER_ANSWERED":
       add(K.outsiders, K.offerLetter, ...offerKeys());
+      break;
+    // A referee answered or declined: the card's chip and the dialog.
+    case "REFERENCE_ANSWERED":
+      add(K.outsiders, K.references);
       break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":

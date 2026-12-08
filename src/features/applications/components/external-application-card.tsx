@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconUsers, IconUsersGroup } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +37,7 @@ import {
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { IdentityChip, identityOpen } from "#/features/applications/components/identity-chip";
 import { OfferLetterChip, OfferLetterDialog } from "#/features/applications/components/offer-letter-dialog";
+import { ReferencesChip, ReferencesDialog } from "#/features/applications/components/references-dialog";
 import { sourceLabel } from "#/features/careers/candidate-source";
 import { showExternalStatus } from "#/features/offers/application-cache";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
@@ -125,10 +126,13 @@ export function ExternalApplicationCard({
   const [deletingCv, setDeletingCv] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [proposing, setProposing] = useState(false);
+  const [referencing, setReferencing] = useState(false);
   // « Proposition d'emploi »: someone who applied and is still in the running,
   // or one sent before (to read the answer).
   const letterShown = a.offerLetter === "SENT" || a.offerLetter === "ACCEPTED";
   const canPropose = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || letterShown);
+  // « Demander des références »: same people, or references asked before (to read them).
+  const canReference = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || !!a.references);
   // « Vérifier l'identité »: someone who applied, still in the running, not verified yet.
   const canVerify =
     hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED") && a.identity?.status !== "VERIFIED";
@@ -203,6 +207,16 @@ export function ExternalApplicationCard({
             label: letterShown ? t("offerLetter.view") : t("offerLetter.action"),
             icon: IconFileCertificate,
             onSelect: () => setProposing(true),
+          },
+        ]
+      : []),
+    ...(canReference
+      ? [
+          {
+            key: "references",
+            label: a.references ? t("references.view") : t("references.action"),
+            icon: IconUsersGroup,
+            onSelect: () => setReferencing(true),
           },
         ]
       : []),
@@ -361,6 +375,7 @@ export function ExternalApplicationCard({
             )}
             {a.identity && <IdentityChip identity={a.identity} />}
             {a.offerLetter && <OfferLetterChip status={a.offerLetter} />}
+            {a.references && <ReferencesChip summary={a.references} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
@@ -581,6 +596,9 @@ export function ExternalApplicationCard({
 
       {canPropose && (
         <OfferLetterDialog open={proposing} onOpenChange={setProposing} applicationId={a.id} name={name} jobTitle={a.offer.title} />
+      )}
+      {canReference && (
+        <ReferencesDialog open={referencing} onOpenChange={setReferencing} applicationId={a.id} name={name} jobTitle={a.offer.title} />
       )}
       <ActionDialog
         open={verifying}

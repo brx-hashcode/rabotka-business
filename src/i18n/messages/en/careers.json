@@ -173,7 +173,54 @@
       "accepted": "You accepted this offer on {date}. {business} will contact you.",
       "declined": "You declined this offer on {date}.",
       "expired": "This offer expired on {date} without an answer."
+    },
+    "references": {
+      "title": "{business} is asking for references",
+      "body": "Name {count, plural, one {one person} other {up to # people}} who can speak about your work: a former manager, a client, a colleague. Each one will get a short form by e-mail.",
+      "allNamed": "Thank you: the people you named have received {business}’s form.",
+      "state": {
+        "WAITING": "Form sent",
+        "DONE": "Done",
+        "CLOSED": "Closed"
+      },
+      "referee": "Reference {n}",
+      "name": "Full name",
+      "email": "E-mail address",
+      "relationship": "Relationship (e.g. former manager)",
+      "company": "Organisation (optional)",
+      "addAnother": "Add another person",
+      "privacy": "Let them know first: their answers go to {business} only; you won’t see them.",
+      "incomplete": "Give each person’s name, e-mail address and relationship.",
+      "send": "Send",
+      "failed": "That didn’t go through. Try again."
     }
+  },
+  "referee": {
+    "eyebrow": "Reference",
+    "invalidTitle": "This link is no longer valid",
+    "invalid": "Check that you opened the full link from the e-mail.",
+    "unavailable": "This page couldn’t be loaded. Try again in a moment.",
+    "title": "Your view of {candidate}",
+    "intro": "Hello {name}, {candidate} is applying to {business} ({job}) and named you as a reference ({relationship}). It only takes a few minutes.",
+    "rehire": "Would you work with {candidate} again?",
+    "rehireChoice": {
+      "YES": "Yes",
+      "MAYBE": "Maybe",
+      "NO": "No"
+    },
+    "rehireFirst": "Answer the first question first.",
+    "shared": "Your answers go to {business} only. {candidate} doesn’t see them.",
+    "send": "Send my answers",
+    "failed": "That didn’t go through. Try again.",
+    "decline": "I can’t answer",
+    "declineConfirm": "{business} will be told you are not giving a reference for {candidate}.",
+    "declineYes": "Confirm",
+    "back": "Back",
+    "doneTitle": "Thank you",
+    "done": "Your answer has been sent to {business}.",
+    "closedTitle": "This request is closed",
+    "closed": "It can no longer be answered. Thank you for your time.",
+    "private": "This link is personal: please don’t forward it."
   },
   "alert": {
     "button": "Get new jobs by e-mail",

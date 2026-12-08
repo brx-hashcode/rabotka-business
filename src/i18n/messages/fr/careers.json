@@ -173,7 +173,54 @@
       "accepted": "Vous avez accepté cette proposition le {date}. {business} vous contactera.",
       "declined": "Vous avez refusé cette proposition le {date}.",
       "expired": "Cette proposition a expiré le {date} sans réponse."
+    },
+    "references": {
+      "title": "{business} demande des références",
+      "body": "Indiquez {count, plural, one {une personne} other {jusqu’à # personnes}} qui {count, plural, one {peut} other {peuvent}} parler de votre travail : un ancien responsable, un client, un collègue. Chacune recevra un court questionnaire par e-mail.",
+      "allNamed": "Merci : les personnes indiquées ont reçu le questionnaire de {business}.",
+      "state": {
+        "WAITING": "Questionnaire envoyé",
+        "DONE": "Terminé",
+        "CLOSED": "Clos"
+      },
+      "referee": "Référence {n}",
+      "name": "Nom et prénom",
+      "email": "Adresse e-mail",
+      "relationship": "Lien (ex. ancien responsable)",
+      "company": "Organisation (facultatif)",
+      "addAnother": "Ajouter une autre personne",
+      "privacy": "Prévenez-les avant : leurs réponses sont transmises à {business} uniquement, vous ne les verrez pas.",
+      "incomplete": "Indiquez le nom, l’adresse e-mail et le lien de chaque personne.",
+      "send": "Envoyer",
+      "failed": "L’envoi n’a pas abouti. Réessayez."
     }
+  },
+  "referee": {
+    "eyebrow": "Référence",
+    "invalidTitle": "Ce lien n’est plus valable",
+    "invalid": "Vérifiez que vous avez ouvert le lien complet reçu par e-mail.",
+    "unavailable": "Cette page n’a pas pu être chargée. Réessayez dans un instant.",
+    "title": "Votre avis sur {candidate}",
+    "intro": "Bonjour {name}, {candidate} postule chez {business} ({job}) et vous a indiqué comme référence ({relationship}). Quelques minutes suffisent.",
+    "rehire": "Retravailleriez-vous avec {candidate} ?",
+    "rehireChoice": {
+      "YES": "Oui",
+      "MAYBE": "Peut-être",
+      "NO": "Non"
+    },
+    "rehireFirst": "Répondez d’abord à la première question.",
+    "shared": "Vos réponses sont transmises à {business} uniquement. {candidate} ne les voit pas.",
+    "send": "Envoyer mon avis",
+    "failed": "L’envoi n’a pas abouti. Réessayez.",
+    "decline": "Je ne peux pas répondre",
+    "declineConfirm": "{business} sera prévenu que vous ne donnez pas de référence pour {candidate}.",
+    "declineYes": "Confirmer",
+    "back": "Retour",
+    "doneTitle": "Merci",
+    "done": "Votre réponse a été transmise à {business}.",
+    "closedTitle": "Cette demande est close",
+    "closed": "Il n’est plus possible d’y répondre. Merci d’avoir pris le temps.",
+    "private": "Votre lien est personnel : ne le transférez pas."
   },
   "alert": {
     "button": "Recevoir les nouvelles offres",
