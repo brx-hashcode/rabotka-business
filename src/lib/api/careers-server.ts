@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 
 import type {
   CandidateStatusView,
+  RefereeView,
   CareersCompany,
   CareersOffer,
   CareersOfferSummary,
@@ -10,14 +11,14 @@ import type {
 } from "./careers-controller";
 
 /** The careers API read from the server, for what search engines get in the HTML. */
-async function getPublic<T>(path: string): Promise<T | null | undefined> {
+async function getPublic<T>(path: string, base = "/api/v1/public/careers"): Promise<T | null | undefined> {
   const backend = process.env.BACKEND_URL;
   if (!backend) return undefined;
   // The visitor's address, so the backend's per-address limit counts them,
   // not this container serving every crawler.
   const xff = (await headers()).get("x-forwarded-for");
   try {
-    const res = await fetch(new URL(`/api/v1/public/careers${path}`, backend), {
+    const res = await fetch(new URL(`${base}${path}`, backend), {
       headers: xff ? { "x-forwarded-for": xff } : {},
       cache: "no-store",
     });
@@ -58,4 +59,9 @@ export const careersSitemapServer = () => getPublic<CareersSitemap>("/sitemap");
 /** A candidate's status page: null for a link that isn't valid (or no longer). */
 export const candidateStatusServer = cache((token: string) =>
   getPublic<CandidateStatusView>(`/status/${encodeURIComponent(token)}`),
+);
+
+/** A referee's page: null for a link that isn't valid. */
+export const refereeServer = cache((token: string) =>
+  getPublic<RefereeView>(`/${encodeURIComponent(token)}`, "/api/v1/public/references"),
 );

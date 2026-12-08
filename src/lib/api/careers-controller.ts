@@ -114,6 +114,8 @@ export type ExternalApplication = {
   referrer?: string | null;
   /** « Proposition d'emploi »: the latest one's state; null when none, absent from an older backend. */
   offerLetter?: OfferLetterStatus | null;
+  /** « Références »: asked, named, answered; null when never asked, absent from an older backend. */
+  references?: ReferenceSummary | null;
   /** Once the business asked for it: the score lives in Analyse de CV. */
   analysis: CvAnalysis | null;
   /** Queued or being read, though no analysis shows yet: its score is on its way. */
@@ -181,6 +183,68 @@ export type OfferLetterInput = {
 
 export const offerLetterKey = (applicationId: string) => ["offer-letter", applicationId];
 
+/** « Le réembaucheriez-vous ? » */
+export type ReferenceRehire = "YES" | "MAYBE" | "NO";
+export type ReferenceStatus = "REQUESTED" | "ANSWERED" | "DECLINED" | "EXPIRED" | "CANCELLED";
+
+export type ReferenceSummary = { asked: number; named: number; answered: number; yes: number; maybe: number; no: number };
+
+/** A referee as the business reads them, with their answers (never shown to the candidate). */
+export type BusinessReference = {
+  id: string;
+  name: string;
+  email: string;
+  relationship: string;
+  company: string | null;
+  status: ReferenceStatus;
+  rehire: ReferenceRehire | null;
+  /** Each free answer with the question as it was asked; null: not answered. */
+  answers: { question: string; answer: string | null }[] | null;
+  answeredAt: string | null;
+  expiresAt: string;
+};
+
+export type BusinessReferences = {
+  /** `questions`: the free ones sent, after « Retravailleriez-vous avec… ? » (always asked). */
+  request: { count: number; askedAt: string; questions: string[] } | null;
+  /** What the dialog starts from, in the offer's language. */
+  defaultQuestions: string[];
+  references: BusinessReference[];
+  summary: ReferenceSummary | null;
+  /** Why « Demander des références » is unavailable; null: it is. */
+  blocked: string | null;
+};
+
+export const referencesKey = (applicationId: string) => ["references", applicationId];
+
+/** On the candidate's status page: who they named and whether it is done, never what was said. */
+export type CandidateReferences = {
+  asked: number;
+  references: { name: string; relationship: string; company: string | null; status: "WAITING" | "DONE" | "CLOSED" }[];
+  /** How many more they may name now. */
+  room: number;
+};
+
+export type RefereeInput = { name: string; email: string; relationship: string; company?: string };
+
+/** A referee's page (their link). */
+export type RefereeView = {
+  refereeName: string;
+  relationship: string;
+  candidateName: string;
+  jobTitle: string;
+  business: { name: string; logoUrl: string | null };
+  language: "fr" | "en";
+  /** The recruiter's free questions, after « Retravailleriez-vous avec… ? ». */
+  questions: string[];
+  state: "OPEN" | "DONE" | "CLOSED";
+};
+
+/** `answers`: one per question, in order; "" when left blank. */
+export type ReferenceAnswerInput = { rehire: ReferenceRehire; answers: string[] };
+
+export const refereeKey = (token: string) => ["referee", token];
+
 export const externalApplicationsKey = ["external-applications"];
 
 /**
@@ -223,6 +287,8 @@ export type CandidateStatusView = {
   } | null;
   /** « Proposition d'emploi »: the latest one not taken back; absent from an older backend. */
   offerLetter?: OfferLetter | null;
+  /** « Références » asked by the business; null: none; absent from an older backend. */
+  references?: CandidateReferences | null;
 };
 
 export const candidateStatusKey = (token: string) => ["candidate-status", token];
@@ -266,6 +332,23 @@ class CareersController extends BusinessBaseController {
   /** « J'accepte » / « Je refuse »: the status page as it now stands. */
   answerOfferLetter(token: string, accept: boolean, message?: string): Promise<CandidateStatusView> {
     return this.post(`/public/careers/status/${encodeURIComponent(token)}/offer-letter`, { accept, message: message || undefined });
+  }
+
+  /** The candidate names referees: the status page as it now stands. */
+  addReferences(token: string, referees: RefereeInput[]): Promise<CandidateStatusView> {
+    return this.post(`/public/careers/status/${encodeURIComponent(token)}/references`, { referees });
+  }
+
+  referee(token: string): Promise<RefereeView> {
+    return this.get(`/public/references/${encodeURIComponent(token)}`);
+  }
+
+  answerReference(token: string, input: ReferenceAnswerInput): Promise<RefereeView> {
+    return this.post(`/public/references/${encodeURIComponent(token)}`, input);
+  }
+
+  declineReference(token: string): Promise<RefereeView> {
+    return this.post(`/public/references/${encodeURIComponent(token)}/decline`);
   }
 
   sendIdentityRequest(token: string, phone: string): Promise<CandidateStatusView["identity"]> {
@@ -325,6 +408,19 @@ class CareersController extends BusinessBaseController {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter`, input);
   }
 
+  getReferences(id: string): Promise<BusinessReferences> {
+    return this.get(`/business/me/external-applications/${encodeURIComponent(id)}/references`);
+  }
+
+  /** « Demander des références »: the candidate is told by e-mail. */
+  /** `questions` omitted: kept as they are (the defaults on a first ask). */
+  askReferences(id: string, count: number, questions?: string[]): Promise<BusinessReferences> {
+    return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/references`, {
+      count,
+      ...(questions ? { questions } : {}),
+    });
+  }
+
   cancelOfferLetter(id: string): Promise<BusinessOfferLetter> {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter/cancel`);
   }
@@ -379,6 +475,12 @@ export const getOfferLetter = controller.getOfferLetter.bind(controller);
 export const sendOfferLetter = controller.sendOfferLetter.bind(controller);
 export const cancelOfferLetter = controller.cancelOfferLetter.bind(controller);
 export const answerOfferLetter = controller.answerOfferLetter.bind(controller);
+export const getReferences = controller.getReferences.bind(controller);
+export const askReferences = controller.askReferences.bind(controller);
+export const addReferences = controller.addReferences.bind(controller);
+export const getReferee = controller.referee.bind(controller);
+export const answerReference = controller.answerReference.bind(controller);
+export const declineReference = controller.declineReference.bind(controller);
 export const listExternalApplications = controller.listExternal.bind(controller);
 export const analyseExternalApplications = controller.analyseExternal.bind(controller);
 export const retainExternalApplication = controller.retainExternal.bind(controller);

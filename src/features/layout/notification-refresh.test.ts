@@ -24,6 +24,12 @@ describe("refreshKeysFor", () => {
     expect(k).not.toContain(JSON.stringify(["business", "me"]));
   });
 
+  it("a referee's answer refreshes the cards' chips and the references dialog", () => {
+    const k = keys("REFERENCE_ANSWERED", { referenceId: "r1", applicationId: "a1", jobOfferId: "o1" });
+    expect(k).toContain(JSON.stringify(["external-applications"]));
+    expect(k).toContain(JSON.stringify(["references"]));
+  });
+
   it("without an offer id, it falls back to all the offers", () => {
     const k = keys("NEW_APPLICATION", { applicationId: "a1" });
     expect(k).toContain(JSON.stringify(["offers"]));

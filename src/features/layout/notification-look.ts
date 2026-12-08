@@ -25,6 +25,7 @@ import {
   IconUserFilled,
   IconUserMinus,
   IconUserPlus,
+  IconUsersGroup,
   type Icon,
 } from "@tabler/icons-react";
 
@@ -49,6 +50,7 @@ const LOOK: Record<string, Look> = {
   CANDIDATE_IDENTITY_RESULT: { icon: IconShieldCheckFilled, tone: CANDIDATE },
   // « Proposition d'emploi » answered, lapsed, or accepted on a full offer: the sentence says which.
   OFFER_LETTER_ANSWERED: { icon: IconFileCertificate, tone: CANDIDATE },
+  REFERENCE_ANSWERED: { icon: IconUsersGroup, tone: CANDIDATE },
   // « Rappel hebdomadaire »: candidates have waited more than a week for an answer.
   APPLICATIONS_WAITING: { icon: IconHourglassFilled, tone: CANDIDATE },
   APPLICATION_ACCEPTED: { icon: IconUserFilled, tone: GOOD },

@@ -163,6 +163,47 @@
         "EXPIRED": "Job offer expired",
         "CANCELLED": "Job offer cancelled"
       }
+    },
+    "references": {
+      "action": "Ask for references",
+      "view": "See references",
+      "title": "References",
+      "loadFailed": "The references couldn’t be loaded. Try again.",
+      "intro": "{name} gets an e-mail and names, from their application page, people who can speak about their work. Each one gets a short form.",
+      "howMany": "Number of references",
+      "count": "{count, plural, one {# reference} other {# references}}",
+      "ask": "Ask",
+      "askOneMore": "Ask for one more",
+      "asking": "Sending…",
+      "asked": "Request sent to {name}.",
+      "failed": "The request couldn’t be sent. Try again.",
+      "noneYet": "{count, plural, one {One reference asked} other {# references asked}}: {name} hasn’t named anyone yet.",
+      "progress": "{name} has named {named} of {asked}.",
+      "close": "Close",
+      "private": "Answers are for your team only: {name} doesn’t see them. They don’t change the Rabotka Score.",
+      "chip": "References {answered}/{asked}",
+      "state": {
+        "REQUESTED": "Waiting for an answer until {date}",
+        "ANSWERED": "Answered on {date}",
+        "DECLINED": "Couldn’t answer",
+        "EXPIRED": "Didn’t answer in time",
+        "CANCELLED": "Cancelled"
+      },
+      "rehire": {
+        "YES": "Would hire again",
+        "MAYBE": "Might hire again",
+        "NO": "Wouldn’t hire again"
+      },
+      "questions": {
+        "title": "Questions sent",
+        "rehire": "Would you work with {name} again? (Yes / Maybe / No)",
+        "always": "Always asked",
+        "label": "Question {n}",
+        "placeholder": "Your question",
+        "remove": "Remove this question",
+        "add": "Add a question",
+        "sent": "{count, plural, one {# question sent} other {# questions sent}}"
+      }
     }
   },
   "answerFile": {
