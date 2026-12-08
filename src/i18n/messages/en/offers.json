@@ -2,6 +2,7 @@
   "list": {
     "tabs": {
       "all": "All",
+      "pending": "To approve",
       "active": "Live",
       "filled": "Filled",
       "running": "In progress",
@@ -322,6 +323,43 @@
     "menuHint": "{count, plural, =0 {Create it, Rabotka suggests the questions} one {# question: view it, edit it} other {# questions: view them, edit them}}",
     "copyShort": "Reuse another test"
   },
+  "approval": {
+    "pendingTitle": "Awaiting approval",
+    "pendingBy": "Written by {name}. Candidates can't see it until an administrator approves it.",
+    "pendingText": "Candidates can't see it until an administrator approves it.",
+    "adminsTold": "The administrators have been told.",
+    "sentBackTitle": "To revise",
+    "sentBackText": "Sent back to the recruiter on {date}. Once edited, it can be sent for approval again; until then, candidates can't see it.",
+    "approve": "Approve the job",
+    "refuse": "Send back to the recruiter",
+    "edit": "Edit",
+    "submit": "Send for approval again",
+    "approved": "Job approved: it's live.",
+    "refused": "Job sent back to the recruiter.",
+    "submitted": "Job sent for approval again.",
+    "failed": "That didn't work. Try again.",
+    "refuseTitle": "Send back to the recruiter",
+    "refuseText": "The job stays hidden from candidates. The recruiter gets it with your message, edits it, then sends it back to you.",
+    "refuseTextBy": "The job stays hidden from candidates. {name} gets it with your message, edits it, then sends it back to you.",
+    "reason": "What to revise (optional)",
+    "reasonPlaceholder": "E.g. give the pay and the working hours."
+  },
+  "manager": {
+    "title": "Hiring manager",
+    "none": "None",
+    "hint": "Gets this job's e-mails along with the administrators. Without one, the whole team gets them.",
+    "saved": "{name} is now this job's hiring manager.",
+    "cleared": "No hiring manager: the whole team gets this job's e-mails.",
+    "failed": "The hiring manager couldn't be changed. Try again."
+  },
+  "audioAnswer": {
+    "listen": "Listen to the answer",
+    "loadFailed": "The answer couldn't be loaded. Try again.",
+    "transcript": "Transcript",
+    "pending": "Transcript on its way…",
+    "silent": "No speech detected",
+    "unavailable": "Transcript unavailable"
+  },
   "answerFile": {
     "photo": "Photo",
     "pdf": "PDF document",
@@ -339,6 +377,7 @@
     "deleted": "Job deleted. Waiting candidates have been told.",
     "deleteFailed": "The job could not be deleted.",
     "republished": "Job republished.",
+    "republishedForApproval": "Job sent for approval: it goes online as soon as an administrator approves it.",
     "republishFailed": "The job could not be republished.",
     "edit": "Edit",
     "finish": "Complete the job",
@@ -466,7 +505,8 @@
       "LONG_TEXT": "Long answer",
       "NUMBER": "Number",
       "DATE": "Date",
-      "FILE": "File"
+      "FILE": "File",
+      "VOICE": "Voice answer"
     },
     "hint": {
       "YES_NO": "The candidate answers yes or no.",
@@ -475,7 +515,8 @@
       "LONG_TEXT": "The candidate writes a text, like a cover letter (3,000 characters).",
       "NUMBER": "The candidate answers with a number, like their years of experience.",
       "DATE": "The candidate picks a date, like when they're available.",
-      "FILE": "The candidate attaches a document: a diploma, a letter, a certificate… (PDF, Word or photo, 10 MB)."
+      "FILE": "The candidate attaches a document: a diploma, a letter, a certificate… (PDF, Word or photo, 10 MB).",
+      "VOICE": "The candidate records themselves, 2 minutes at most; you listen to it and read its transcript."
     },
     "problem": {
       "tooShort": "The question is too short.",
@@ -819,6 +860,7 @@
   "new": {
     "linkedinFailed": "The job could not be posted on LinkedIn: try again from “Share”.",
     "published": "Job published. Matching candidates have been told.",
+    "sentForApproval": "Job sent for approval: it goes live as soon as an administrator approves it.",
     "failed": "The job could not be published.",
     "title": "New job",
     "intro": "Describe the role: matching candidates are told as soon as it's published.",

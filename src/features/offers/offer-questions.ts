@@ -10,9 +10,12 @@ export const MAX_STEPS = 4;
  * suggestions' words offers.questions.suggestions, in this order.
  */
 
-/** Kinds whose answer can set an application aside. */
+/**
+ * Kinds whose answer can set an application aside. Never a free answer, a
+ * file or a « Réponse vocale » (the server refuses it).
+ */
 export const CAN_KNOCK_OUT: QuestionKind[] = ["YES_NO", "CHOICE", "NUMBER", "DATE"];
-/** Kinds whose answers can be worth points: the same, a free answer cannot. */
+/** Kinds whose answers can be worth points: the same, a free answer, a file or a recording cannot. */
 export const CAN_SCORE: QuestionKind[] = CAN_KNOCK_OUT;
 
 /** Points as typed: a whole number from 0 to 10. */
@@ -109,13 +112,16 @@ export function cleanQuestions(questions: OfferQuestion[]): OfferQuestion[] {
   return questions
     .map((q) => {
       const options = q.kind === "CHOICE" ? [...new Set(q.options.map((o) => o.trim()).filter(Boolean))] : [];
-      const accepted = !q.knockout ? [] : q.kind === "CHOICE" ? q.accepted.filter((a) => options.includes(a)) : q.accepted.slice(0, 1);
+      // A free answer, a file or a recording never sets an application aside.
+      const knockout = q.knockout && CAN_KNOCK_OUT.includes(q.kind);
+      const accepted = !knockout ? [] : q.kind === "CHOICE" ? q.accepted.filter((a) => options.includes(a)) : q.accepted.slice(0, 1);
       return {
         ...q,
         label: q.label.trim(),
         options,
+        knockout,
         accepted,
-        required: q.knockout ? true : q.required,
+        required: knockout ? true : q.required,
         scoring: cleanScoring(q, options),
       };
     })

@@ -8,6 +8,7 @@ import {
   IconFileText,
   IconHash,
   IconListCheck,
+  IconMicrophone,
   IconPaperclip,
   IconPlus,
   IconTrash,
@@ -43,6 +44,7 @@ const KINDS: { kind: QuestionKind; icon: typeof IconCheck }[] = [
   { kind: "NUMBER", icon: IconHash },
   { kind: "DATE", icon: IconCalendar },
   { kind: "FILE", icon: IconPaperclip },
+  { kind: "VOICE", icon: IconMicrophone },
 ];
 const INPUT = "h-11 rounded-xl border-0 bg-card px-4 text-base shadow-none md:text-[15px]";
 
@@ -88,7 +90,7 @@ function Pill({ on, children, onClick }: Readonly<{ on: boolean; children: React
   );
 }
 
-/** The six kinds as tiles, the chosen one saying what the candidate will do. */
+/** The eight kinds as tiles, the chosen one saying what the candidate will do. */
 function KindPicker({ value, onChange }: Readonly<{ value: QuestionKind; onChange: (kind: QuestionKind) => void }>) {
   const t = useTranslations("offers.questionsField");
   const tq = useTranslations("offers.questions");

@@ -32,6 +32,8 @@ export const PAYMENT_SUFFIX: Record<PaymentFlow, string> = frLabels.paymentSuffi
 
 export const STATUS_CLASSNAME: Record<OfferStatus, string> = {
   DRAFT: "bg-page text-muted-foreground",
+  // Hidden from candidates until an Administrateur approves it.
+  PENDING_APPROVAL: "bg-chip-amber text-chip-amber-foreground",
   ACTIVE: "bg-chip-green text-chip-green-foreground",
   PARTIALLY_FILLED: "bg-chip-violet text-chip-violet-foreground",
   FILLED: "bg-chip-violet text-chip-violet-foreground",

@@ -31,6 +31,7 @@ import { appConfig } from "#/config";
 import { CareersShell, CompanyLogo } from "./careers-shell";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
+import { VoiceQuestionField } from "./voice-question-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -64,7 +65,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
   const [cv, setCv] = useState<File | null>(null);
   const [cvError, setCvError] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  // « Fichier » questions: the file picked for each (its name stands in `answers`).
+  // « Fichier » and « Réponse vocale » questions: the file picked or recorded for each (its name stands in `answers`).
   const [files, setFiles] = useState<Record<string, File>>({});
   const [consent, setConsent] = useState(false);
   // Optional, unticked: kept for other posts only if they say so.
@@ -221,24 +222,25 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               {cvError && <p className="text-destructive text-sm">{cvError}</p>}
             </div>
 
-            {questions.map((q) => (
-              q.kind === "FILE" ? (
-                <FileQuestionField
-                  key={q.id}
-                  question={q}
-                  file={files[q.id] ?? null}
-                  onChange={(file) => {
-                    const next = { ...files };
-                    if (file) next[q.id] = file;
-                    else delete next[q.id];
-                    setFiles(next);
-                    setAnswers({ ...answers, [q.id]: file?.name ?? "" });
-                  }}
-                />
+            {questions.map((q) => {
+              // A recording ends after the candidate may have typed elsewhere: from the latest state.
+              const attach = (file: File | null) => {
+                setFiles((prev) => {
+                  const next = { ...prev };
+                  if (file) next[q.id] = file;
+                  else delete next[q.id];
+                  return next;
+                });
+                setAnswers((prev) => ({ ...prev, [q.id]: file?.name ?? "" }));
+              };
+              return q.kind === "FILE" ? (
+                <FileQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
+              ) : q.kind === "VOICE" ? (
+                <VoiceQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
               ) : (
                 <QuestionField key={q.id} question={q} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
-              )
-            ))}
+              );
+            })}
 
             {/* Out of sight and of tab order: only a bot fills it. */}
             <input
@@ -306,13 +308,13 @@ function TextField({
 }
 
 /**
- * The answers as the server takes them: a « Fichier » answer is `file:<i>`,
- * its file the i-th of `answerFiles`, sent in the same request.
+ * The answers as the server takes them: a « Fichier » or « Réponse vocale »
+ * answer is `file:<i>`, its file the i-th of `answerFiles`, sent in the same request.
  */
 function withFiles(questions: CareersQuestion[], answers: Record<string, string>, files: Record<string, File>) {
   const answerFiles: File[] = [];
   const list = questions.flatMap((q) => {
-    if (q.kind === "FILE") {
+    if (q.kind === "FILE" || q.kind === "VOICE") {
       const file = files[q.id];
       if (!file) return [];
       answerFiles.push(file);

@@ -52,6 +52,28 @@
     "removeFile": "Remove this file",
     "attach": "Attach a file",
     "attachHint": "PDF, Word or photo, 10 MB at most",
+    "voice": {
+      "record": "Record my answer",
+      "recordHint": "2 minutes at most. Your browser will ask to use the microphone.",
+      "orPick": "Or attach a recording you already made",
+      "elapsed": "{time} / {max}",
+      "stop": "Stop",
+      "ready": "Your answer ({time}): listen to it before sending.",
+      "readyFile": "Your recording: listen to it before sending.",
+      "restart": "Record again",
+      "remove": "Remove this recording",
+      "fileName": "voice-answer",
+      "pick": "Attach a recording",
+      "pickHint": "Audio file, 2 minutes and 8 MB at most",
+      "unsupported": "This browser cannot record. On a phone, tap “Attach a recording” to record yourself, or open this page in Chrome or Safari.",
+      "problem": {
+        "denied": "The microphone isn't allowed. Allow it in your browser's settings and reload the page, or attach a recording made with your phone.",
+        "failed": "The recording couldn't start. Try again, or attach a recording.",
+        "empty": "Nothing was recorded. Try again.",
+        "tooBig": "This recording is over 8 MB.",
+        "tooLong": "This recording is over 2 minutes."
+      }
+    },
     "yes": "Yes",
     "no": "No",
     "choose": "Choose",

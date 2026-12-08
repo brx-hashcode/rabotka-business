@@ -119,6 +119,9 @@ import { BulkMessageDialog } from "#/features/messages/components/bulk-message-d
 import { OfferBoard } from "./offer-board";
 import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
+import { AudioAnswer } from "./audio-answer";
+import { HiringManagerCard, OfferApprovalBanner } from "./offer-approval";
+import { getOfferApproval, offerApprovalKey } from "#/lib/api/offer-approval-controller";
 import { OfferDescriptionCard } from "./offer-description-card";
 import { linkedinOffer } from "../linkedin-post";
 import { PublishedShareCard } from "./published-share-card";
@@ -150,6 +153,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const friendlyError = useFriendlyError();
   const queryClient = useQueryClient();
   const offer = useQuery({ queryKey: [...offersKey, id], queryFn: () => getOffer(id) });
+  // Its approval (« En attente de validation ») and its « Responsable du recrutement ».
+  const approval = useQuery({ queryKey: offerApprovalKey(id), queryFn: () => getOfferApproval(id), retry: false });
   const { data: business } = useQuery({ queryKey: myBusinessKey, queryFn: getMyBusiness });
   const { data: subscription } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   // An Évaluateur reads the offer; changing it is for those who hire.
@@ -244,10 +249,12 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
             ? scheduledIso(newDate, "")
             : null,
       ),
-    onSuccess: async () => {
+    onSuccess: async (res) => {
       await refresh();
       setRepublishing(false);
-      toast.success(t("republished"));
+      // A Recruteur's offer may go back to waiting for approval (item 13).
+      const waiting = (res as { status?: string } | null)?.status === "PENDING_APPROVAL";
+      toast.success(t(waiting ? "republishedForApproval" : "republished"));
     },
     onError: (err) => toast.error(friendlyError(err, t("republishFailed"))),
   });
@@ -277,6 +284,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         <p className="rounded-3xl bg-card p-6 text-muted-foreground">{friendlyError(offer.error, t("notFound"))}</p>
       ) : (
         <>
+          {approval.data?.pending && <OfferApprovalBanner offerId={o.id} approval={approval.data} />}
+
           <OfferHeader
             offer={o}
             category={categories.data?.find((c) => c.id === o.categoryId)?.name}
@@ -287,7 +296,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                 {business?.publicSlug && business.verificationStatus === "VERIFIED" && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED") && (
                   <ShareOfferMenu slug={business.publicSlug} offer={linkedinOffer(o, business.name, categories.data?.find((c) => c.id === o.categoryId)?.name)} />
                 )}
-                {hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED") && (
+                {/* Waiting for approval, it can be put right before it goes online. */}
+                {hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED" || o.status === "PENDING_APPROVAL") && (
                   <Link
                     href={`/espace/offres/${o.id}/modifier`}
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-medium text-sm text-white hover:bg-ink/90"
@@ -382,7 +392,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
             }
           />
 
-          {published && (
+          {/* Waiting for approval, nothing to share yet: the banner above says so. */}
+          {published && o.status !== "PENDING_APPROVAL" && (
             <PublishedShareCard
               slug={business?.publicSlug ?? null}
               offer={linkedinOffer(o, business?.name, categories.data?.find((c) => c.id === o.categoryId)?.name)}
@@ -421,6 +432,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
               )}
             >
               <DetailsCard offer={o} category={categories.data?.find((c) => c.id === o.categoryId)?.name} />
+              {approval.data && <HiringManagerCard offerId={o.id} approval={approval.data} />}
               <QuestionsCard offer={o} />
               <OfferDescriptionCard description={o.description} note={o.note} />
             </div>
@@ -1474,7 +1486,13 @@ function Answers({ answers }: Readonly<{ answers: NonNullable<OfferApplicant["an
                 <PointsChip points={x.points} max={x.maxPoints} />
               </dt>
               <dd className="font-medium">
-                {x.fileId ? <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} /> : <DescriptionText text={x.value} />}
+                {x.fileId && x.kind === "VOICE" ? (
+                  <AudioAnswer fileId={x.fileId} />
+                ) : x.fileId ? (
+                  <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} />
+                ) : (
+                  <DescriptionText text={x.value} />
+                )}
               </dd>
             </div>
           </div>
