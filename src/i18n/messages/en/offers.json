@@ -56,6 +56,8 @@
     "analysing": "Reading the CV",
     "unreadable": "This CV could not be read.",
     "forOffer": "For the job",
+    "alsoApplied": "Already applied to:",
+    "alsoAppliedHint": "Same e-mail or same number on another of your jobs. Nothing is merged: each application stays separate.",
     "knockedOut": "Doesn't meet a knock-out criterion",
     "analyse": "Analyse the CV",
     "ask": "Ask about the CV",

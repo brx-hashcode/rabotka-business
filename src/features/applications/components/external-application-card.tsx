@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconClipboardCheck, IconUsers, IconUsersGroup } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconHistory, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconClipboardCheck, IconUsers, IconUsersGroup } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import { DeleteImportedDialog, useCvBlock } from "#/features/offers/components/i
 import { AnswerFileLink } from "#/features/offers/components/answer-file-link";
 import type { CvAnalysis } from "#/lib/api/offer-controller";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
+import { INTL_LOCALE } from "#/i18n/config";
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { PointsChip } from "#/features/offers/components/points-chip";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
@@ -426,6 +427,8 @@ export function ExternalApplicationCard({
         </Link>
       )}
 
+      {a.alsoApplied && a.alsoApplied.length > 0 && <AlsoApplied offers={a.alsoApplied} />}
+
       {(a.email || a.phone) && (
         <div className="flex flex-col items-start gap-1 text-sm">
           {a.email && (
@@ -672,5 +675,33 @@ export function ExternalApplicationCard({
         )}
       </ActionDialog>
     </li>
+  );
+}
+
+/**
+ * « A déjà postulé à … »: the same e-mail or number on the business's other
+ * offers, careers page or imported CV. A notice; nothing is merged.
+ */
+function AlsoApplied({ offers }: { offers: NonNullable<ExternalApplication["alsoApplied"]> }) {
+  const t = useTranslations("offers.candidate");
+  const locale = useLocale() as keyof typeof INTL_LOCALE;
+  const when = (iso: string) =>
+    new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { month: "long", year: "numeric" });
+  return (
+    <p className="flex items-start gap-2 rounded-2xl bg-card p-3 text-xs leading-relaxed" title={t("alsoAppliedHint")}>
+      <IconHistory className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <span>
+        {t("alsoApplied")}{" "}
+        {offers.map((o, i) => (
+          <Fragment key={o.offerId}>
+            {i > 0 && ", "}
+            <Link href={`/espace/offres/${o.offerId}`} className="font-medium hover:underline">
+              {o.offerTitle}
+            </Link>{" "}
+            <span className="text-muted-foreground">({when(o.appliedAt)})</span>
+          </Fragment>
+        ))}
+      </span>
+    </p>
   );
 }

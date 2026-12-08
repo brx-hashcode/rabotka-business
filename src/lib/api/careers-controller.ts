@@ -123,6 +123,11 @@ export type ExternalApplication = {
   /** When the candidate withdrew it; absent from an older backend. */
   withdrawnAt?: string | null;
   offer: { id: string; title: string; status: string };
+  /**
+   * « A déjà postulé à … »: the same e-mail or number on the business's other
+   * offers, newest first, at most three. Absent from an older backend.
+   */
+  alsoApplied?: { offerId: string; offerTitle: string; appliedAt: string }[];
   /** « Vérifier l'identité »: the latest request's outcome; null when never asked, absent from an older backend. */
   identity?: CandidateIdentity | null;
   /** « Recommandé par … »: who among the staff brought them; absent from an older backend. */
