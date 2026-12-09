@@ -32,6 +32,7 @@ import { CareersShell, CompanyLogo } from "./careers-shell";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
 import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
+import { pastedShare, usePasted, type PasteHandlers } from "../pasted";
 import { VoiceQuestionField } from "./voice-question-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -71,6 +72,9 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
   const [answers, setAnswers] = useState<Record<string, string>>({});
   // « Fichier » and « Réponse vocale » questions: the file picked or recorded for each (its name stands in `answers`).
   const [files, setFiles] = useState<Record<string, File>>({});
+  // « Rédaction à vérifier », when on: which answers are pasted.
+  const pasted = usePasted();
+  const aiSignals = page?.offer.aiSignals === true;
   const [consent, setConsent] = useState(false);
   // Optional, unticked: kept for other posts only if they say so.
   const [keep, setKeep] = useState(false);
@@ -109,7 +113,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
         website: trap,
         source: sentFrom(sourceParam),
         poolConsent: keep,
-        ...withFiles(questions, answers, files),
+        ...withFiles(questions, answers, files, aiSignals ? pasted.counts : undefined),
       }),
     // Remembered in this tab, so a refresh or « back » shows the confirmation
     // again rather than an empty form that invites a second application.
@@ -238,6 +242,12 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               {cvError && <p className="text-destructive text-sm">{cvError}</p>}
             </div>
 
+            {aiSignals && (
+              <p className="rounded-xl bg-page px-4 py-3 text-foreground/80 text-sm leading-relaxed">
+                {t("apply.ownWords", { company: page.company.name })}
+              </p>
+            )}
+
             {questions.map((q) => {
               // A recording ends after the candidate may have typed elsewhere: from the latest state.
               const attach = (file: File | null) => {
@@ -254,7 +264,16 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               ) : q.kind === "VOICE" ? (
                 <VoiceQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
               ) : (
-                <QuestionField key={q.id} question={q} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
+                <QuestionField
+                  key={q.id}
+                  question={q}
+                  value={answers[q.id] ?? ""}
+                  onChange={(v) => {
+                    setAnswers({ ...answers, [q.id]: v });
+                    pasted.changed(q.id, v);
+                  }}
+                  pasteHandlers={pasted.handlers(q.id)}
+                />
               );
             })}
 
@@ -334,7 +353,12 @@ function TextField({
  * The answers as the server takes them: a « Fichier » or « Réponse vocale »
  * answer is `file:<i>`, its file the i-th of `answerFiles`, sent in the same request.
  */
-function withFiles(questions: CareersQuestion[], answers: Record<string, string>, files: Record<string, File>) {
+function withFiles(
+  questions: CareersQuestion[],
+  answers: Record<string, string>,
+  files: Record<string, File>,
+  pasted?: Record<string, number>,
+) {
   const answerFiles: File[] = [];
   const list = questions.flatMap((q) => {
     if (q.kind === "FILE" || q.kind === "VOICE") {
@@ -343,7 +367,10 @@ function withFiles(questions: CareersQuestion[], answers: Record<string, string>
       answerFiles.push(file);
       return [{ questionId: q.id, value: `file:${answerFiles.length - 1}` }];
     }
-    return answers[q.id]?.trim() ? [{ questionId: q.id, value: answers[q.id].trim() }] : [];
+    const value = answers[q.id]?.trim();
+    if (!value) return [];
+    const typing = pasted && (q.kind === "SHORT_TEXT" || q.kind === "LONG_TEXT") ? { pasted: pastedShare(pasted[q.id] ?? 0, value) } : undefined;
+    return [{ questionId: q.id, value, ...(typing && { typing }) }];
   });
   return { answers: list, answerFiles };
 }
@@ -412,7 +439,8 @@ function QuestionField({
   question: q,
   value,
   onChange,
-}: Readonly<{ question: CareersQuestion; value: string; onChange: (v: string) => void }>) {
+  pasteHandlers,
+}: Readonly<{ question: CareersQuestion; value: string; onChange: (v: string) => void; pasteHandlers: PasteHandlers }>) {
   const t = useTranslations("careers.apply");
   const locale = useLocale() as Locale;
   const title = (
@@ -471,6 +499,7 @@ function QuestionField({
       <div className="space-y-1.5">
         {title}
         <Textarea
+          {...pasteHandlers}
           value={value}
           maxLength={3000}
           rows={7}
@@ -486,6 +515,7 @@ function QuestionField({
     <div className="space-y-1.5">
       {title}
       <Input
+        {...pasteHandlers}
         value={value}
         type={q.kind === "NUMBER" ? "number" : q.kind === "DATE" ? "date" : "text"}
         inputMode={q.kind === "NUMBER" ? "decimal" : undefined}

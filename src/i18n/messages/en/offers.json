@@ -31,6 +31,18 @@
     "retained": "{count, plural, one {# hired} other {# hired}}"
   },
   "candidate": {
+    "signals": {
+      "chip": "Writing to check",
+      "chipHint": "Hints to check, not proof. The score ignores them.",
+      "see": "See details",
+      "pasted": "{percent}% of this answer was pasted.",
+      "similar": "Almost identical to {name}'s answer.",
+      "answerAi": "May have been written with AI:",
+      "cv": "CV",
+      "cvAi": "May have been written with AI:",
+      "quote": "“{quote}”",
+      "note": "These are hints, not proof: the candidate may have prepared the text elsewhere. The score ignores them; bring it up at the interview."
+    },
     "strengths": "Strengths",
     "gaps": "Points to check",
     "analysisAndAnswers": "Analysis and answers",

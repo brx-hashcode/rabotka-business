@@ -31,6 +31,18 @@
     "retained": "{count, plural, one {# retenu} other {# retenus}}"
   },
   "candidate": {
+    "signals": {
+      "chip": "Rédaction à vérifier",
+      "chipHint": "Des indices à vérifier, pas une preuve. Le score n'en tient pas compte.",
+      "see": "Voir le détail",
+      "pasted": "Réponse collée à {percent} %.",
+      "similar": "Presque identique à la réponse de {name}.",
+      "answerAi": "Peut-être rédigée avec une IA :",
+      "cv": "CV",
+      "cvAi": "Peut-être rédigé avec une IA :",
+      "quote": "« {quote} »",
+      "note": "Ce sont des indices, pas une preuve : le candidat a pu préparer son texte ailleurs. Le score n'en tient pas compte ; parlez-en en entretien."
+    },
     "strengths": "Points forts",
     "gaps": "Points à vérifier",
     "analysisAndAnswers": "Analyse et réponses",

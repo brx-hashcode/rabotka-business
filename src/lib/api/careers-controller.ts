@@ -54,6 +54,8 @@ export type CareersOffer = CareersOfferSummary & {
   questions: CareersQuestion[];
   /** The language the offer is written in: its pages speak it. Absent from an older backend. */
   language?: "fr" | "en";
+  /** « Rédaction à vérifier » is on: the form says so, and notes which answers are pasted. */
+  aiSignals?: boolean;
 };
 
 export type ApplyInput = {
@@ -64,7 +66,7 @@ export type ApplyInput = {
   cv: File;
   website: string;
   source: string;
-  answers: { questionId: string; value: string }[];
+  answers: { questionId: string; value: string; typing?: { pasted: number } }[];
   /** « Garder ma candidature pour d'autres postes »: an opt-in. */
   poolConsent?: boolean;
   /** « Fichier » and « Réponse vocale » answers: an answer `file:<i>` is the i-th of these. */
@@ -141,6 +143,28 @@ export type ExternalApplication = {
   analysis: CvAnalysis | null;
   /** Queued or being read, though no analysis shows yet: its score is on its way. */
   analysisQueued?: boolean;
+  /**
+   * « Rédaction à vérifier »: hints that the answers or the CV are not the
+   * candidate's own words. Never scored; null when none, absent from an
+   * older backend.
+   */
+  signals?: WritingSignals | null;
+};
+
+/** Why a text may be an AI's: its own words, and what they show. */
+export type AiReason = { quote: string; why: string };
+
+export type WritingSignals = {
+  answers: {
+    label: string;
+    /** Share pasted, out of 100; null when typed, or not worth saying. */
+    pasted: number | null;
+    /** Candidates of the offer who gave nearly the same answer. */
+    similarTo: { applicationId: string; name: string; percent: number }[];
+    /** Null when it does not read as an AI's. */
+    ai: AiReason[] | null;
+  }[];
+  cv: AiReason[] | null;
 };
 
 /** The business only ever learns one of these: never the data nor the reason. */
