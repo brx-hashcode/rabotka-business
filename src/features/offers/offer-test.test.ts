@@ -67,6 +67,11 @@ describe("offer test drafts", () => {
     const between = (a: string, b: string) => `${a} à ${b}`;
     expect(rightAnswerText(choice, "Oui", "Non", between)).toBe("Donner l'alerte");
     expect(rightAnswerText({ kind: "NUMBER", label: "?", min: 10, max: 12, points: 1 }, "Oui", "Non", between)).toBe("10 à 12");
+    const fr = new Intl.NumberFormat("fr-FR").format;
+    expect(rightAnswerText({ kind: "NUMBER", label: "?", min: 10_000_000, max: 10_000_000, points: 1 }, "Oui", "Non", between, fr)).toBe(
+      fr(10_000_000),
+    );
+    expect(fr(10_000_000).replace(/\D/g, "")).toBe("10000000");
     expect(answerText(choice, "2", "Oui", "Non")).toBe("Continuer");
     expect(answerText({ kind: "YES_NO", label: "?", correct: "yes", points: 1 }, "no", "Oui", "Non")).toBe("Non");
     expect(answerText(choice, null, "Oui", "Non")).toBeNull();
