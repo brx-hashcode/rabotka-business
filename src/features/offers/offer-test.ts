@@ -146,3 +146,15 @@ export function answerText(q: TestQuestion, answer: string | null, yes: string, 
   if (q.kind === "YES_NO") return answer === "yes" ? yes : answer === "no" ? no : null;
   return answer;
 }
+
+/**
+ * What the team reads under a handed-in test's score: why it ended when it
+ * was not handed in by the candidate, and how often they left the page.
+ */
+export function attemptNotes(endReason: "SUBMITTED" | "TIME_UP" | "LEFT_PAGE" | null, leftCount: number): ("LEFT_PAGE" | "TIME_UP" | "left")[] {
+  const notes: ("LEFT_PAGE" | "TIME_UP" | "left")[] = [];
+  if (endReason === "LEFT_PAGE") return ["LEFT_PAGE"];
+  if (endReason === "TIME_UP") notes.push("TIME_UP");
+  if (leftCount > 0) notes.push("left");
+  return notes;
+}

@@ -4,16 +4,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconArrowLeft, IconCircleCheck, IconClockHour4, IconClockX, IconLock } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowLeft, IconCircleCheck, IconClockHour4, IconClockX, IconLock } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 
 import { BusinessLockup } from "#/components/business-lockup";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/components/ui/dialog";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { friendlyError } from "#/lib/api/friendly-error";
 import {
   candidateTestKey,
   getCandidateTest,
+  leaveCandidateTest,
   saveCandidateTest,
   startCandidateTest,
   submitCandidateTest,
@@ -23,15 +25,16 @@ import {
 import { useWhyNot } from "#/lib/use-why-not";
 import { cn, getInitials } from "#/lib/utils";
 
-import { LOW_TIME_MS, remainingText, unanswered } from "../test-timer";
+import { leaveWarning, LOW_TIME_MS, remainingText, unanswered } from "../test-timer";
 
 const SAVE_DELAY_MS = 800;
 
 /**
  * « Test pratique », from the candidate's status page. Before « Commencer »:
  * how many questions and how long. Once started: the questions, saved as
- * they go, and the time left; it keeps running if they leave. Then: thanks,
- * never the score.
+ * they go, and the time left. Leaving the page (tab, app, reload) counts: the
+ * first time is a warning, the second ends the test. Then: thanks, never the
+ * score.
  */
 export function TestPage({ token, initial }: Readonly<{ token: string; initial: CandidateTestView | null | undefined }>) {
   const t = useTranslations("careers.test");
@@ -43,6 +46,8 @@ export function TestPage({ token, initial }: Readonly<{ token: string; initial: 
     retry: false,
     // Answers are saved as typed: a refetch must not wipe what is on screen.
     refetchOnWindowFocus: false,
+    // A reload counts as leaving: what the server just read may predate it.
+    refetchOnMount: "always",
   });
   const view = query.data;
   const back = `/careers/status/${encodeURIComponent(token)}`;
@@ -72,10 +77,13 @@ export function TestPage({ token, initial }: Readonly<{ token: string; initial: 
             {(view.state === "DONE" || view.state === "CLOSED") && <Ended view={view} />}
           </>
         )}
-        <Link href={back} className="flex items-center justify-center gap-1.5 pt-2 text-muted-foreground text-sm hover:text-foreground">
-          <IconArrowLeft className="size-4" />
-          {t("back")}
-        </Link>
+        {/* Not while taking it: going back counts as leaving. */}
+        {view?.state !== "STARTED" && (
+          <Link href={back} className="flex items-center justify-center gap-1.5 pt-2 text-muted-foreground text-sm hover:text-foreground">
+            <IconArrowLeft className="size-4" />
+            {t("back")}
+          </Link>
+        )}
         <p className="flex items-center justify-center gap-1.5 text-center text-muted-foreground text-xs">
           <IconLock className="size-3.5 shrink-0" />
           {t("private")}
@@ -113,6 +121,7 @@ function Intro({ token, view }: Readonly<{ token: string; view: CandidateTestVie
   });
   const day = new Date(view.expiresAt).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long" });
   const rules = [
+    t("rules.stayOnPage"),
     t("rules.count", { count: view.questionCount }),
     view.timeLimitMinutes ? t("rules.time", { minutes: view.timeLimitMinutes }) : t("rules.noTime"),
     t("rules.saved"),
@@ -162,6 +171,13 @@ function Running({
   const [confirming, setConfirming] = useState(false);
   const [left, setLeft] = useState<number | null>(() => (view.deadlineAt ? new Date(view.deadlineAt).getTime() - Date.now() : null));
   const dirty = useRef(false);
+  // The departures already read in the warning (a reload counts as one too).
+  const [seen, setSeen] = useState(0);
+  // The answers as they are now, for the message sent as the page hides.
+  const latest = useRef(answers);
+  useEffect(() => {
+    latest.current = answers;
+  }, [answers]);
 
   const save = useMutation({ mutationFn: (a: string[]) => saveCandidateTest(token, a) });
   const submit = useMutation({
@@ -198,18 +214,71 @@ function Running({
     return () => clearInterval(id);
   }, [view.deadlineAt, token, answers, queryClient]);
 
+  // Handing in: hiding the page meanwhile is not leaving the test.
+  const handingIn = useRef(false);
+  useEffect(() => {
+    handingIn.current = submit.isPending;
+  }, [submit.isPending]);
+
+  // Leaving the page: told to the server as it hides (answers kept); on
+  // return, the page as the server now sees it — warned, or ended. Going to
+  // another of our pages (the browser's « back ») hides nothing, so it is
+  // read from the address as this one goes.
+  useEffect(() => {
+    const path = window.location.pathname;
+    let sent: Promise<unknown> | null = null;
+    const leave = () => {
+      if (handingIn.current) return;
+      sent ??= leaveCandidateTest(token, latest.current)
+        .then((next) => queryClient.setQueryData(candidateTestKey(token), next))
+        .catch(() => undefined);
+    };
+    const onChange = () => {
+      if (document.visibilityState === "hidden") {
+        leave();
+        return;
+      }
+      const after = sent ?? Promise.resolve();
+      sent = null;
+      void after.then(() => queryClient.invalidateQueries({ queryKey: candidateTestKey(token) }));
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onChange);
+      if (window.location.pathname !== path) leave();
+    };
+  }, [token, queryClient]);
+
   const set = (i: number, value: string) => {
     dirty.current = true;
     setAnswers((all) => all.map((a, j) => (j === i ? value : a)));
   };
   const blank = unanswered(answers);
   const low = left !== null && left <= LOW_TIME_MS;
+  const warned = view.leftCount > 0;
 
   return (
     <>
+      <Dialog open={leaveWarning(view.leftCount, view.leaveLimit, seen)} onOpenChange={(open) => !open && setSeen(view.leftCount)}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md gap-4 rounded-3xl border-0 bg-card p-6 shadow-soft sm:p-7">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-chip-amber text-chip-amber-foreground">
+            <IconAlertTriangle className="size-5" />
+          </span>
+          <DialogTitle className="font-semibold text-xl">{t("leftTitle")}</DialogTitle>
+          <DialogDescription className="text-muted-foreground text-sm leading-relaxed">{t("left")}</DialogDescription>
+          <button
+            type="button"
+            onClick={() => setSeen(view.leftCount)}
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-ink font-medium text-sm text-white hover:bg-ink/90"
+          >
+            {t("leftOk")}
+          </button>
+        </DialogContent>
+      </Dialog>
       <div className="sticky top-3 z-10 flex items-center justify-between gap-3 rounded-2xl bg-card/95 px-4 py-3 shadow-soft backdrop-blur">
         <span className="text-muted-foreground text-xs">
           {save.isPending ? t("saving") : save.isSuccess ? t("saved") : t("answered", { done: answers.length - blank, total: answers.length })}
+          {warned && <span className="block text-chip-amber-foreground">{t("leftOnce")}</span>}
         </span>
         {left !== null ? (
           <span
@@ -310,20 +379,23 @@ function Running({
 function Ended({ view }: Readonly<{ view: CandidateTestView }>) {
   const t = useTranslations("careers.test");
   const done = view.state === "DONE";
-  const Icon = done ? IconCircleCheck : IconClockX;
+  const leftPage = view.endedBy === "LEFT_PAGE";
+  const Icon = leftPage ? IconAlertTriangle : done ? IconCircleCheck : IconClockX;
   return (
     <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
       <span
         className={cn(
           "flex size-11 shrink-0 items-center justify-center rounded-2xl",
-          done ? "bg-chip-green text-chip-green-foreground" : "bg-page text-muted-foreground",
+          leftPage ? "bg-chip-amber text-chip-amber-foreground" : done ? "bg-chip-green text-chip-green-foreground" : "bg-page text-muted-foreground",
         )}
       >
         <Icon className="size-5" />
       </span>
       <div className="min-w-0 space-y-1">
-        <p className="font-semibold">{done ? t("doneTitle") : t("closedTitle")}</p>
-        <p className="text-muted-foreground text-sm leading-relaxed">{done ? t("done", { business: view.business.name }) : t("closed")}</p>
+        <p className="font-semibold">{leftPage ? t("leftEndedTitle") : done ? t("doneTitle") : t("closedTitle")}</p>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          {leftPage ? t("leftEnded", { business: view.business.name }) : done ? t("done", { business: view.business.name }) : t("closed")}
+        </p>
       </div>
     </section>
   );

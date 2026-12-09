@@ -233,6 +233,11 @@
         "CANCELLED": "Cancelled: the application has ended.",
         "SUBMITTED": "Handed in on {date}."
       },
+      "ended": {
+        "LEFT_PAGE": "Ended: the candidate left the page twice. Their saved answers are graded.",
+        "TIME_UP": "Time ran out: their saved answers are graded.",
+        "left": "{count, plural, one {Left the page once during the test.} other {Left the page # times during the test.}}"
+      },
       "points": "{points} points out of {max}",
       "handedIn": "Handed in on {date}",
       "right": "Right answer",
@@ -273,7 +278,7 @@
     "copy": "Reuse another job’s test",
     "copied": "Questions taken from “{title}”: save to keep them.",
     "timeLabel": "Time limit",
-    "timeHint": "Counted from when the candidate starts. If they leave the page, the time keeps running and their saved answers are graded.",
+    "timeHint": "Counted from when the candidate starts. They must stay on the page: the first time they leave it, they are warned; the second time, the test ends and their saved answers are graded.",
     "add": "Add a question",
     "full": "{max} questions at most.",
     "total": "Total: {points} points.",

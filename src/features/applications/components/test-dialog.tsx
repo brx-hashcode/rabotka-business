@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/components/ui/dialog";
 import { TestQuestionsEditor, useTestForm, useTestProblem } from "#/features/offers/components/offer-test-card";
-import { answerText, rightAnswerText } from "#/features/offers/offer-test";
+import { answerText, attemptNotes, rightAnswerText } from "#/features/offers/offer-test";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { externalApplicationsKey } from "#/lib/api/careers-controller";
@@ -197,7 +197,12 @@ function Attempt({ attempt: a }: Readonly<{ attempt: BusinessTestAttempt }>) {
   const number = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 6 }).format;
   if (a.status !== "SUBMITTED" || a.score === null) {
     const date = a.status === "STARTED" && a.startedAt ? day(a.startedAt) : day(a.status === "SENT" ? a.expiresAt : a.sentAt);
-    return <p className="rounded-2xl bg-page p-3.5 text-sm leading-relaxed">{t(`state.${a.status}`, { date })}</p>;
+    return (
+      <p className="rounded-2xl bg-page p-3.5 text-sm leading-relaxed">
+        {t(`state.${a.status}`, { date })}
+        {a.status === "STARTED" && a.leftCount > 0 && ` ${t("ended.left", { count: a.leftCount })}`}
+      </p>
+    );
   }
   return (
     <section className="space-y-3">
@@ -211,6 +216,17 @@ function Attempt({ attempt: a }: Readonly<{ attempt: BusinessTestAttempt }>) {
         </div>
         <p className="text-right text-muted-foreground text-xs">{a.submittedAt && t("handedIn", { date: day(a.submittedAt) })}</p>
       </div>
+      {attemptNotes(a.endReason, a.leftCount).map((note) => (
+        <p
+          key={note}
+          className={cn(
+            "rounded-2xl p-3.5 text-sm leading-relaxed",
+            note === "LEFT_PAGE" ? "bg-chip-amber text-chip-amber-foreground" : "bg-page",
+          )}
+        >
+          {t(`ended.${note}`, { count: a.leftCount })}
+        </p>
+      ))}
       <ol className="space-y-2">
         {(a.rows ?? []).map((r, i) => {
           const theirs = answerText(r.question, r.answer, tc("yes"), tc("no"));

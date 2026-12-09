@@ -233,6 +233,11 @@
         "CANCELLED": "Annulé : la candidature n’est plus en cours.",
         "SUBMITTED": "Rendu le {date}."
       },
+      "ended": {
+        "LEFT_PAGE": "Terminé : le candidat a quitté la page deux fois. Ses réponses enregistrées sont notées.",
+        "TIME_UP": "Temps écoulé : ses réponses enregistrées sont notées.",
+        "left": "{count, plural, one {A quitté la page une fois pendant le test.} other {A quitté la page # fois pendant le test.}}"
+      },
       "points": "{points} points sur {max}",
       "handedIn": "Rendu le {date}",
       "right": "Bonne réponse",
@@ -273,7 +278,7 @@
     "copy": "Reprendre le test d’une autre offre",
     "copied": "Questions reprises de « {title} » : enregistrez pour les garder.",
     "timeLabel": "Durée du test",
-    "timeHint": "Comptée dès que le candidat commence. S’il quitte la page, le temps continue et ses réponses enregistrées sont notées.",
+    "timeHint": "Comptée dès que le candidat commence. Il doit rester sur la page : la première fois qu’il la quitte, il est averti ; la deuxième, le test se termine et ses réponses enregistrées sont notées.",
     "add": "Ajouter une question",
     "full": "{max} questions au plus.",
     "total": "Total : {points} points.",
