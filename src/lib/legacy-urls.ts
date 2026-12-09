@@ -60,6 +60,8 @@ const VALUES: Record<string, Record<string, string>> = {
   view: { liste: "list", tableau: "board", calendrier: "calendar" },
   // The interviews calendar's span, or what a subscription notice is about.
   period: { mois: "month", semaine: "week", formules: "plans", actuelle: "current" },
+  // Where a candidate came from (job alert e-mails sent `?source=alerte`).
+  source: { alerte: "alert", carrieres: "careers", cooptation: "referral" },
 };
 
 /** The space's action words; any other segment (an id) is kept. */

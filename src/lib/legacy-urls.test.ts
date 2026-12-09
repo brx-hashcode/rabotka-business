@@ -63,6 +63,8 @@ describe("englishUrl", () => {
     expect(url("/espace/abonnement", "periode=actuelle")).toBe("/app/subscription?period=current");
     expect(url("/espace/entretiens", "entretien=i1")).toBe("/app/interviews?interview=i1");
     expect(url("/carrieres/akieni", "alertes=1")).toBe("/careers/akieni?alerts=1");
+    expect(url("/carrieres/akieni/OF-1", "source=alerte")).toBe("/careers/akieni/OF-1?source=alert");
+    expect(url("/careers/akieni/OF-1", "source=alerte")).toBe("/careers/akieni/OF-1?source=alert");
     expect(url("/app/jobs", "onglet=draft")).toBe("/app/jobs?tab=draft");
   });
 

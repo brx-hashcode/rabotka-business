@@ -20,7 +20,7 @@ const MAX_SLICES = 5;
  */
 const KNOWN_SLOT: Record<string, number> = {
   direct: 1,
-  carrieres: 2,
+  careers: 2,
   "import-device": 3,
   "import-gmail": 4,
   agent: 5,

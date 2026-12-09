@@ -27,8 +27,11 @@ describe("sourceLabel", () => {
   it("says it in words, even for a site it does not know", () => {
     expect(sourceLabel("qr", labelsIn("fr"))).toBe("Affiche (QR code)");
     expect(sourceLabel("qr", labelsIn("en"))).toBe("Poster (QR code)");
+    expect(sourceLabel("referral", labelsIn("fr"))).toBe("Cooptation");
+    expect(sourceLabel("referral", labelsIn("en"))).toBe("Staff referral");
+    expect(sourceLabel("alert", labelsIn("fr"))).toBe("Alerte e-mail");
+    // A key stored before 2026-12-09, until the migration has run.
     expect(sourceLabel("cooptation", labelsIn("fr"))).toBe("Cooptation");
-    expect(sourceLabel("cooptation", labelsIn("en"))).toBe("Staff referral");
     expect(sourceLabel("emploicg", labelsIn("fr"))).toBe("Emploicg");
   });
 });

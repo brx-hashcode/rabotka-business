@@ -59,11 +59,11 @@
   },
   "source": {
     "agent": "Agents Rabotka",
-    "carrieres": "Page carrières",
-    "cooptation": "Cooptation",
+    "careers": "Page carrières",
+    "referral": "Cooptation",
     "direct": "Lien direct",
     "qr": "Affiche (QR code)",
-    "alerte": "Alerte e-mail",
+    "alert": "Alerte e-mail",
     "site": "Votre site web",
     "importDevice": "Import (ordinateur)",
     "importGmail": "Import (messagerie)"
