@@ -1,38 +1,38 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconCalendarEvent, IconCheck, IconClock, IconExternalLink, IconX } from "@tabler/icons-react";
 
 import { BusinessLockup } from "#/components/business-lockup";
 import { Bone } from "#/components/page-skeletons";
 import { Textarea } from "#/components/ui/textarea";
-import { friendlyError } from "#/lib/api/friendly-error";
+import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { answerInvitation, getInvitation } from "#/lib/api/interview-controller";
 import type { InterviewAnswer, InterviewInvitation } from "#/lib/api/types";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
+import { PracticeCard } from "../practice/practice-card";
+import { whenParts } from "../when";
 import { MODES } from "./interview-bits";
 
-const longWhen = (iso: string) => {
-  const d = new Date(iso);
-  const day = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
-};
-
-const ANSWERED: Partial<Record<InterviewInvitation["status"], { title: string; text: string }>> = {
-  CONFIRMED: { title: "Présence confirmée", text: "Le recruteur est prévenu. À bientôt !" },
-  DECLINED: { title: "Entretien décliné", text: "Le recruteur est prévenu. Merci de votre réponse." },
-  RESCHEDULE_REQUESTED: { title: "Autre moment demandé", text: "Le recruteur est prévenu et revient vers vous par e-mail." },
-  CANCELLED: { title: "Entretien annulé", text: "Le recruteur a annulé cet entretien." },
-};
+/** The answers the page says back; PENDING has none. */
+const ANSWERED = ["CONFIRMED", "DECLINED", "RESCHEDULE_REQUESTED", "CANCELLED"] as const;
+type Answered = (typeof ANSWERED)[number];
+const isAnswered = (status: InterviewInvitation["status"] | undefined): status is Answered =>
+  (ANSWERED as readonly string[]).includes(status ?? "");
 
 /**
  * The candidate's side of an interview, behind the private link of the
  * invitation e-mail: when, how, where, and three answers. No account needed.
  */
 export function InvitationPage({ token }: Readonly<{ token: string }>) {
+  const t = useTranslations("interviewInvite");
+  const locale = useLocale();
+  const friendlyError = useFriendlyError();
   const whyNot = useWhyNot();
+  const longWhen = (iso: string) => t("when", whenParts(iso, locale));
   const queryClient = useQueryClient();
   const key = ["invitation", token];
   const query = useQuery({ queryKey: key, queryFn: () => getInvitation(token), retry: false });
@@ -52,9 +52,10 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
   const i = query.data;
   const options = i?.options ?? [];
   const choosing = options.length > 0;
-  const confirmLabel = choosing ? "Je choisis ce créneau" : "Je serai présent";
+  const confirmLabel = choosing ? t("confirmSlot") : t("confirm");
   const Mode = MODES.find((m) => m.key === i?.mode)?.icon ?? IconCalendarEvent;
-  const done = i ? ANSWERED[i.status] : undefined;
+  const answered = isAnswered(i?.status) ? i.status : null;
+  const done = answered ? { title: t(`answered.${answered}.title`), text: t(`answered.${answered}.text`) } : undefined;
 
   return (
     <main className="min-h-svh bg-page px-4 py-8 sm:py-14">
@@ -72,9 +73,9 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
             </div>
           ) : !i ? (
             <div className="space-y-2 text-center">
-              <h1 className="font-semibold text-lg">Invitation introuvable</h1>
+              <h1 className="font-semibold text-lg">{t("notFoundTitle")}</h1>
               <p className="text-muted-foreground text-sm">
-                {friendlyError(query.error, "Ce lien n'est plus valable : l'entretien a peut-être été déplacé. Utilisez le dernier e-mail reçu.")}
+                {friendlyError(query.error, t("notFoundText"))}
               </p>
             </div>
           ) : (
@@ -90,7 +91,7 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="text-muted-foreground text-sm">{i.businessName} vous invite à un entretien</p>
+                  <p className="text-muted-foreground text-sm">{t("invites", { business: i.businessName })}</p>
                   <h1 className="font-semibold text-xl leading-snug">{i.jobTitle}</h1>
                 </div>
               </div>
@@ -99,31 +100,31 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                 <div className="flex gap-3">
                   <IconCalendarEvent className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <dd className="font-medium">
-                    {choosing ? `${options.length} créneaux au choix : choisissez celui qui vous convient` : longWhen(i.startsAt)}
+                    {choosing ? t("slotsToChoose", { count: options.length }) : longWhen(i.startsAt)}
                   </dd>
                 </div>
                 <div className="flex gap-3">
                   <IconClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  <dd>{i.durationMinutes} minutes</dd>
+                  <dd>{t("minutes", { count: i.durationMinutes })}</dd>
                 </div>
                 <div className="flex gap-3">
                   <Mode className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <dd className="min-w-0">
                     {i.mode === "VIDEO" && i.location ? (
                       <a href={i.location} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline underline-offset-2">
-                        Rejoindre la visio <IconExternalLink className="size-3.5" />
+                        {t("joinVideo")} <IconExternalLink className="size-3.5" />
                       </a>
                     ) : i.mode === "PHONE" ? (
-                      i.location ? `Par téléphone : appelez le ${i.location}` : "Par téléphone : le recruteur vous appelle"
+                      i.location ? t("phoneCall", { number: i.location }) : t("phoneCalled")
                     ) : (
-                      <span className="break-words">En personne : {i.location}</span>
+                      <span className="break-words">{t("inPerson", { place: i.location ?? "" })}</span>
                     )}
                   </dd>
                 </div>
               </dl>
 
               {choosing && !i.past && i.status !== "CANCELLED" && (
-                <div role="radiogroup" aria-label="Créneaux proposés" className="space-y-2">
+                <div role="radiogroup" aria-label={t("slotsLabel")} className="space-y-2">
                   {options.map((o) => {
                     const on = (picked ?? options[0]?.id) === o.id;
                     return (
@@ -168,13 +169,13 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                     <p className="text-sm">{done.text}</p>
                     {i.status !== "CANCELLED" && !i.past && (
                       <button type="button" onClick={() => setOther(true)} className="pt-1 font-medium text-sm underline underline-offset-2">
-                        Changer ma réponse
+                        {t("changeAnswer")}
                       </button>
                     )}
                   </div>
                 </div>
               ) : i.past ? (
-                <p className="rounded-2xl bg-page p-4 text-muted-foreground text-sm">Cet entretien est passé.</p>
+                <p className="rounded-2xl bg-page p-4 text-muted-foreground text-sm">{t("past")}</p>
               ) : null}
 
               {!i.past && i.status !== "CANCELLED" && (!done || other) && (
@@ -186,12 +187,12 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                         onChange={(e) => setNote(e.target.value)}
                         rows={3}
                         maxLength={1000}
-                        placeholder="Les jours et heures qui vous conviennent, ou votre message au recruteur"
+                        placeholder={t("notePlaceholder")}
                         className="rounded-xl border-0 bg-page px-4 py-3 text-base shadow-none"
                       />
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setOther(false)} className="h-12 flex-1 rounded-full bg-page font-medium hover:bg-page/70">
-                          Retour
+                          {t("back")}
                         </button>
                         <button
                           type="button"
@@ -200,7 +201,7 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                           onClick={() => answer.mutate("RESCHEDULE_REQUESTED")}
                           className="h-12 flex-[2] rounded-full bg-ink font-medium text-white hover:bg-ink/90 disabled:opacity-40"
                         >
-                          Proposer un autre moment
+                          {t("proposeOther")}
                         </button>
                       </div>
                       {done && (
@@ -209,7 +210,7 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                             {confirmLabel}
                           </button>
                           <button type="button" disabled={answer.isPending} title={whyNot([answer.isPending, "wait"])} onClick={() => answer.mutate("DECLINED")} className="h-11 flex-1 rounded-full bg-page font-medium text-sm hover:bg-page/70">
-                            Je décline
+                            {t("decline")}
                           </button>
                         </div>
                       )}
@@ -227,7 +228,7 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                       </button>
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setOther(true)} className="h-12 flex-1 rounded-full bg-page font-medium hover:bg-page/70">
-                          {choosing ? "Aucun ne me convient" : "Autre moment"}
+                          {choosing ? t("noneSuits") : t("otherTime")}
                         </button>
                         <button
                           type="button"
@@ -236,13 +237,13 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
                           onClick={() => answer.mutate("DECLINED")}
                           className="h-12 flex-1 rounded-full bg-page font-medium text-muted-foreground hover:bg-page/70 hover:text-foreground"
                         >
-                          Je décline
+                          {t("decline")}
                         </button>
                       </div>
                     </>
                   )}
                   {answer.isError && (
-                    <p className="text-destructive text-sm">{friendlyError(answer.error, "La réponse n'a pas pu être envoyée. Réessayez.")}</p>
+                    <p className="text-destructive text-sm">{friendlyError(answer.error, t("answerFailed"))}</p>
                   )}
                 </div>
               )}
@@ -250,7 +251,9 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
           )}
         </section>
 
-        <p className="text-center text-muted-foreground text-xs">Invitation envoyée via Rabotka · www.rabotka.work</p>
+        {i && <PracticeCard token={token} />}
+
+        <p className="text-center text-muted-foreground text-xs">{t("footer")}</p>
       </div>
     </main>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { IconMicrophone, IconPlayerStopFilled, IconRefresh, IconUpload, IconX } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
@@ -8,20 +8,8 @@ import { Loader } from "lucide-react";
 import { LiveWaveform } from "#/components/live-waveform";
 import { useWhyNot } from "#/lib/use-why-not";
 import type { CareersQuestion } from "#/lib/api/careers-controller";
-import { audioExtension, canRecord, clock, recordingType, VOICE_MAX_BYTES, VOICE_MAX_SECONDS } from "../voice-answer";
-
-const noSubscribe = () => () => {};
-
-type Problem = "denied" | "failed" | "tooBig" | "tooLong" | "empty";
-
-/** The microphone while it records: released as soon as it stops. */
-type Live = { recorder: MediaRecorder; stream: MediaStream; context: AudioContext | null; timer: number };
-
-function letGo(l: Live) {
-  window.clearInterval(l.timer);
-  for (const track of l.stream.getTracks()) track.stop();
-  void l.context?.close().catch(() => {});
-}
+import { useVoiceRecorder } from "../use-voice-recorder";
+import { clock, VOICE_MAX_SECONDS } from "../voice-answer";
 
 /**
  * « Réponse vocale »: the candidate records an answer of 2 minutes at most
@@ -37,137 +25,11 @@ export function VoiceQuestionField({
 }: Readonly<{ question: CareersQuestion; file: File | null; onChange: (file: File | null) => void }>) {
   const t = useTranslations("careers.apply.voice");
   const whyNot = useWhyNot();
-  const supported = useSyncExternalStore(noSubscribe, canRecord, () => false);
-  const [phase, setPhase] = useState<"idle" | "starting" | "recording">("idle");
-  const [seconds, setSeconds] = useState(0);
-  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
-  // What plays the answer back: made when it is recorded or picked, let go when it is replaced.
-  const [preview, setPreview] = useState<{ url: string; seconds: number | null } | null>(null);
-  const live = useRef<Live | null>(null);
-  const previewUrl = useRef<string | null>(null);
+  const { supported, phase, seconds, analyser, problem, take: preview, fallback, record, stop, pick, clear, restart } = useVoiceRecorder({
+    fileName: t("fileName"),
+    onTake: (take) => onChange(take?.file ?? null),
+  });
   const picker = useRef<HTMLInputElement>(null);
-
-  const release = () => {
-    const l = live.current;
-    if (!l) return;
-    live.current = null;
-    letGo(l);
-    setAnalyser(null);
-  };
-
-  // Leaving the page: the microphone and the playback go with it.
-  useEffect(() => {
-    const held = live;
-    const played = previewUrl;
-    return () => {
-      const l = held.current;
-      if (l) {
-        held.current = null;
-        l.recorder.onstop = null;
-        if (l.recorder.state !== "inactive") l.recorder.stop();
-        letGo(l);
-      }
-      if (played.current) URL.revokeObjectURL(played.current);
-    };
-  }, []);
-
-  const show = (next: File | null, length: number | null) => {
-    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-    previewUrl.current = next ? URL.createObjectURL(next) : null;
-    setPreview(previewUrl.current ? { url: previewUrl.current, seconds: length } : null);
-    onChange(next);
-  };
-
-  const stop = () => {
-    const l = live.current;
-    if (l && l.recorder.state !== "inactive") l.recorder.stop();
-  };
-
-  const record = async () => {
-    setProblem(null);
-    setPhase("starting");
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (err) {
-      setPhase("idle");
-      setProblem(err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "SecurityError") ? "denied" : "failed");
-      return;
-    }
-    try {
-      const type = recordingType((x) => MediaRecorder.isTypeSupported(x));
-      const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
-      const chunks: Blob[] = [];
-      const started = Date.now();
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-      recorder.onstop = () => {
-        const length = Math.min(VOICE_MAX_SECONDS, (Date.now() - started) / 1000);
-        release();
-        setPhase("idle");
-        const mime = recorder.mimeType || type || chunks[0]?.type || "audio/webm";
-        const blob = new Blob(chunks, { type: mime });
-        if (blob.size === 0) return setProblem("empty");
-        if (blob.size > VOICE_MAX_BYTES) return setProblem("tooBig");
-        show(new File([blob], `${t("fileName")}.${audioExtension(mime)}`, { type: mime }), length);
-      };
-      // The level, for the waveform; recording goes on without it.
-      let context: AudioContext | null = null;
-      try {
-        context = new AudioContext();
-        const node = context.createAnalyser();
-        node.fftSize = 1024;
-        node.smoothingTimeConstant = 0.6;
-        context.createMediaStreamSource(stream).connect(node);
-        setAnalyser(node);
-      } catch {
-        context = null;
-      }
-      const timer = window.setInterval(() => {
-        const elapsed = (Date.now() - started) / 1000;
-        setSeconds(elapsed);
-        if (elapsed >= VOICE_MAX_SECONDS) stop();
-      }, 250);
-      live.current = { recorder, stream, context, timer };
-      setSeconds(0);
-      recorder.start(1000);
-      setPhase("recording");
-    } catch {
-      for (const track of stream.getTracks()) track.stop();
-      release();
-      setPhase("idle");
-      setProblem("failed");
-    }
-  };
-
-  /** A recording made elsewhere: checked for size and, when the browser can tell, length. */
-  const pick = (picked: File | undefined) => {
-    if (!picked) return;
-    if (picked.size > VOICE_MAX_BYTES) return setProblem("tooBig");
-    setProblem(null);
-    const url = URL.createObjectURL(picked);
-    const probe = new Audio();
-    const done = (length: number | null) => {
-      URL.revokeObjectURL(url);
-      if (length !== null && length > VOICE_MAX_SECONDS + 1) return setProblem("tooLong");
-      show(picked, length);
-    };
-    probe.preload = "metadata";
-    probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? probe.duration : null);
-    // Not readable here (an iPhone's .m4a on an old browser…): the server checks it.
-    probe.onerror = () => done(null);
-    probe.src = url;
-  };
-
-  const restart = () => {
-    show(null, null);
-    void record();
-  };
-
-  // Recording is out of reach: a file picker, and why.
-  const fallback = !supported || problem === "denied";
 
   return (
     <div className="space-y-1.5">
@@ -205,7 +67,7 @@ export function VoiceQuestionField({
                   {t("restart")}
                 </button>
               )}
-              <button type="button" aria-label={t("remove")} title={t("remove")} onClick={() => show(null, null)} className="rounded-lg p-2 hover:bg-card">
+              <button type="button" aria-label={t("remove")} title={t("remove")} onClick={clear} className="rounded-lg p-2 hover:bg-card">
                 <IconX className="size-4" />
               </button>
             </span>

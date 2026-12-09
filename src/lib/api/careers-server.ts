@@ -10,6 +10,8 @@ import type {
   CareersPartner,
 } from "./careers-controller";
 import type { CandidateTestView } from "./practical-test-controller";
+import type { PracticeState } from "./interview-practice-controller";
+import type { InterviewInvitation } from "./types";
 
 /** The careers API read from the server, for what search engines get in the HTML. */
 async function getPublic<T>(path: string, base = "/api/v1/public/careers"): Promise<T | null | undefined> {
@@ -71,3 +73,19 @@ export const refereeServer = cache((token: string) =>
 export const candidateTestServer = cache((token: string) =>
   getPublic<CandidateTestView>(`/status/${encodeURIComponent(token)}/test`),
 );
+
+/** An interview invitation, read from the server for its pages' language: null for a link that isn't valid. */
+export const interviewInvitationServer = cache((token: string) =>
+  getPublic<InterviewInvitation>(`/${encodeURIComponent(token)}`, "/api/v1/public/interviews"),
+);
+
+/**
+ * The language an invitation's pages speak: the interview's (its offer's).
+ * An older backend's invitation does not say it; its practice does.
+ */
+export const interviewLanguageServer = cache(async (token: string): Promise<string | undefined> => {
+  const invitation = await interviewInvitationServer(token);
+  if (invitation?.language) return invitation.language;
+  if (invitation === null) return undefined;
+  return (await getPublic<PracticeState>(`/${encodeURIComponent(token)}/practice`, "/api/v1/public/interviews"))?.language;
+});
