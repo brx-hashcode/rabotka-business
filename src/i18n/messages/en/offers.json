@@ -267,7 +267,7 @@
     "between": "{min} to {max}",
     "suggest": "Suggest questions",
     "suggesting": "Suggesting…",
-    "suggested": "{count, plural, =0 {No new question suggested.} one {One question added: read it before saving.} other {# questions added: read them before saving.}}",
+    "suggested": "{count, plural, =0 {No new question suggested.} one {One new question: read it before saving.} other {# new questions: read them before saving.}}",
     "suggestFailed": "The suggestions didn’t come through. Try again.",
     "copy": "Reuse another job’s test",
     "copied": "Questions taken from “{title}”: save to keep them.",
@@ -321,7 +321,10 @@
     "sheetHint": "The test is sent from the card of a candidate from your careers page. Editing it never changes a test already sent.",
     "menu": "Practical test",
     "menuHint": "{count, plural, =0 {Create it, Rabotka suggests the questions} one {# question: view it, edit it} other {# questions: view them, edit them}}",
-    "copyShort": "Reuse another test"
+    "copyShort": "Reuse another test",
+    "instructionsLabel": "What you want from the AI (optional)",
+    "instructionsPlaceholder": "E.g. senior level, white-collar criminal law, two calculation questions",
+    "replaceHint": "Questions you wrote or changed are kept; the others are replaced."
   },
   "approval": {
     "pendingTitle": "Awaiting approval",

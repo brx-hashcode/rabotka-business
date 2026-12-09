@@ -95,9 +95,22 @@ class PracticalTestController extends BusinessBaseController {
     return this.delete(`/business/me/offers/${encodeURIComponent(offerId)}/test`);
   }
 
-  /** « Suggérer des questions »: not saved; `avoid`, those already in the editor. */
-  suggest(offerId: string, avoid: string[]): Promise<{ questions: TestQuestion[] }> {
-    return this.post(`/business/me/offers/${encodeURIComponent(offerId)}/test/suggest`, { avoid });
+  /**
+   * « Suggérer des questions »: not saved. `avoid`: those already in the
+   * editor; `instructions`: the recruiter's own words to the AI; `count`: how
+   * many to write (as many as they replace).
+   */
+  suggest(
+    offerId: string,
+    avoid: string[],
+    ask: { instructions?: string; count?: number } = {},
+  ): Promise<{ questions: TestQuestion[] }> {
+    const instructions = ask.instructions?.trim();
+    return this.post(`/business/me/offers/${encodeURIComponent(offerId)}/test/suggest`, {
+      avoid,
+      ...(instructions ? { instructions } : {}),
+      ...(ask.count ? { count: ask.count } : {}),
+    });
   }
 
   forApplication(applicationId: string): Promise<ApplicationTest> {

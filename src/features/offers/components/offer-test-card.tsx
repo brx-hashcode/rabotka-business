@@ -27,7 +27,10 @@ import {
   blankDraft,
   draftProblem,
   fromDraft,
+  isBlankDraft,
   rightAnswerText,
+  SUGGEST_INSTRUCTIONS_MAX,
+  suggestionPlan,
   TEST_LABEL_MAX,
   TEST_OPTION_MAX,
   TEST_OPTIONS_MAX,
@@ -37,12 +40,10 @@ import {
   toDraft,
   totalPoints,
   withoutOption,
+  withSuggestions,
   withTestKind,
   type TestDraft,
 } from "../offer-test";
-
-/** A question nobody has started writing. */
-const isBlank = (d: TestDraft) => !d.label.trim() && d.options.every((o) => !o.trim()) && !d.min.trim();
 
 const KINDS: { kind: TestQuestionKind; icon: typeof IconCheck }[] = [
   { kind: "CHOICE", icon: IconListCheck },
@@ -256,15 +257,21 @@ export function TestQuestionsEditor({
   const friendlyError = useFriendlyError();
   const { drafts, setDrafts, limit, setLimit } = form;
   const [copyFrom, setCopyFrom] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const plan = suggestionPlan(drafts);
 
+  // New questions in place of those not written or changed here; the AI is
+  // told every current one, so the new ones are different.
   const suggest = useMutation({
-    mutationFn: () => suggestTestQuestions(offerId, drafts.map((d) => d.label.trim()).filter(Boolean)),
+    mutationFn: () =>
+      suggestTestQuestions(offerId, drafts.map((d) => d.label.trim()).filter(Boolean), {
+        instructions,
+        count: plan.count,
+      }),
     onSuccess: ({ questions }) => {
-      const room = TEST_QUESTIONS_MAX - drafts.filter((d) => !isBlank(d)).length;
-      const added = questions.slice(0, room).map(toDraft);
-      // Untouched blank questions give way to the suggestions.
-      setDrafts((all) => [...all.filter((d) => !isBlank(d)), ...added]);
-      toast.success(t("suggested", { count: added.length }));
+      const next = withSuggestions(drafts, questions);
+      setDrafts(next);
+      toast.success(t("suggested", { count: next.length - suggestionPlan(drafts).kept.length }));
     },
     onError: (err) => {
       // Nothing to edit yet: start from a blank question.
@@ -279,21 +286,22 @@ export function TestQuestionsEditor({
     suggest.mutate();
   }, [suggestNow, suggest]);
 
-  const set = (i: number, next: TestDraft) => setDrafts((all) => all.map((d, j) => (j === i ? next : d)));
+  // Changed here: « Suggérer d'autres questions » will keep it.
+  const set = (i: number, next: TestDraft) => setDrafts((all) => all.map((d, j) => (j === i ? { ...next, edited: true } : d)));
 
   return (
     <>
       {/* The test at a glance, and where more questions come from. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
-          {t("summary", { count: drafts.filter((d) => !isBlank(d)).length, points: totalPoints(drafts) })}
+          {t("summary", { count: drafts.filter((d) => !isBlankDraft(d)).length, points: totalPoints(drafts) })}
         </p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => suggest.mutate()}
-            disabled={suggest.isPending || drafts.length >= TEST_QUESTIONS_MAX}
-            title={whyNot([suggest.isPending, "wait"], [drafts.length >= TEST_QUESTIONS_MAX, { say: t("full", { max: TEST_QUESTIONS_MAX }) }])}
+            disabled={suggest.isPending || plan.count === 0}
+            title={whyNot([suggest.isPending, "wait"], [plan.count === 0, { say: t("full", { max: TEST_QUESTIONS_MAX }) }])}
             className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-4 font-medium text-sm hover:bg-page/70 disabled:opacity-40"
           >
             {suggest.isPending ? <Loader className="size-4 animate-spin" /> : <IconBulb className="size-4" />}
@@ -327,6 +335,23 @@ export function TestQuestionsEditor({
           )}
         </div>
       </div>
+
+      {/* The recruiter's own words to the AI, used by « Suggérer… ». */}
+      <label className="block space-y-1.5">
+        <span className="font-medium text-sm">{t("instructionsLabel")}</span>
+        <textarea
+          value={instructions}
+          onChange={(e) => setInstructions(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !suggest.isPending && plan.count > 0) suggest.mutate();
+          }}
+          maxLength={SUGGEST_INSTRUCTIONS_MAX}
+          rows={2}
+          placeholder={t("instructionsPlaceholder")}
+          className="w-full resize-y rounded-2xl bg-page px-4 py-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+        />
+        {drafts.some((d) => !isBlankDraft(d)) && <span className="block text-muted-foreground text-xs">{t("replaceHint")}</span>}
+      </label>
 
       {/* How long, once started: a row of its own, the reason beneath. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-page p-4">
