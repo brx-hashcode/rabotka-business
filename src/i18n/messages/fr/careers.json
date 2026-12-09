@@ -78,6 +78,7 @@
     "no": "Non",
     "choose": "Choisir",
     "charCount": "{count} / {max}",
+    "ownWords": "Écrivez avec vos mots : {company} peut voir si une réponse a été collée, ou si une réponse ou le CV semble rédigé par une IA. Votre candidature n'est jamais refusée automatiquement pour cela.",
     "consent": "J'accepte que {company} traite ces informations pour ma candidature.",
     "privacy": "Confidentialité",
     "keep": "J'accepte que {company} garde ma candidature pour me proposer d'autres postes.",

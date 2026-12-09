@@ -78,6 +78,7 @@
     "no": "No",
     "choose": "Choose",
     "charCount": "{count} / {max}",
+    "ownWords": "Use your own words: {company} can see if an answer was pasted, or if an answer or the CV looks written by AI. Your application is never turned down automatically for this.",
     "consent": "I agree that {company} may process this information for my application.",
     "privacy": "Privacy",
     "keep": "I agree that {company} may keep my application to suggest other jobs to me.",

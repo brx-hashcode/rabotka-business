@@ -41,6 +41,7 @@ import { IdentityChip, identityOpen } from "#/features/applications/components/i
 import { OfferLetterChip, OfferLetterDialog } from "#/features/applications/components/offer-letter-dialog";
 import { ReferencesChip, ReferencesDialog } from "#/features/applications/components/references-dialog";
 import { TestChip, TestDialog } from "#/features/applications/components/test-dialog";
+import { WritingSignals, WritingSignalsChip } from "#/features/applications/components/writing-signals";
 import { sourceLabel } from "#/features/careers/candidate-source";
 import { showExternalStatus } from "#/features/offers/application-cache";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
@@ -400,6 +401,7 @@ export function ExternalApplicationCard({
             {a.offerLetter && <OfferLetterChip status={a.offerLetter} />}
             {a.references && <ReferencesChip summary={a.references} />}
             {a.test && <TestChip badge={a.test} />}
+            {a.signals && <WritingSignalsChip onOpen={() => setShowDetails(true)} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
@@ -464,14 +466,14 @@ export function ExternalApplicationCard({
 
       {/* The same row, in the same order, as a Rabotka applicant's: read, then decide. */}
       <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-1">
-        {(insight || a.answers.length > 0) && (
+        {(insight || a.answers.length > 0 || a.signals) && (
           <button
             type="button"
             aria-expanded={showDetails}
             onClick={() => setShowDetails(!showDetails)}
             className="mr-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-card px-3.5 font-medium text-sm hover:bg-card/70"
           >
-            {detailsLabel(insight, a.answers.length > 0, t)}
+            {insight || a.answers.length > 0 ? detailsLabel(insight, a.answers.length > 0, t) : t("signals.see")}
             <IconChevronDown className={cn("size-4 transition-transform", showDetails && "rotate-180")} />
           </button>
         )}
@@ -552,6 +554,7 @@ export function ExternalApplicationCard({
           ))}
         </dl>
       )}
+      {showDetails && a.signals && <WritingSignals signals={a.signals} />}
       {showDetails && insight && a.analysis && (
         <CandidateInsight
           strengths={a.analysis.strengths ?? []}
