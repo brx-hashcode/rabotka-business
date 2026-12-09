@@ -27,7 +27,8 @@
     "none": "Aucune offre pour le moment",
     "noneInState": "Aucune offre dans cet état",
     "publishFirst": "Publier votre première offre",
-    "filled": "{filled}/{quantity, plural, one {# poste pourvu} other {# postes pourvus}}"
+    "filled": "{filled}/{quantity, plural, one {# poste pourvu} other {# postes pourvus}}",
+    "retained": "{count, plural, one {# retenu} other {# retenus}}"
   },
   "candidate": {
     "strengths": "Points forts",
@@ -411,6 +412,7 @@
     "waitingReply": "en attente de votre réponse",
     "noneWaiting": "aucune en attente",
     "filled": "Postes pourvus",
+    "retained": "{count, plural, one {# retenu} other {# retenus}}",
     "importDevice": "Importer des CV depuis l'ordinateur",
     "importDeviceHint": "Analysés et classés avec les candidats",
     "importMail": "Importer des CV depuis votre messagerie",
@@ -756,7 +758,7 @@
     "v": {
       "title": "Entre 5 et 100 caractères",
       "description": "Entre {min} et {max} caractères",
-      "quantity": "Entre 1 et 100 personnes",
+      "quantity": "Entre 1 et 100 personnes, ou laissez vide",
       "category": "Choisissez un métier",
       "note": "500 caractères au plus",
       "date": "La date de la mission est requise",
@@ -798,6 +800,7 @@
     "addressPlaceholder": "Quartier, rue, repère",
     "positionsAndPay": "Postes et rémunération",
     "quantity": "Nombre de personnes",
+    "quantityHint": "Laissez vide si le nombre n'est pas fixé : l'offre reste ouverte jusqu'à ce que vous la fermiez.",
     "amount": "Montant ({currency})",
     "currency": "Devise",
     "flow": "Rythme de paiement",

@@ -59,6 +59,11 @@ describe("jobPostingLd", () => {
     expect(ld).toMatchObject({ jobLocation: { address: { addressCountry: "CG" } }, industry: "Finance" });
   });
 
+  it("leaves out the number of openings when the offer sets none", () => {
+    expect(jobPostingLd(company, offer, "u").totalJobOpenings).toBe(2);
+    expect(jobPostingLd(company, { ...offer, quantity: null }, "u")).not.toHaveProperty("totalJobOpenings");
+  });
+
   it("marks remote work", () => {
     const ld = jobPostingLd(company, { ...offer, isRemote: true }, "u");
     expect(ld).toMatchObject({ jobLocationType: "TELECOMMUTE" });

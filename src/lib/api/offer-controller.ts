@@ -32,7 +32,8 @@ export type OfferListItem = {
   isRemote: boolean;
   city: string | null;
   countryName: string | null;
-  quantity: number;
+  /** Posts to fill; null when the business did not set a number (no limit, open until closed). */
+  quantity: number | null;
   acceptedCount: number;
   createdAt: string;
   description: string;
@@ -167,7 +168,8 @@ export type OfferInput = {
   countryName?: string;
   city?: string;
   address?: string;
-  quantity: number;
+  /** Null: no number of posts set. */
+  quantity: number | null;
   amount?: number | null;
   /** The pay's currency: the job country's (default) or USD. */
   currency?: string;
@@ -208,7 +210,7 @@ function toListItem(o: Raw): OfferListItem {
     isRemote: Boolean(o.is_remote),
     city: str(o.city),
     countryName: str(o.country_name),
-    quantity: Number(o.quantity ?? 1),
+    quantity: o.quantity == null ? null : Number(o.quantity),
     acceptedCount: Number(o.acceptedCount ?? 0),
     closedAt: o.closedAt == null ? null : String(o.closedAt),
     createdAt: String(o.created_at ?? ""),

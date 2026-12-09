@@ -45,7 +45,10 @@ function facts(
     {
       icon: IconBriefcase,
       label: t("offer.facts.type"),
-      text: t("offer.type", { type: labels(`employmentType.${o.employmentType}`), quantity: o.quantity }),
+      text:
+        o.quantity == null
+          ? labels(`employmentType.${o.employmentType}`)
+          : t("offer.type", { type: labels(`employmentType.${o.employmentType}`), quantity: o.quantity }),
     },
     {
       icon: IconCash,

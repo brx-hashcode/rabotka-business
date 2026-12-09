@@ -99,6 +99,7 @@
     "publish": "Publish a job",
     "applications": "{count, plural, one {# application} other {# applications}}",
     "filled": "{filled}/{quantity, plural, one {# position filled} other {# positions filled}}",
+    "retained": "{count, plural, one {# hired} other {# hired}}",
     "toReview": "{count} to review",
     "upToDate": "Up to date"
   },

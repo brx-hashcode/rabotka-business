@@ -44,6 +44,7 @@ import { OfferAiDialog } from "./offer-ai-dialog";
 import { PayBenchmarkLine } from "./pay-benchmark-line";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
+import { validPositions } from "../positions";
 
 /**
  * Mirrors the server (and the client app): a new date only has to be still to
@@ -76,7 +77,8 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
     quantity: z
       .string()
       .trim()
-      .refine((v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 100, t("quantity")),
+      // Empty: the business does not set a number (no limit, open until closed).
+      .refine(validPositions, t("quantity")),
     amount: z.string().trim(),
     currency: z.string(),
     paymentFlow: z.string(),
@@ -150,7 +152,7 @@ export function offerFormValues(offer?: Offer, home?: { countryCode?: string | n
     countryCode: offer?.countryCode ?? home?.countryCode ?? "",
     city: offer?.city ?? (offer ? "" : (home?.city ?? "")),
     address: offer?.address ?? "",
-    quantity: String(offer?.quantity ?? 1),
+    quantity: offer?.quantity == null ? "" : String(offer.quantity),
     amount: offer?.amount ? String(offer.amount) : "",
     paymentFlow: offer?.paymentFlow ?? "",
     currency: offer?.currency ?? "",
@@ -185,7 +187,7 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
     isRemote: v.isRemote,
     ...(v.isRemote ? {} : { countryCode: v.countryCode, countryName, city: v.city }),
     ...(v.address ? { address: v.address } : {}),
-    quantity: Number(v.quantity),
+    quantity: v.quantity ? Number(v.quantity) : null,
     amount: v.amount ? Number(v.amount) : null,
     payment_flow: v.amount ? (v.paymentFlow as PaymentFlow) : null,
     ...(v.currency ? { currency: v.currency } : {}),
@@ -518,7 +520,16 @@ export function OfferForm({
           </Section>
 
           <Section title={t("positionsAndPay")}>
-            <TextField control={form.control} name="quantity" label={t("quantity")} type="number" min={1} max={100} />
+            <TextField
+              control={form.control}
+              name="quantity"
+              label={t("quantity")}
+              optional
+              hint={t("quantityHint")}
+              type="number"
+              min={1}
+              max={100}
+            />
             {/* The currency, then the pay, side by side: the job country's own
                 currency by default, then dollars, then every one Rabotka supports. */}
             <div className="grid items-start gap-4 sm:grid-cols-[16rem_1fr]">

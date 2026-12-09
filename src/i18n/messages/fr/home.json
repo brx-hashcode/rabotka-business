@@ -99,6 +99,7 @@
     "publish": "Publier une offre",
     "applications": "{count, plural, one {# candidature} other {# candidatures}}",
     "filled": "{filled}/{quantity, plural, one {# poste pourvu} other {# postes pourvus}}",
+    "retained": "{count, plural, one {# retenu} other {# retenus}}",
     "toReview": "{count} à examiner",
     "upToDate": "À jour"
   },
