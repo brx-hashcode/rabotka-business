@@ -20,7 +20,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Params) {
+/** `?answer=other-time`: the e-mail's « Proposer un autre moment » link. */
+const OTHER_TIME = "other-time";
+
+export default async function Page({
+  params,
+  searchParams,
+}: Params & Readonly<{ searchParams: Promise<{ answer?: string | string[] }> }>) {
   const { token } = await params;
-  return <InvitationPage token={token} />;
+  const { answer } = await searchParams;
+  return <InvitationPage token={token} otherTime={answer === OTHER_TIME} />;
 }
