@@ -24,6 +24,8 @@ import enPages from "./en/pages.json";
 import enUi from "./en/ui.json";
 import enSite from "./en/site.json";
 import enSiteCopy from "./en/siteCopy.json";
+import enInterviewInvite from "./en/interviewInvite.json";
+import enInterviewPractice from "./en/interviewPractice.json";
 import frAuth from "./fr/auth.json";
 import frCommon from "./fr/common.json";
 import frHome from "./fr/home.json";
@@ -48,6 +50,8 @@ import frPages from "./fr/pages.json";
 import frUi from "./fr/ui.json";
 import frSite from "./fr/site.json";
 import frSiteCopy from "./fr/siteCopy.json";
+import frInterviewInvite from "./fr/interviewInvite.json";
+import frInterviewPractice from "./fr/interviewPractice.json";
 
 /**
  * Every message, one namespace per file and per feature (`common`, `offers`,
@@ -80,6 +84,8 @@ const fr = {
   ui: frUi,
   site: frSite,
   siteCopy: frSiteCopy,
+  interviewInvite: frInterviewInvite,
+  interviewPractice: frInterviewPractice,
 };
 
 export type Messages = typeof fr;
@@ -111,5 +117,7 @@ export const MESSAGES: Record<Locale, Messages> = {
     ui: enUi,
     site: enSite,
     siteCopy: enSiteCopy as typeof frSiteCopy,
+    interviewInvite: enInterviewInvite,
+    interviewPractice: enInterviewPractice,
   },
 };

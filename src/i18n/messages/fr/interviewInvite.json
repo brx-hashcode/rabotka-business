@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Invitation à un entretien",
+  "notFoundTitle": "Invitation introuvable",
+  "notFoundText": "Ce lien n'est plus valable : l'entretien a peut-être été déplacé. Utilisez le dernier e-mail reçu.",
+  "invites": "{business} vous invite à un entretien",
+  "when": "{date} à {time}",
+  "slotsToChoose": "{count} créneaux au choix : choisissez celui qui vous convient",
+  "minutes": "{count} minutes",
+  "joinVideo": "Rejoindre la visio",
+  "phoneCall": "Par téléphone : appelez le {number}",
+  "phoneCalled": "Par téléphone : le recruteur vous appelle",
+  "inPerson": "En personne : {place}",
+  "slotsLabel": "Créneaux proposés",
+  "answered": {
+    "CONFIRMED": { "title": "Présence confirmée", "text": "Le recruteur est prévenu. À bientôt !" },
+    "DECLINED": { "title": "Entretien décliné", "text": "Le recruteur est prévenu. Merci de votre réponse." },
+    "RESCHEDULE_REQUESTED": { "title": "Autre moment demandé", "text": "Le recruteur est prévenu et revient vers vous par e-mail." },
+    "CANCELLED": { "title": "Entretien annulé", "text": "Le recruteur a annulé cet entretien." }
+  },
+  "changeAnswer": "Changer ma réponse",
+  "past": "Cet entretien est passé.",
+  "notePlaceholder": "Les jours et heures qui vous conviennent, ou votre message au recruteur",
+  "back": "Retour",
+  "proposeOther": "Proposer un autre moment",
+  "confirmSlot": "Je choisis ce créneau",
+  "confirm": "Je serai présent",
+  "decline": "Je décline",
+  "noneSuits": "Aucun ne me convient",
+  "otherTime": "Autre moment",
+  "answerFailed": "La réponse n'a pas pu être envoyée. Réessayez.",
+  "footer": "Invitation envoyée via Rabotka · www.rabotka.work"
+}

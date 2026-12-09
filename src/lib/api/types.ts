@@ -676,6 +676,8 @@ export type InterviewInvitation = {
   /** Times to choose from; empty for one time, or once chosen. */
   options?: { id: string; startsAt: string }[];
   past: boolean;
+  /** The offer's language: the invitation page and the practice speak it. Absent from an older backend. */
+  language?: "fr" | "en";
 };
 
 /** `POST business/me/offer-drafts`: an offer the AI wrote, for the form. */

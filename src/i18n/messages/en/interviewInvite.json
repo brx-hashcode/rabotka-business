@@ -1,0 +1,32 @@
+{
+  "metaTitle": "Interview invitation",
+  "notFoundTitle": "Invitation not found",
+  "notFoundText": "This link no longer works: the interview may have been moved. Use the latest e-mail you received.",
+  "invites": "{business} invites you to an interview",
+  "when": "{date} at {time}",
+  "slotsToChoose": "{count} times to choose from: pick the one that suits you",
+  "minutes": "{count} minutes",
+  "joinVideo": "Join the video call",
+  "phoneCall": "By phone: call {number}",
+  "phoneCalled": "By phone: the recruiter will call you",
+  "inPerson": "In person: {place}",
+  "slotsLabel": "Times offered",
+  "answered": {
+    "CONFIRMED": { "title": "Attendance confirmed", "text": "The recruiter has been told. See you soon!" },
+    "DECLINED": { "title": "Interview declined", "text": "The recruiter has been told. Thank you for your answer." },
+    "RESCHEDULE_REQUESTED": { "title": "Another time requested", "text": "The recruiter has been told and will reply by e-mail." },
+    "CANCELLED": { "title": "Interview cancelled", "text": "The recruiter cancelled this interview." }
+  },
+  "changeAnswer": "Change my answer",
+  "past": "This interview is over.",
+  "notePlaceholder": "The days and times that suit you, or your message to the recruiter",
+  "back": "Back",
+  "proposeOther": "Suggest another time",
+  "confirmSlot": "I choose this time",
+  "confirm": "I will attend",
+  "decline": "I decline",
+  "noneSuits": "None of them suits me",
+  "otherTime": "Another time",
+  "answerFailed": "Your answer could not be sent. Try again.",
+  "footer": "Invitation sent with Rabotka · www.rabotka.work"
+}
