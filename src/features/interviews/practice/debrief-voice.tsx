@@ -132,7 +132,9 @@ export function DebriefVoice({
             {loading ? t("loadingVoice") : t("listen")}
           </button>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
+          // Two round icons side by side: a labelled replay wrapped under the
+          // pause on a phone.
+          <div className="flex items-center gap-2">
             {voice.playing ? (
               <button type="button" onClick={voice.pause} aria-label={t("pause")} title={t("pause")} className={ROUND}>
                 <IconPlayerPauseFilled className="size-5" />
@@ -146,11 +148,11 @@ export function DebriefVoice({
               type="button"
               onClick={listen}
               disabled={loading}
+              aria-label={loading ? t("loadingVoice") : t("replay")}
               title={loading ? t("loadingVoice") : t("replay")}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-4 font-medium text-sm hover:bg-card/70 disabled:opacity-60"
+              className={`${ROUND} disabled:opacity-60`}
             >
-              <IconRepeat className="size-4" />
-              {t("replay")}
+              {loading ? <Loader className="size-5 animate-spin" /> : <IconRepeat className="size-5" />}
             </button>
           </div>
         )}
