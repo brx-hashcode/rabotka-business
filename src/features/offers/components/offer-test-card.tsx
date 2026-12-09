@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconCheck, IconCircleCheck, IconCopy, IconHash, IconListCheck, IconPlus, IconTrash, IconBulb, IconChevronDown, IconClock, IconX } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
@@ -19,6 +19,7 @@ import {
   type TestQuestion,
   type TestQuestionKind,
 } from "#/lib/api/practical-test-controller";
+import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { useWhyNot } from "#/lib/use-why-not";
 import { cn } from "#/lib/utils";
@@ -56,6 +57,8 @@ const FIELD = "h-11 w-full min-w-0 rounded-xl bg-page px-4 text-sm outline-none 
 function TestSummary({ test }: Readonly<{ test: SavedTest }>) {
   const t = useTranslations("offers.test");
   const tc = useTranslations("offers.candidate");
+  const locale = useLocale() as Locale;
+  const number = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 6 }).format;
   return (
     <>
       <p className="text-muted-foreground text-sm">
@@ -71,7 +74,7 @@ function TestSummary({ test }: Readonly<{ test: SavedTest }>) {
             {q.kind === "CHOICE" && <p className="text-muted-foreground text-xs">{q.options.join(" · ")}</p>}
             <p className="text-muted-foreground text-xs">
               {t("rightIs", {
-                answer: rightAnswerText(q, tc("yes"), tc("no"), (min, max) => t("between", { min, max })),
+                answer: rightAnswerText(q, tc("yes"), tc("no"), (min, max) => t("between", { min, max }), number),
                 points: q.points,
               })}
             </p>

@@ -194,6 +194,7 @@ function Attempt({ attempt: a }: Readonly<{ attempt: BusinessTestAttempt }>) {
   const tc = useTranslations("offers.candidate");
   const locale = useLocale() as Locale;
   const day = (iso: string) => new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long" });
+  const number = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 6 }).format;
   if (a.status !== "SUBMITTED" || a.score === null) {
     const date = a.status === "STARTED" && a.startedAt ? day(a.startedAt) : day(a.status === "SENT" ? a.expiresAt : a.sentAt);
     return <p className="rounded-2xl bg-page p-3.5 text-sm leading-relaxed">{t(`state.${a.status}`, { date })}</p>;
@@ -234,7 +235,7 @@ function Attempt({ attempt: a }: Readonly<{ attempt: BusinessTestAttempt }>) {
               </p>
               {!r.right && (
                 <p className="pl-6 text-muted-foreground text-xs">
-                  {t("expected", { answer: rightAnswerText(r.question, tc("yes"), tc("no"), (min, max) => t("between", { min, max })) })}
+                  {t("expected", { answer: rightAnswerText(r.question, tc("yes"), tc("no"), (min, max) => t("between", { min, max }), number) })}
                 </p>
               )}
             </li>

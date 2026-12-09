@@ -126,11 +126,17 @@ export function withoutOption(d: TestDraft, index: number): TestDraft {
 
 export const totalPoints = (drafts: TestDraft[]) => drafts.reduce((sum, d) => sum + d.points, 0);
 
-/** The right answer, in words, for the team's eyes. */
-export function rightAnswerText(q: TestQuestion, yes: string, no: string, between: (min: string, max: string) => string): string {
+/** The right answer, in words, for the team's eyes; `number` writes figures the reader's way (« 10 000 000 »). */
+export function rightAnswerText(
+  q: TestQuestion,
+  yes: string,
+  no: string,
+  between: (min: string, max: string) => string,
+  number: (n: number) => string = String,
+): string {
   if (q.kind === "CHOICE") return q.correct.map((i) => q.options[i]).join(" · ");
   if (q.kind === "YES_NO") return q.correct === "yes" ? yes : no;
-  return q.min === q.max ? String(q.min) : between(String(q.min), String(q.max));
+  return q.min === q.max ? number(q.min) : between(number(q.min), number(q.max));
 }
 
 /** A candidate's answer, in words: the option chosen, Oui/Non, or the number typed. */

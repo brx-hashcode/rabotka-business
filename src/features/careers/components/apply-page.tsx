@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { parseAsBoolean, useQueryState } from "nuqs";
+import { useQueryState } from "nuqs";
 import {
   IconArrowLeft,
   IconBrandWhatsapp,
@@ -31,6 +31,7 @@ import { appConfig } from "#/config";
 import { CareersShell, CompanyLogo } from "./careers-shell";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
+import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
 import { VoiceQuestionField } from "./voice-question-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -39,6 +40,9 @@ const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-office
 const FILE_ACCEPT = `${ACCEPT},image/jpeg,image/png,image/webp`;
 const field = "h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none md:text-[15px]";
 const label = "font-medium text-sm";
+
+/** The tab's storage is only written by this page: nothing to listen to. */
+const noChanges = () => () => {};
 
 /** Step 2: who they are, their CV, and the offer's own questions. No account. */
 /** The form's own `?source=`, else what the offer page noted, else « direct ». */
@@ -84,7 +88,18 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
   const phone = applicantPhone(phoneCountry, details.phone, offered);
   const ready = !!cv && consent && !missing && !!phone && Object.values(details).every((v) => v.trim());
 
-  const [sent, setSent] = useQueryState("envoyee", parseAsBoolean.withDefault(false));
+  // « Candidature envoyée » for this tab only (sent-here.ts): a refresh or
+  // « back » shows it again, a link passed on never does.
+  const sent = useSyncExternalStore(
+    noChanges,
+    () => wasSentHere(tabStorage(), slug, reference),
+    () => false,
+  );
+  const [legacySent, setLegacySent] = useQueryState(LEGACY_SENT_PARAM);
+  // An old link copied after applying: the form, never a confirmation nobody earned.
+  useEffect(() => {
+    if (legacySent !== null) void setLegacySent(null, { history: "replace" });
+  }, [legacySent, setLegacySent]);
   const send = useMutation({
     mutationFn: () =>
       applyToOffer(slug, reference, {
@@ -96,9 +111,10 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
         poolConsent: keep,
         ...withFiles(questions, answers, files),
       }),
-    // In the address, so a refresh or « back » shows the confirmation again,
-    // not an empty form that invites a second application.
-    onSuccess: () => void setSent(true, { history: "replace" }),
+    // Remembered in this tab, so a refresh or « back » shows the confirmation
+    // again rather than an empty form that invites a second application.
+    // (send.isSuccess shows it at once.)
+    onSuccess: () => markSentHere(tabStorage(), slug, reference),
   });
 
   function pick(file: File | undefined) {
@@ -242,12 +258,19 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               );
             })}
 
-            {/* Out of sight and of tab order: only a bot fills it. */}
+            {/* Out of sight and of tab order: only a bot fills it. Its name means
+                nothing to autofill or a password manager: named « website », a
+                browser could fill it from the person's contact card, and their
+                application would be dropped as a bot's. */}
             <input
               type="text"
-              name="website"
+              name="rbk_hp_3"
               tabIndex={-1}
               autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               aria-hidden
               value={trap}
               onChange={(e) => setTrap(e.target.value)}
