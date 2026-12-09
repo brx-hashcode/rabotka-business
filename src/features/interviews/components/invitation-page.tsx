@@ -27,7 +27,14 @@ const isAnswered = (status: InterviewInvitation["status"] | undefined): status i
  * The candidate's side of an interview, behind the private link of the
  * invitation e-mail: when, how, where, and three answers. No account needed.
  */
-export function InvitationPage({ token }: Readonly<{ token: string }>) {
+export function InvitationPage({
+  token,
+  otherTime = false,
+}: Readonly<{
+  token: string;
+  /** Opened from the e-mail's « Proposer un autre moment »: the message box first. */
+  otherTime?: boolean;
+}>) {
   const t = useTranslations("interviewInvite");
   const locale = useLocale();
   const friendlyError = useFriendlyError();
@@ -36,7 +43,7 @@ export function InvitationPage({ token }: Readonly<{ token: string }>) {
   const queryClient = useQueryClient();
   const key = ["invitation", token];
   const query = useQuery({ queryKey: key, queryFn: () => getInvitation(token), retry: false });
-  const [other, setOther] = useState(false);
+  const [other, setOther] = useState(otherTime);
   const [note, setNote] = useState("");
   // Several times offered: the one picked (the first until another is).
   const [picked, setPicked] = useState<string | null>(null);
