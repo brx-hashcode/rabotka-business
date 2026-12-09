@@ -35,7 +35,7 @@ export function AppSidebar({ onNavigate }: Readonly<{ onNavigate?: () => void }>
   return (
     <div className="flex h-full flex-col rounded-3xl bg-card p-5">
       <Link
-        href="/espace"
+        href="/app"
         onClick={onNavigate}
         className="px-2 py-2"
         aria-label={t("homeLabel", { name: business?.logoUrl ? business.name : "Rabotka Business" })}

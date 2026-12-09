@@ -172,7 +172,7 @@ export function AccountMenu() {
           )}
           {admin && (
             <DropdownMenuItem asChild className="cursor-pointer gap-3 rounded-2xl px-3 py-2.5 text-sm focus:bg-page">
-              <Link href="/espace/equipe">
+              <Link href="/app/team">
                 <span className="flex size-8 items-center justify-center rounded-full bg-page">
                   <IconUsersGroup className="size-4" />
                 </span>
@@ -182,7 +182,7 @@ export function AccountMenu() {
           )}
           {admin && (
           <DropdownMenuItem asChild className="cursor-pointer gap-3 rounded-2xl px-3 py-2.5 text-sm focus:bg-page">
-            <Link href="/espace/organisation">
+            <Link href="/app/organization">
               <span className="flex size-8 items-center justify-center rounded-full bg-page">
                 <IconBuilding className="size-4" />
               </span>
@@ -192,7 +192,7 @@ export function AccountMenu() {
           )}
           {admin && (
             <DropdownMenuItem asChild className="cursor-pointer gap-3 rounded-2xl px-3 py-2.5 text-sm focus:bg-page">
-              <Link href="/espace/abonnement">
+              <Link href="/app/subscription">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-page">
                   <IconCreditCard className="size-4" />
                 </span>

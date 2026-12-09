@@ -84,7 +84,7 @@ export function AlertConfirmPage({ token }: Readonly<{ token: string }>) {
         <Done title={t("doneTitle")} text={t("doneText", { company: confirm.data.businessName })}>
           {confirm.data.slug && (
             <Link
-              href={`/carrieres/${encodeURIComponent(confirm.data.slug)}`}
+              href={`/careers/${encodeURIComponent(confirm.data.slug)}`}
               className="flex h-12 w-full items-center justify-center rounded-full bg-page font-medium hover:bg-page/70"
             >
               {t("seeOffers")}

@@ -143,7 +143,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
         ) : !page ? (
           <div className="space-y-3 text-center">
             <h1 className="font-semibold text-lg">{t("closed.title")}</h1>
-            <Link href={`/carrieres/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
               {t("closed.seeOthers")}
             </Link>
           </div>
@@ -157,7 +157,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               </p>
             </div>
             <JoinRabotka />
-            <Link href={`/carrieres/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
               {t("apply.sent.seeOthers", { company: page.company.name })}
             </Link>
           </div>
@@ -166,7 +166,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
             {/* As on the offer: back, and who recruits, on one line; the heading below. */}
             <div className="flex items-center gap-3">
               <Link
-                href={`/carrieres/${slug}/${reference}`}
+                href={`/careers/${slug}/${reference}`}
                 aria-label={t("apply.back")}
                 title={t("apply.back")}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
@@ -174,7 +174,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
                 <IconArrowLeft className="size-5" />
               </Link>
               <Link
-                href={`/carrieres/${slug}/${reference}`}
+                href={`/careers/${slug}/${reference}`}
                 className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page"
               >
                 <CompanyLogo company={page.company} size="sm" />

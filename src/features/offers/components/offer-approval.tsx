@@ -146,7 +146,7 @@ export function OfferApprovalBanner({ offerId, approval }: Readonly<{ offerId: s
           {sentBack && hire && (
             <>
               <Link
-                href={`/espace/offres/${offerId}/modifier`}
+                href={`/app/jobs/${offerId}/edit`}
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-4 font-medium text-sm hover:bg-page/70"
               >
                 <IconPencil className="size-4" />

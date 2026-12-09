@@ -69,11 +69,11 @@ export function CvScreeningsPage() {
   const packOnSale = usePackOnSale("CV");
   const items = useMemo(() => screenings.data?.items ?? [], [screenings.data]);
 
-  // The search and the sort live in the URL too (?q=, ?tri=), so a reload keeps them.
+  // The search and the sort live in the URL too (?q=, ?sort=), so a reload keeps them.
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [filter, setFilter] = useQueryState("onglet", parseAsStringLiteral(FILTERS.map((f) => f.key)).withDefault("all"));
-  const [sort, setSort] = useQueryState("tri", parseAsStringLiteral(SORTS.map((s) => s.key)).withDefault("recent"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [filter, setFilter] = useQueryState("tab", parseAsStringLiteral(FILTERS.map((f) => f.key)).withDefault("all"));
+  const [sort, setSort] = useQueryState("sort", parseAsStringLiteral(SORTS.map((s) => s.key)).withDefault("recent"));
 
   const shown = useMemo(() => {
     const needle = fold(q.trim());
@@ -96,7 +96,7 @@ export function CvScreeningsPage() {
         </div>
         {!locked && (
           <Link
-            href="/espace/analyse-cv/nouvelle"
+            href="/app/cv-screening/new"
             aria-disabled={e?.cvRemaining === 0}
             title={whyNot([e?.cvRemaining === 0, { say: t("allUsed") }])}
             tabIndex={e?.cvRemaining === 0 ? -1 : undefined}
@@ -299,7 +299,7 @@ function ScreeningCard({ s }: Readonly<{ s: CvScreeningSummary }>) {
   const locale = useLocale() as Locale;
   return (
     <li>
-      <Link href={`/espace/analyse-cv/${s.id}`} className="group flex h-full flex-col gap-4 rounded-3xl bg-page p-5 transition-colors hover:bg-page/70">
+      <Link href={`/app/cv-screening/${s.id}`} className="group flex h-full flex-col gap-4 rounded-3xl bg-page p-5 transition-colors hover:bg-page/70">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-medium text-muted-foreground">
             {s.offerId ? <IconBriefcase className="size-3.5" /> : <IconPencil className="size-3.5" />}

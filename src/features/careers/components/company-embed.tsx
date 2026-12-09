@@ -53,7 +53,7 @@ export function CompanyEmbed({
     return () => observer.disconnect();
   }, [slug]);
 
-  const base = `/carrieres/${encodeURIComponent(page?.company.slug ?? slug)}`;
+  const base = `/careers/${encodeURIComponent(page?.company.slug ?? slug)}`;
   return (
     <div ref={ref} className="space-y-2 p-1 font-sans text-foreground">
       {query.isLoading ? (
@@ -91,7 +91,7 @@ export function CompanyEmbed({
           )}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-1">
             <a
-              href={`${base}?alertes=1`}
+              href={`${base}?alerts=1`}
               target="_blank"
               rel="noopener"
               className="inline-flex items-center gap-1.5 font-medium text-sm hover:underline"

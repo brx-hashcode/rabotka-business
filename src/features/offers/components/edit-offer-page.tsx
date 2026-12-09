@@ -29,7 +29,7 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: offersKey });
       toast.success(t("saved"));
-      router.push(`/espace/offres/${id}`);
+      router.push(`/app/jobs/${id}`);
     },
     onError: (err) => toast.error(friendlyError(err, t("failed"))),
   });
@@ -49,7 +49,7 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
           submitLabel={t("submit")}
           pending={save.isPending}
           aside={<OfferFacts offer={offer} />}
-          onCancel={() => router.push(`/espace/offres/${id}`)}
+          onCancel={() => router.push(`/app/jobs/${id}`)}
           onSubmit={(v, country) => save.mutate({ v, country })}
         />
       ) : (

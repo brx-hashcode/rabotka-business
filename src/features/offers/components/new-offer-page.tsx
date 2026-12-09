@@ -76,12 +76,12 @@ export function NewOfferPage() {
       void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
       if (waiting) {
         toast.success(t("sentForApproval"));
-        router.push(`/espace/offres/${id}`);
+        router.push(`/app/jobs/${id}`);
         return;
       }
       toast.success(t("published"));
       // `publiee`: the offer page opens on « faites-la connaître » (LinkedIn first).
-      router.push(`/espace/offres/${id}?publiee=1`);
+      router.push(`/app/jobs/${id}?published=1`);
     },
     onError: (err) => toast.error(friendlyError(err, t("failed"))),
   });
@@ -123,7 +123,7 @@ export function NewOfferPage() {
             )}
           </>
         }
-        onCancel={() => router.push("/espace/offres")}
+        onCancel={() => router.push("/app/jobs")}
         onSubmit={(v, country) => create.mutate({ v, country })}
       />
     </div>
@@ -173,7 +173,7 @@ function PlanCard({ subscription }: Readonly<{ subscription: MySubscription }>) 
         <p className="rounded-2xl bg-chip-amber p-3 text-chip-amber-foreground text-sm">
           {t.rich(!e.plan ? "noPlan" : packOnSale ? "fullWithPack" : "full", {
             pack: link(PACKS_HREF),
-            plan: link("/espace/abonnement"),
+            plan: link("/app/subscription"),
           })}
         </p>
       ) : (

@@ -79,8 +79,8 @@
   },
   "page": {
     "views": {
-      "calendrier": "Calendar",
-      "liste": "List"
+      "calendar": "Calendar",
+      "list": "List"
     },
     "tabs": {
       "upcoming": "Upcoming",
@@ -130,8 +130,8 @@
   },
   "calendar": {
     "modes": {
-      "mois": "Month",
-      "semaine": "Week"
+      "month": "Month",
+      "week": "Week"
     },
     "none": "No interviews in this period.",
     "file": "interviews-{name}.csv",

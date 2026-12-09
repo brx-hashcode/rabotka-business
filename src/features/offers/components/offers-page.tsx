@@ -46,8 +46,8 @@ export function OffersPage() {
   const friendlyError = useFriendlyError();
   const tCommon = useTranslations("common");
   const whyNot = useWhyNot();
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
   const statuses = TABS.find((x) => x.key === tab)?.statuses;
   // In the URL too (?q=); asked of the server a beat after the last keystroke.
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
@@ -94,14 +94,14 @@ export function OffersPage() {
         </div>
         {!hire ? null : atLimit ? (
           <Link
-            href="/espace/abonnement"
+            href="/app/subscription"
             className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-6 font-medium text-[15px] hover:bg-card/70"
           >
             {e?.plan ? t("upgrade") : t("choosePlan")}
           </Link>
         ) : (
           <Link
-            href="/espace/offres/nouvelle"
+            href="/app/jobs/new"
             className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-[15px] text-white hover:bg-ink/90"
           >
             <IconPlus className="size-5" />
@@ -153,7 +153,7 @@ export function OffersPage() {
             {term ? t("noMatch", { term }) : tab === "all" ? t("none") : t("noneInState")}
           </p>
           {tab === "all" && !term && !atLimit && (
-            <Link href="/espace/offres/nouvelle" className="font-medium text-sm text-whatsapp-dark hover:underline">
+            <Link href="/app/jobs/new" className="font-medium text-sm text-whatsapp-dark hover:underline">
               {t("publishFirst")}
             </Link>
           )}
@@ -191,7 +191,7 @@ function OfferCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
   const when = offerDate(o.scheduledAt, o.employmentType, tLabels, locale);
   const place = o.isRemote ? tLabels("offer.remote") : [o.city, o.countryName].filter(Boolean).join(", ");
   return (
-    <Link href={`/espace/offres/${o.id}`} className="flex flex-col gap-4 rounded-3xl bg-card p-6 transition-colors hover:bg-card/70">
+    <Link href={`/app/jobs/${o.id}`} className="flex flex-col gap-4 rounded-3xl bg-card p-6 transition-colors hover:bg-card/70">
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full bg-page px-2.5 py-1 font-medium text-xs">{tLabels(`employmentType.${o.employmentType}`)}</span>
         <span className={cn("rounded-full px-2.5 py-1 font-medium text-xs", status.className)}>{status.label}</span>

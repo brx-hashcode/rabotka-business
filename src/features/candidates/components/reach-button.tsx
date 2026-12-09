@@ -153,7 +153,7 @@ function UnlockConfirm({
       ) : (
         <p className="rounded-2xl bg-chip-amber p-4 text-chip-amber-foreground text-sm">
           {e.plan ? t("usedUp") : t("needPlan")}{" "}
-          <Link href="/espace/abonnement" className="font-medium underline">
+          <Link href="/app/subscription" className="font-medium underline">
             {t("seePlans")}
           </Link>
         </p>

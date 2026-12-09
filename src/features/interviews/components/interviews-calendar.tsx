@@ -36,8 +36,8 @@ import { STATUS_CHIP } from "./interview-bits";
 import { InterviewCard } from "./interview-card";
 
 const MODES = [
-  { key: "mois" },
-  { key: "semaine" },
+  { key: "month" },
+  { key: "week" },
 ] as const;
 
 /** Chips shown in one day of the month before « +N ». */
@@ -54,7 +54,7 @@ export function InterviewsCalendar() {
   const ti = useTranslations("interviews");
   const locale = useLocale() as Locale;
   const friendlyError = useFriendlyError();
-  const [mode, setMode] = useQueryState("periode", parseAsStringLiteral(["mois", "semaine"] as const).withDefault("mois"));
+  const [mode, setMode] = useQueryState("period", parseAsStringLiteral(["month", "week"] as const).withDefault("month"));
   const [anchor, setAnchor] = useState(() => new Date());
   const [open, setOpen] = useState<Interview | null>(null);
 
@@ -70,12 +70,12 @@ export function InterviewsCalendar() {
   // The period as the title says it: the month alone (not the days of the
   // weeks around it), or the week.
   function exportPeriod() {
-    const inPeriod = entries.filter((e) => (mode === "mois" ? isSameMonth(e.start, anchor) : days.some((d) => isSameDay(d, e.start))));
+    const inPeriod = entries.filter((e) => (mode === "month" ? isSameMonth(e.start, anchor) : days.some((d) => isSameDay(d, e.start))));
     if (inPeriod.length === 0) {
       toast(t("none"));
       return;
     }
-    const name = mode === "mois" ? format(anchor, "yyyy-MM") : t("week", { date: format(days[0], "yyyy-MM-dd") });
+    const name = mode === "month" ? format(anchor, "yyyy-MM") : t("week", { date: format(days[0], "yyyy-MM-dd") });
     saveCsv(interviewsCsv(inPeriod, ti, locale), t("file", { name }));
   }
 
@@ -141,7 +141,7 @@ export function InterviewsCalendar() {
       {query.data && (
         <>
           <div className="hidden md:block">
-            {mode === "mois" ? (
+            {mode === "month" ? (
               <MonthGrid
                 days={days}
                 anchor={anchor}
@@ -149,7 +149,7 @@ export function InterviewsCalendar() {
                 onOpen={setOpen}
                 onDay={(d) => {
                   setAnchor(d);
-                  void setMode("semaine");
+                  void setMode("week");
                 }}
               />
             ) : (
@@ -157,7 +157,7 @@ export function InterviewsCalendar() {
             )}
           </div>
           <div className="md:hidden">
-            <Agenda days={mode === "mois" ? days.filter((d) => isSameMonth(d, anchor)) : days} entries={entries} onOpen={setOpen} />
+            <Agenda days={mode === "month" ? days.filter((d) => isSameMonth(d, anchor)) : days} entries={entries} onOpen={setOpen} />
           </div>
         </>
       )}

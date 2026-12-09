@@ -111,7 +111,7 @@ export function OfferPage({
       // Private browsing: the application simply says « direct ».
     }
   }, [sourceParam]);
-  const apply = `/carrieres/${slug}/${reference}/postuler`;
+  const apply = `/careers/${slug}/${reference}/apply`;
 
   if (query.isLoading) {
     return (
@@ -130,7 +130,7 @@ export function OfferPage({
         <section className="space-y-3 rounded-3xl bg-card p-6 text-center sm:p-10">
           <h1 className="font-semibold text-lg">{t("closed.title")}</h1>
           <p className="text-muted-foreground text-sm">{t("closed.hint")}</p>
-          <Link href={`/carrieres/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+          <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
             {t("closed.seeOthers")}
           </Link>
         </section>
@@ -149,14 +149,14 @@ export function OfferPage({
             {/* Back, and who recruits, on one line; the title has the whole width. */}
             <div className="flex items-center gap-3">
               <Link
-                href={`/carrieres/${slug}`}
+                href={`/careers/${slug}`}
                 aria-label={t("offer.allOffers", { company: company.name })}
                 title={t("offer.allOffers", { company: company.name })}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
               >
                 <IconArrowLeft className="size-5" />
               </Link>
-              <Link href={`/carrieres/${slug}`} className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page">
+              <Link href={`/careers/${slug}`} className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page">
                 <CompanyLogo company={company} size="sm" />
                 <span className="min-w-0 truncate text-sm">
                   <span className="font-semibold">{company.name}</span>

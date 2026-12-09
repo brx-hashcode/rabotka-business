@@ -25,7 +25,7 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
  */
 export function DiscussionsShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
-  const threadOpen = pathname !== "/espace/discussions";
+  const threadOpen = pathname !== "/app/messages";
 
   return (
     <div className="grid h-[calc(100svh-7.5rem)] min-h-[30rem] gap-6 pt-2 lg:grid-cols-[22rem_minmax(0,1fr)] 2xl:grid-cols-[26rem_minmax(0,1fr)]">
@@ -47,10 +47,10 @@ function DiscussionList({ activeId }: Readonly<{ activeId?: string }>) {
   const t = useTranslations("discussions");
   const friendlyError = useFriendlyError();
   const { data, isLoading, error } = useDiscussions();
-  // In the URL (?q=, ?non-lues=), and carried to each conversation's link, so
+  // In the URL (?q=, ?unread=), and carried to each conversation's link, so
   // opening one keeps the list as it was filtered.
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
-  const [unreadOnly, setUnreadOnly] = useQueryState("non-lues", parseAsBoolean.withDefault(false));
+  const [unreadOnly, setUnreadOnly] = useQueryState("unread", parseAsBoolean.withDefault(false));
   const search = useSearchParams().toString();
   const all = data?.data;
 
@@ -143,7 +143,7 @@ function DiscussionRow({
   return (
     <li>
       <Link
-        href={`/espace/discussions/${d.id}${search ? `?${search}` : ""}`}
+        href={`/app/messages/${d.id}${search ? `?${search}` : ""}`}
         className={cn("flex items-center gap-3 rounded-2xl p-3 transition-colors", active ? "bg-page" : "hover:bg-page/60")}
       >
         <CounterpartAvatar name={d.counterpartName} avatarUrl={d.counterpartAvatarUrl} online={d.counterpartOnline} />

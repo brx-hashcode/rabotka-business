@@ -9,11 +9,11 @@ const FRENCH_ONLY = ["fr"] as const;
 describe("stripLocalePrefix", () => {
   it("removes /en", () => {
     expect(stripLocalePrefix("/en")).toBe("/");
-    expect(stripLocalePrefix("/en/fonctionnalites/analyse-cv")).toBe("/fonctionnalites/analyse-cv");
+    expect(stripLocalePrefix("/en/features/analyse-cv")).toBe("/features/analyse-cv");
   });
 
   it("leaves other paths alone", () => {
-    for (const path of ["/", "/espace", "/entretien/abc", "/english", "/enquete"]) expect(stripLocalePrefix(path)).toBeNull();
+    for (const path of ["/", "/app", "/interview/abc", "/english", "/enquete"]) expect(stripLocalePrefix(path)).toBeNull();
   });
 });
 
@@ -62,7 +62,7 @@ describe("localHref", () => {
   it("puts the public site's links at their English URL", () => {
     expect(localHref("/contact", "en")).toBe("/en/contact");
     expect(localHref("/#faq", "en")).toBe("/en#faq");
-    expect(localHref("/fonctionnalites/analyse-cv?x=1", "en")).toBe("/en/fonctionnalites/analyse-cv?x=1");
+    expect(localHref("/features/analyse-cv?x=1", "en")).toBe("/en/features/analyse-cv?x=1");
   });
 
   it("leaves the rest alone", () => {

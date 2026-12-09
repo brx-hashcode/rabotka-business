@@ -173,7 +173,7 @@ export function OrganisationPage() {
 
 function RequestLink(chunks: ReactNode) {
   return (
-    <Link href="/espace/reclamations/nouvelle" className="font-medium text-foreground underline underline-offset-2">
+    <Link href="/app/claims/new" className="font-medium text-foreground underline underline-offset-2">
       {chunks}
     </Link>
   );

@@ -22,7 +22,7 @@ export function FeatureStages() {
   const t = useTranslations("site.stages");
   const STAGES = stages(useSiteCopy());
   return (
-    <section id="fonctionnalites" className="py-20 md:py-28">
+    <section id="features" className="py-20 md:py-28">
       <div className="mx-auto w-full max-w-7xl space-y-12 px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading

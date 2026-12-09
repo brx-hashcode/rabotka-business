@@ -67,7 +67,7 @@ describe("the note after the call", () => {
   it("finds the candidate's application and its card on the offer", () => {
     const c = { offerId: "o1", applicationId: null, externalApplicationId: "e1", cvResumeId: null, email: null };
     expect(applicationOf(c)).toEqual({ kind: "external", id: "e1" });
-    expect(applicationHref(c)).toBe("/espace/offres/o1?candidature=e1");
+    expect(applicationHref(c)).toBe("/app/jobs/o1?application=e1");
     expect(applicationOf({ ...c, externalApplicationId: null, cvResumeId: "r1" })).toBeNull();
     expect(applicationHref({ ...c, offerId: null })).toBeNull();
     expect(applicationOf(undefined)).toBeNull();

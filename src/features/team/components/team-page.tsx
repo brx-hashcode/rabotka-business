@@ -319,7 +319,7 @@ function Places({ seats }: Readonly<{ seats: Team["seats"] }>) {
       {!anyPlace && over.length === 0 && (
         <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm sm:ml-auto">
           {none ? t("noSeats") : t("full")}
-          <Link href="/espace/abonnement" className="font-medium text-foreground underline underline-offset-2">
+          <Link href="/app/subscription" className="font-medium text-foreground underline underline-offset-2">
             {t("changePlan")}
           </Link>
         </p>
@@ -707,7 +707,7 @@ function Activity() {
                   {offerId && (
                     <>
                       {" · "}
-                      <Link href={`/espace/offres/${offerId}`} className="font-medium underline underline-offset-2">
+                      <Link href={`/app/jobs/${offerId}`} className="font-medium underline underline-offset-2">
                         {t("seeOffer")}
                       </Link>
                     </>

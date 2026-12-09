@@ -72,7 +72,7 @@ export function ClaimDetailPage({ id }: Readonly<{ id: string }>) {
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/reclamations" label={tc("list.title")} current={title} />
+      <BackLink href="/app/claims" label={tc("list.title")} current={title} />
 
       {claim.isLoading ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">

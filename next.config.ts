@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
     // …and gives up on it after 30 s by default: an AI draft (two model calls
     // across the fallback chain), a report or a slow upload took longer.
     proxyTimeout: 120_000,
-    // The /espace pages are thin server shells around client screens that
+    // The /app pages are thin server shells around client screens that
     // load through React Query: going back to one reuses its shell for 5 min
     // instead of a server round trip. Sign-out and session expiry call
     // router.refresh(), which clears this cache.
@@ -51,18 +51,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
       {
+        source: "/careers/:slug",
+        has: [{ type: "query", key: "embed", value: "1" }],
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+      },
+      // Widgets pasted before 2026-12-09 still frame the French address: its
+      // redirect (src/proxy.ts) must be allowed in their frame too.
+      {
         source: "/carrieres/:slug",
         has: [{ type: "query", key: "embed", value: "1" }],
         headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
       },
-    ];
-  },
-  // « Tri des CV » became « Analyse de CV »: links already sent (in-app
-  // notifications, bookmarks) keep working.
-  async redirects() {
-    return [
-      { source: "/espace/tri-cv/nouveau", destination: "/espace/analyse-cv/nouvelle", permanent: true },
-      { source: "/espace/tri-cv/:path*", destination: "/espace/analyse-cv/:path*", permanent: true },
     ];
   },
 };

@@ -28,8 +28,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   const site: MetadataRoute.Sitemap = [
     ...MARKETING_PATHS.flatMap((p) => page(p, "weekly")),
-    ...FEATURE_SLUGS.flatMap((slug) => page(`/fonctionnalites/${slug}`, "monthly")),
-    ...GUIDE_SLUGS.flatMap((slug) => page(`/ressources/${slug}`, "monthly")),
+    ...FEATURE_SLUGS.flatMap((slug) => page(`/features/${slug}`, "monthly")),
+    ...GUIDE_SLUGS.flatMap((slug) => page(`/resources/${slug}`, "monthly")),
     ...SOLUTION_SLUGS.flatMap((slug) => page(`${SOLUTIONS_PATH}/${slug}`, "monthly")),
   ];
   const map = await careersSitemapServer();
@@ -37,12 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...site,
     ...map.companies.map((c) => ({
-      url: `${origin}/carrieres/${c.slug}`,
+      url: `${origin}/careers/${c.slug}`,
       lastModified: c.updatedAt,
       changeFrequency: "daily" as const,
     })),
     ...map.offers.map((o) => ({
-      url: `${origin}/carrieres/${o.slug}/${o.reference}`,
+      url: `${origin}/careers/${o.slug}/${o.reference}`,
       lastModified: o.updatedAt,
     })),
   ];

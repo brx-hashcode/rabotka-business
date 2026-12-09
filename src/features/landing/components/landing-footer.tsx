@@ -174,7 +174,7 @@ export function LandingFooter({ countries }: Readonly<{ countries: BusinessCount
 
             <div className="space-y-5 lg:justify-self-end">
               {countries.length > 0 && (
-                <Link href="/#pays" className="group flex items-center gap-4">
+                <Link href="/#countries" className="group flex items-center gap-4">
                   <span className="flex -space-x-2">
                     {flags.map((c) => (
                       // eslint-disable-next-line @next/next/no-img-element

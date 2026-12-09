@@ -22,9 +22,9 @@ describe("structured data", () => {
   it("gives each step of the trail its absolute URL in the page's language", () => {
     const trail = breadcrumbLd("https://b.example", "en", [
       { name: "Rabotka Business", path: "/" },
-      { name: "ATS for Africa", path: "/logiciel-de-recrutement/afrique" },
+      { name: "ATS for Africa", path: "/recruitment-software/afrique" },
     ]).itemListElement;
-    expect(trail.map((s) => s.item)).toEqual(["https://b.example/en", "https://b.example/en/logiciel-de-recrutement/afrique"]);
+    expect(trail.map((s) => s.item)).toEqual(["https://b.example/en", "https://b.example/en/recruitment-software/afrique"]);
     expect(breadcrumbLd("https://b.example", "fr", [{ name: "Accueil", path: "/" }]).itemListElement[0].item).toBe("https://b.example");
   });
 });

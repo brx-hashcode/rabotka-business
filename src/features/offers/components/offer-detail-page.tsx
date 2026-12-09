@@ -160,11 +160,11 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   // An Évaluateur reads the offer; changing it is for those who hire.
   const hire = canHire(useMember().role);
   // Just published (new-offer-page): the moment to share it.
-  const [published, setPublished] = useQueryState("publiee");
+  const [published, setPublished] = useQueryState("published");
   // « Tableau » on the candidates: the page goes one column wide. The same
   // state as ApplicantsCard's (nuqs), so both change in the same render.
-  const [view] = useQueryState("vue", VIEW);
-  const board = view === "tableau";
+  const [view] = useQueryState("view", VIEW);
+  const board = view === "board";
   const noOfferLeft = !!subscription && offersFull(subscription.entitlements);
   const needsDate = !offer.data || isDatedMission(offer.data.employmentType);
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -233,7 +233,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
       queryClient.removeQueries({ queryKey: [...offersKey, id] });
       void refresh();
       toast.success(t("deleted"));
-      router.push("/espace/offres");
+      router.push("/app/jobs");
     },
     onError: (err) => toast.error(friendlyError(err, t("deleteFailed"))),
   });
@@ -264,7 +264,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   return (
     <OfferLanguageProvider offer={o}>
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/offres" label={t("back")} current={o?.title} />
+      <BackLink href="/app/jobs" label={t("back")} current={o?.title} />
 
       {offer.isLoading ? (
         <>
@@ -299,7 +299,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                 {/* Waiting for approval, it can be put right before it goes online. */}
                 {hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED" || o.status === "PENDING_APPROVAL") && (
                   <Link
-                    href={`/espace/offres/${o.id}/modifier`}
+                    href={`/app/jobs/${o.id}/edit`}
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-medium text-sm text-white hover:bg-ink/90"
                   >
                     <IconPencil className="size-4" />
@@ -353,7 +353,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                       hint: subscription?.entitlements.hrExports ? t("exportHint") : t("higherPlans"),
                       onSelect: () => {
                         if (!subscription?.entitlements.hrExports) {
-                          router.push("/espace/abonnement");
+                          router.push("/app/subscription");
                           return;
                         }
                         downloadFile(
@@ -606,8 +606,8 @@ function Tile({
   );
 }
 
-/** `?vue=`: the candidates as a list or a board; the page and the card share it. */
-const VIEW = parseAsStringLiteral(["liste", "tableau"] as const).withDefault("liste");
+/** `?view=`: the candidates as a list or a board; the page and the card share it. */
+const VIEW = parseAsStringLiteral(["list", "board"] as const).withDefault("list");
 
 const TABS: { key: "all" | ApplicationStage }[] = [
   { key: "all" },
@@ -644,11 +644,11 @@ function ApplicantsCard({
 }: Readonly<{ offer: Offer; applicants?: OfferApplicant[]; outsiders: ExternalApplication[]; loading: boolean }>) {
   const t = useTranslations("offers.applicants");
   const whyNot = useWhyNot();
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
   // The list, or the board (one column per step); in the URL too.
-  const [view, setView] = useQueryState("vue", VIEW);
-  const switchView = (next: "liste" | "tableau") => {
+  const [view, setView] = useQueryState("view", VIEW);
+  const switchView = (next: "list" | "board") => {
     if (next !== view) void setView(next);
   };
   const list = applicants ?? [];
@@ -659,7 +659,7 @@ function ApplicantsCard({
         outsiders.filter((a) => externalStage(a) === k).length;
   // Opened from a notification on one candidature: show every stage, and
   // bring that candidate into view once the lists are in.
-  const focusId = useSearchParams().get("candidature");
+  const focusId = useSearchParams().get("application");
   const loaded = !loading;
   useEffect(() => {
     if (!focusId || !loaded) return;
@@ -797,8 +797,8 @@ function ApplicantsCard({
           <div role="tablist" aria-label={t("display")} className="flex shrink-0 gap-1 rounded-full bg-page p-1">
             {(
               [
-                { key: "liste", label: t("list"), icon: IconList },
-                { key: "tableau", label: t("board"), icon: IconLayoutKanban },
+                { key: "list", label: t("list"), icon: IconList },
+                { key: "board", label: t("board"), icon: IconLayoutKanban },
               ] as const
             ).map((v) => (
               <button
@@ -832,7 +832,7 @@ function ApplicantsCard({
             {open ? t("noneOpen") : t("noneClosed")}
           </p>
         </div>
-      ) : view === "tableau" ? (
+      ) : view === "board" ? (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.99] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
         <OfferBoard
           offerId={o.id}
@@ -1258,7 +1258,7 @@ function ApplicantRow({
             {waiting ? <Loader className="size-4 animate-spin" /> : "–"}
           </span>
         )}
-        <Link href={`/espace/candidats/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
+        <Link href={`/app/candidates/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <Avatar className="size-10 shrink-0 rounded-xl">
             {a.worker.avatarUrl && <AvatarImage src={a.worker.avatarUrl} alt="" className="object-cover" />}
             <AvatarFallback className="rounded-xl bg-card font-medium">{getInitials(name)}</AvatarFallback>
@@ -1640,7 +1640,7 @@ function SuggestedCard({
         <div className="flex items-center gap-2">
           <h2 className="font-semibold text-xl">{t("suggested")}</h2>
         </div>
-        <Link href={`/espace/recherche?${more}`} className="font-medium text-sm text-whatsapp-dark hover:underline">
+        <Link href={`/app/search?${more}`} className="font-medium text-sm text-whatsapp-dark hover:underline">
           {t("moreProfiles")}
         </Link>
       </div>

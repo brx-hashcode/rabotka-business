@@ -37,7 +37,7 @@ export function SubscriptionBanner({ className }: Readonly<{ className?: string 
 
   return (
     <Link
-      href="/espace/abonnement"
+      href="/app/subscription"
       className={cn(
         "flex items-center gap-4 rounded-3xl bg-chip-violet p-5 text-chip-violet-foreground transition-opacity hover:opacity-90",
         className,

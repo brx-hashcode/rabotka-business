@@ -47,7 +47,7 @@ export function PracticePage({ token, initialSession }: Readonly<{ token: string
   const invitation = useQuery({ queryKey: ["invitation", token], queryFn: () => getInvitation(token), retry: false });
   const state = useQuery({ queryKey: practiceStateKey(token), queryFn: () => getPracticeState(token), retry: false });
   const [sessionId, setSessionId] = useState<string | null>(initialSession);
-  const backHref = `/entretien/${encodeURIComponent(token)}`;
+  const backHref = `/interview/${encodeURIComponent(token)}`;
 
   // The hands-free conversation's sound and microphone, opened in a tap and
   // kept from one question to the next; released on leaving or at the end.

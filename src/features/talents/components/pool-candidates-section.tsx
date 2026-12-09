@@ -179,7 +179,7 @@ function PoolCard({ candidate: c }: Readonly<{ candidate: PoolCandidate }>) {
           until: c.keptUntil ? dayMonthYear(c.keptUntil) : "none",
           o: (chunks) =>
             c.appliedFor.id ? (
-              <Link href={`/espace/offres/${c.appliedFor.id}`} className="font-medium text-foreground hover:underline">
+              <Link href={`/app/jobs/${c.appliedFor.id}`} className="font-medium text-foreground hover:underline">
                 {chunks}
               </Link>
             ) : (
@@ -336,7 +336,7 @@ function PoolInviteDialog({
       ) : list.length === 0 ? (
         <p className="rounded-2xl bg-page p-4 text-muted-foreground text-sm">
           {t("noOtherOffer")}{" "}
-          <Link href="/espace/offres/nouvelle" className="font-medium text-whatsapp-dark underline">
+          <Link href="/app/jobs/new" className="font-medium text-whatsapp-dark underline">
             {t("publish")}
           </Link>
         </p>

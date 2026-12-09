@@ -7,7 +7,7 @@ import type { MockupKey, NavLink } from "./content";
  * says it in its title, heading and text, then sends on to the features and
  * the demo. All live under one path, the words people search for.
  */
-export const SOLUTIONS_PATH = "/logiciel-de-recrutement";
+export const SOLUTIONS_PATH = "/recruitment-software";
 
 const SOLUTION_META: { slug: keyof SiteCopy["solutions"]; mockup: Exclude<MockupKey, "pipeline"> }[] = [
   { slug: "pme", mockup: "applicants" },

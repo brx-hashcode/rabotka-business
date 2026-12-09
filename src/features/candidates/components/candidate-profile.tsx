@@ -278,7 +278,7 @@ export function CandidateProfile({ workerId, asPage }: Readonly<{ workerId: stri
             card's h1, next to the photo. */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
-            href={country ? `/espace/recherche?country=${encodeURIComponent(country)}` : "/espace/recherche"}
+            href={country ? `/app/search?country=${encodeURIComponent(country)}` : "/app/search"}
             aria-label={t("back")}
             className="inline-flex h-10 items-center gap-2 rounded-full bg-card pr-4 pl-3 font-medium text-muted-foreground text-sm transition-colors hover:text-foreground"
           >

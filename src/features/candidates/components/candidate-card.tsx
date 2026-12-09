@@ -36,7 +36,7 @@ export function CandidateCard({
   const locale = useLocale() as Locale;
   const trade = useTradeName();
   const name = `${c.firstName} ${c.lastName}`.trim();
-  const href = `/espace/candidats/${c.id}${country ? `?country=${encodeURIComponent(country)}` : ""}`;
+  const href = `/app/candidates/${c.id}${country ? `?country=${encodeURIComponent(country)}` : ""}`;
   return (
     <li className={cn("flex flex-col gap-4 rounded-3xl bg-page p-5", compact && "gap-3 p-4")}>
       <div className="flex items-start gap-3.5">

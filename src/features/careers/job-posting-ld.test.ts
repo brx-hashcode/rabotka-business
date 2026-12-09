@@ -33,7 +33,7 @@ const offer: CareersOffer = {
 
 describe("jobPostingLd", () => {
   it("describes the offer the way Google for Jobs reads it", () => {
-    const ld = jobPostingLd(company, offer, "https://business.rabotka.work/carrieres/kamoa/RBT-1");
+    const ld = jobPostingLd(company, offer, "https://business.rabotka.work/careers/kamoa/RBT-1");
     expect(ld).toMatchObject({
       "@type": "JobPosting",
       title: "Comptable",

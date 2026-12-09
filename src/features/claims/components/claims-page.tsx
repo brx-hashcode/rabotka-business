@@ -43,8 +43,8 @@ export function ClaimsPage() {
   const t = useTranslations("claims.list");
   const friendlyError = useFriendlyError();
   const claims = useQuery({ queryKey: claimsKey, queryFn: () => listClaims(1, 100) });
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(["open", "closed"] as const).withDefault("open"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["open", "closed"] as const).withDefault("open"));
   const all = claims.data?.data ?? [];
   const open = all.filter((c) => !isClosed(c.status as ClaimStatus));
   const closed = all.filter((c) => isClosed(c.status as ClaimStatus));
@@ -59,7 +59,7 @@ export function ClaimsPage() {
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
         <Link
-          href="/espace/reclamations/nouvelle"
+          href="/app/claims/new"
           className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 font-medium text-white hover:bg-ink/90"
         >
           <IconPlus className="size-4" />
@@ -132,7 +132,7 @@ export function ClaimsPage() {
             {tab === "open" && (
               <li>
                 <Link
-                  href="/espace/reclamations/nouvelle"
+                  href="/app/claims/new"
                   className="flex h-full min-h-48 flex-col items-center justify-center gap-3 rounded-3xl bg-card/60 p-5 text-center text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
                 >
                   <span className="flex size-11 items-center justify-center rounded-2xl bg-page">
@@ -159,7 +159,7 @@ function ClaimCard({ claim: c }: Readonly<{ claim: Claim }>) {
   const updated = c.updatedAt !== c.createdAt;
   return (
     <Link
-      href={`/espace/reclamations/${c.id}`}
+      href={`/app/claims/${c.id}`}
       className="group flex h-full min-h-48 flex-col gap-4 rounded-3xl bg-card p-5 transition-colors hover:bg-card/70"
     >
       <div className="flex items-start justify-between gap-3">
