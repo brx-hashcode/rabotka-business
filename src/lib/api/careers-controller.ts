@@ -32,7 +32,8 @@ export type CareersOfferSummary = {
   /** ISO 3166-1 (« CG »): the country as Google for Jobs wants it. */
   countryCode?: string | null;
   countryName: string | null;
-  quantity: number;
+  /** Null: no number of posts set. */
+  quantity: number | null;
 };
 
 export type CareersQuestion = {

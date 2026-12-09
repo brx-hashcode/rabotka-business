@@ -27,7 +27,8 @@
     "none": "No jobs yet",
     "noneInState": "No jobs in this state",
     "publishFirst": "Publish your first job",
-    "filled": "{filled}/{quantity, plural, one {# position filled} other {# positions filled}}"
+    "filled": "{filled}/{quantity, plural, one {# position filled} other {# positions filled}}",
+    "retained": "{count, plural, one {# hired} other {# hired}}"
   },
   "candidate": {
     "strengths": "Strengths",
@@ -411,6 +412,7 @@
     "waitingReply": "waiting for your reply",
     "noneWaiting": "none waiting",
     "filled": "Positions filled",
+    "retained": "{count, plural, one {# hired} other {# hired}}",
     "importDevice": "Import CVs from your computer",
     "importDeviceHint": "Analysed and ranked with the candidates",
     "importMail": "Import CVs from your mailbox",
@@ -756,7 +758,7 @@
     "v": {
       "title": "Between 5 and 100 characters",
       "description": "Between {min} and {max} characters",
-      "quantity": "Between 1 and 100 people",
+      "quantity": "Between 1 and 100 people, or leave it empty",
       "category": "Choose a trade",
       "note": "500 characters at most",
       "date": "The mission's date is required",
@@ -798,6 +800,7 @@
     "addressPlaceholder": "Area, street, landmark",
     "positionsAndPay": "Positions and pay",
     "quantity": "Number of people",
+    "quantityHint": "Leave it empty if the number isn't set: the offer stays open until you close it.",
     "amount": "Amount ({currency})",
     "currency": "Currency",
     "flow": "Pay frequency",

@@ -45,6 +45,7 @@ import { SourcesDonut } from "./sources-donut";
 import { StatTile } from "./stat-tile";
 import { offersUsed } from "#/features/subscription/offers-quota";
 import { packCredits, planShare } from "#/features/subscription/packs";
+import { filledCount } from "#/features/offers/positions";
 
 const PERIODS: StatsPeriod[] = [7, 30, 90];
 
@@ -637,9 +638,11 @@ function OffersCard({ offers }: Readonly<{ offers: BusinessStats["topOffers"] }>
                 </div>
                 <div className="space-y-1">
                   <p className="text-muted-foreground text-xs">
-                    {t("filled", { filled: Math.min(o.hired, o.quantity), quantity: o.quantity })}
+                    {o.quantity == null
+                      ? t("retained", { count: o.hired })
+                      : t("filled", { filled: filledCount(o.hired, o.quantity), quantity: o.quantity })}
                   </p>
-                  <Bar value={Math.min(o.hired, o.quantity)} max={o.quantity} />
+                  {o.quantity != null && <Bar value={filledCount(o.hired, o.quantity)} max={o.quantity} />}
                 </div>
                 <span
                   className={cn(

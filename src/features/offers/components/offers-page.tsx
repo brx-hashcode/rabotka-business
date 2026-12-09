@@ -212,7 +212,9 @@ function OfferCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
         )}
         <li className="flex items-center gap-2">
           <IconUsers className="size-4 shrink-0" />
-          {t("filled", { filled: o.acceptedCount, quantity: o.quantity })}
+          {o.quantity == null
+            ? t("retained", { count: o.acceptedCount })
+            : t("filled", { filled: o.acceptedCount, quantity: o.quantity })}
         </li>
       </ul>
       {o.amount !== null && (

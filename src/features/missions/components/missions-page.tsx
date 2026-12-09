@@ -24,6 +24,7 @@ import {
 } from "#/lib/api/offer-controller";
 import { cn, getInitials } from "#/lib/utils";
 import { pollEvery } from "#/features/layout/socket-status";
+import { filledCount, filledShare } from "#/features/offers/positions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HIRED = new Set(["ACCEPTED", "WAITING_PAYMENT", "STARTED", "END"]);
@@ -161,7 +162,8 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
   const at = o.scheduledAt ? new Date(o.scheduledAt) : null;
   const days = at ? Math.ceil((at.getTime() - new Date().setHours(0, 0, 0, 0)) / DAY_MS) - 1 : null;
   const place = o.isRemote ? tLabels("offer.remote") : [o.city, o.countryName].filter(Boolean).join(", ");
-  const filled = Math.min(hired.length, o.quantity);
+  const filled = filledCount(hired.length, o.quantity);
+  const share = filledShare(filled, o.quantity);
 
   return (
     <article className="flex h-full flex-col gap-5 rounded-3xl bg-card p-5">
@@ -223,12 +225,18 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
         <div className="flex items-baseline justify-between text-xs">
           <span className="text-muted-foreground">{t("team")}</span>
           <span className="font-medium tabular-nums">
-            {team.isLoading ? `…/${o.quantity}` : t("positions", { filled, quantity: o.quantity })}
+            {team.isLoading
+              ? "…"
+              : o.quantity == null
+                ? t("retained", { count: filled })
+                : t("positions", { filled, quantity: o.quantity })}
           </span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-page">
-          <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${(filled / o.quantity) * 100}%` }} />
-        </div>
+        {share !== null && (
+          <div className="h-1.5 overflow-hidden rounded-full bg-page">
+            <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${share}%` }} />
+          </div>
+        )}
       </div>
 
       {team.isLoading ? (

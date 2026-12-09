@@ -138,6 +138,7 @@ import { TeamOpinionButton } from "#/features/team/components/team-opinion";
 import { getOfferOpinions, offerOpinionsKey, type Verdict } from "#/lib/api/candidate-notes-controller";
 import { useWhyNot } from "#/lib/use-why-not";
 import { pollEvery } from "#/features/layout/socket-status";
+import { filledCount, filledShare, isFull } from "#/features/offers/positions";
 
 /**
  * One offer: where it stands (applications, positions filled, time left), its
@@ -317,7 +318,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                   </button>
                 )}
                 {/* Expired, or closed by hand with posts still free: it can recruit again. */}
-                {hire && (o.status === "EXPIRED" || (o.status === "FILLED" && !!o.closedAt && o.acceptedCount < o.quantity)) && (
+                {hire && (o.status === "EXPIRED" || (o.status === "FILLED" && !!o.closedAt && !isFull(o.acceptedCount, o.quantity))) && (
                   <button
                     type="button"
                     onClick={() => setRepublishing(true)}
@@ -535,7 +536,8 @@ function OfferHeader({
   // `acceptedCount` counts ACCEPTED only; a hire that has started or ended still fills its seat.
   const hired =
     list.filter((a) => applicationStage(a.status) === "hired").length + outsiders.filter((a) => a.status === "RETAINED").length;
-  const filled = Math.min(Math.max(o.acceptedCount, hired), o.quantity);
+  const filled = filledCount(Math.max(o.acceptedCount, hired), o.quantity);
+  const share = filledShare(filled, o.quantity);
   const left = o.scheduledAt ? daysUntil(o.scheduledAt) : null;
   const open = o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED";
   const closing = closingTile(o, left, tLabels, locale);
@@ -566,10 +568,16 @@ function OfferHeader({
           value={applicants ? String(toReview) : "—"}
           hint={toReview > 0 ? t("waitingReply") : t("noneWaiting")}
         />
-        <Tile icon={IconUserCheck} label={t("filled")} value={`${filled}/${o.quantity}`}>
-          <div className="h-1.5 overflow-hidden rounded-full bg-card">
-            <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${(filled / o.quantity) * 100}%` }} />
-          </div>
+        <Tile
+          icon={IconUserCheck}
+          label={t("filled")}
+          value={o.quantity == null ? t("retained", { count: filled }) : `${filled}/${o.quantity}`}
+        >
+          {share !== null && (
+            <div className="h-1.5 overflow-hidden rounded-full bg-card">
+              <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${share}%` }} />
+            </div>
+          )}
         </Tile>
         <Tile
           icon={IconCalendarEvent}
@@ -688,7 +696,7 @@ function ApplicantsCard({
   const stillWaiting = waiting.length + waitingOutsiders.length;
   const hiredCount =
     list.filter((a) => applicationStage(a.status) === "hired").length + outsiders.filter((a) => a.status === "RETAINED").length;
-  const filled = o.status === "FILLED" || hiredCount >= o.quantity;
+  const filled = o.status === "FILLED" || isFull(hiredCount, o.quantity);
 
   // Every candidate in one list, wherever they applied from, ranked by score.
   const all: Entry[] = [
@@ -1674,7 +1682,7 @@ function DetailsCard({ offer: o, category }: Readonly<{ offer: Offer; category?:
         ]
       : []),
     { icon: IconMapPin, label: t("place"), value: place || t("notSet"), hint: o.isRemote ? undefined : (o.address ?? undefined) },
-    { icon: IconUsers, label: t("positions"), value: t("people", { count: o.quantity }) },
+    { icon: IconUsers, label: t("positions"), value: o.quantity == null ? t("notSet") : t("people", { count: o.quantity }) },
     {
       icon: IconCash,
       label: t("pay"),

@@ -386,7 +386,7 @@ export type BusinessStats = {
     id: string;
     title: string;
     status: OfferStatus;
-    quantity: number;
+    quantity: number | null;
     hired: number;
     applications: number;
     toReview: number;

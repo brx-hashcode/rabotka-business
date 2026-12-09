@@ -77,7 +77,7 @@ function OfferFacts({ offer }: Readonly<{ offer: Offer }>) {
       label: t("publishedOn"),
       value: new Date(offer.createdAt).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }),
     },
-    { label: t("hired"), value: `${offer.acceptedCount}/${offer.quantity}` },
+    { label: t("hired"), value: offer.quantity == null ? String(offer.acceptedCount) : `${offer.acceptedCount}/${offer.quantity}` },
   ];
   return (
     <section className="space-y-3 rounded-3xl bg-card p-6">
