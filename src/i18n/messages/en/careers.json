@@ -219,7 +219,7 @@
     "test": {
       "title": "{business} invites you to a test",
       "body": "{count, plural, one {# question} other {# questions}}{limit, plural, =0 {, no time limit} other {, # minutes once started}}. To take before {date}.",
-      "started": "You started the test: the clock keeps running.",
+      "started": "You started the test: stay on its page until you finish.",
       "open": "Take the test",
       "resume": "Resume the test",
       "done": "Your answers were sent to {business}. Thank you!",
@@ -263,8 +263,9 @@
     "title": "{business}’s test",
     "until": "To take before {date}.",
     "rules": {
+      "stayOnPage": "Stay on this page until you finish. If you switch tab or app, or reload the page, you get a warning; the second time, the test ends.",
       "count": "{count, plural, one {# question} other {# questions}}.",
-      "time": "{minutes} minutes from “Start the test”. The clock keeps running if you leave the page.",
+      "time": "{minutes} minutes from “Start the test”.",
       "noTime": "No time limit.",
       "saved": "Your answers are saved as you go.",
       "once": "You can take it only once."
@@ -280,10 +281,16 @@
     "confirmBlank": "{count, plural, one {One question has no answer.} other {# questions have no answer.}} You won’t be able to change your answers.",
     "submit": "Finish the test",
     "submitAnyway": "Finish anyway",
+    "leftTitle": "You left the page",
+    "left": "Your answers are kept. Stay on this page until you finish: if you leave it again, the test ends and your saved answers are graded.",
+    "leftOk": "Got it",
+    "leftOnce": "Warning: you left the page",
     "doneTitle": "Test finished",
     "done": "Your answers were sent to {business}. Thank you!",
     "closedTitle": "Test unavailable",
     "closed": "The date to take this test has passed, or the application has ended.",
+    "leftEndedTitle": "Test ended",
+    "leftEnded": "You left the page a second time: the test ended and your saved answers were sent to {business}.",
     "yes": "Yes",
     "no": "No"
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { remainingText, unanswered } from "./test-timer";
+import { leaveWarning, remainingText, unanswered } from "./test-timer";
 
 describe("test timer", () => {
   it("shows minutes and seconds, hours when there are", () => {
@@ -12,5 +12,17 @@ describe("test timer", () => {
 
   it("counts the questions left blank", () => {
     expect(unanswered(["1", "", " ", "yes"])).toBe(2);
+  });
+});
+
+describe("leaving the test page", () => {
+  it("warns once after the first departure, until it is read", () => {
+    expect(leaveWarning(0, 2, 0)).toBe(false);
+    expect(leaveWarning(1, 2, 0)).toBe(true);
+    expect(leaveWarning(1, 2, 1)).toBe(false);
+  });
+
+  it("does not warn once leaving has ended the test", () => {
+    expect(leaveWarning(2, 2, 1)).toBe(false);
   });
 });

@@ -219,7 +219,7 @@
     "test": {
       "title": "{business} vous propose un test",
       "body": "{count, plural, one {# question} other {# questions}}{limit, plural, =0 {, sans limite de temps} other {, # minutes une fois commencé}}. À passer avant le {date}.",
-      "started": "Vous avez commencé le test : le temps continue de courir.",
+      "started": "Vous avez commencé le test : restez sur sa page jusqu’à la fin.",
       "open": "Passer le test",
       "resume": "Reprendre le test",
       "done": "Vos réponses ont été envoyées à {business}. Merci !",
@@ -263,8 +263,9 @@
     "title": "Le test de {business}",
     "until": "À passer avant le {date}.",
     "rules": {
+      "stayOnPage": "Restez sur cette page jusqu’à la fin. Si vous changez d’onglet ou d’application, ou si vous rechargez la page, vous recevez un avertissement ; la deuxième fois, le test se termine.",
       "count": "{count, plural, one {# question} other {# questions}}.",
-      "time": "{minutes} minutes à partir de « Commencer le test ». Le temps continue de courir si vous quittez la page.",
+      "time": "{minutes} minutes à partir de « Commencer le test ».",
       "noTime": "Pas de limite de temps.",
       "saved": "Vos réponses sont enregistrées au fur et à mesure.",
       "once": "Vous ne pouvez le passer qu’une fois."
@@ -280,10 +281,16 @@
     "confirmBlank": "{count, plural, one {Une question est sans réponse.} other {# questions sont sans réponse.}} Vous ne pourrez plus changer vos réponses.",
     "submit": "Terminer le test",
     "submitAnyway": "Terminer quand même",
+    "leftTitle": "Vous avez quitté la page",
+    "left": "Vos réponses sont gardées. Restez sur cette page jusqu’à la fin : si vous la quittez encore, le test se termine et vos réponses enregistrées sont notées.",
+    "leftOk": "J’ai compris",
+    "leftOnce": "Avertissement : vous avez quitté la page",
     "doneTitle": "Test terminé",
     "done": "Vos réponses ont été envoyées à {business}. Merci !",
     "closedTitle": "Test indisponible",
     "closed": "La date pour passer ce test est passée, ou la candidature n’est plus en cours.",
+    "leftEndedTitle": "Test terminé",
+    "leftEnded": "Vous avez quitté la page une deuxième fois : le test s’est terminé et vos réponses enregistrées ont été envoyées à {business}.",
     "yes": "Oui",
     "no": "Non"
   },

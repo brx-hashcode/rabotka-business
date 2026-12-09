@@ -1,3 +1,5 @@
+import { appConfig } from "#/config";
+
 import { BusinessBaseController } from "./base-controller";
 
 /**
@@ -24,6 +26,9 @@ export type OfferTestCard = {
 
 export type TestAttemptStatus = "SENT" | "STARTED" | "SUBMITTED" | "EXPIRED" | "CANCELLED";
 
+/** Why a test ended: handed in, out of time, or the candidate left the page twice. */
+export type TestEndReason = "SUBMITTED" | "TIME_UP" | "LEFT_PAGE";
+
 /** The card's badge; `score` once handed in. */
 export type TestBadge = { status: TestAttemptStatus; score: number | null };
 
@@ -37,6 +42,10 @@ export type BusinessTestAttempt = {
   score: number | null;
   points: number | null;
   maxPoints: number | null;
+  /** Why it ended; null before, and on tests ended before it was kept. */
+  endReason: TestEndReason | null;
+  /** Times the candidate left the page while taking it. */
+  leftCount: number;
   /** Once handed in: each question with its right answer and theirs. */
   rows: { question: TestQuestion; answer: string | null; right: boolean; points: number }[] | null;
 };
@@ -74,6 +83,11 @@ export type CandidateTestView = {
   questions: CandidateTestQuestion[] | null;
   /** One per question: the option index, "yes"/"no", or the number typed. */
   answers: (string | null)[] | null;
+  /** Times they left the page; at `leaveLimit` the test ends. */
+  leftCount: number;
+  leaveLimit: number;
+  /** Why it ended, once DONE. */
+  endedBy: TestEndReason | null;
 };
 
 export const offerTestKey = (offerId: string) => ["offer-test", offerId];
@@ -137,6 +151,22 @@ class PracticalTestController extends BusinessBaseController {
   submit(token: string, answers: string[]): Promise<CandidateTestView> {
     return this.post(`${status(token)}/submit`, { answers });
   }
+
+  /**
+   * The candidate left the page: sent as it hides, with `keepalive` so it
+   * still arrives on a reload or a closed tab. The answers ride along.
+   */
+  async left(token: string, answers: string[]): Promise<CandidateTestView> {
+    const res = await fetch(`${appConfig.apiUrl}${status(token)}/left`, {
+      method: "POST",
+      keepalive: true,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers }),
+    });
+    if (!res.ok) throw new Error(`left: ${res.status}`);
+    return (await res.json()) as CandidateTestView;
+  }
 }
 
 const controller = new PracticalTestController();
@@ -151,3 +181,4 @@ export const getCandidateTest = controller.take.bind(controller);
 export const startCandidateTest = controller.start.bind(controller);
 export const saveCandidateTest = controller.save.bind(controller);
 export const submitCandidateTest = controller.submit.bind(controller);
+export const leaveCandidateTest = controller.left.bind(controller);

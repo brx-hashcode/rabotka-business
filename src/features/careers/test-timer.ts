@@ -13,3 +13,11 @@ export const LOW_TIME_MS = 60_000;
 
 /** How many questions are still unanswered. */
 export const unanswered = (answers: string[]) => answers.filter((a) => !a.trim()).length;
+
+/**
+ * The warning after leaving the page: shown while they have left fewer times
+ * than the limit and have not read it yet (`seen`: the count they last read).
+ */
+export function leaveWarning(leftCount: number, leaveLimit: number, seen: number): boolean {
+  return leftCount > seen && leftCount < leaveLimit;
+}

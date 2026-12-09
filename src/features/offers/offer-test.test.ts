@@ -4,6 +4,7 @@ import type { TestQuestion } from "#/lib/api/practical-test-controller";
 
 import {
   answerText,
+  attemptNotes,
   blankDraft,
   draftProblem,
   fromDraft,
@@ -96,5 +97,18 @@ describe("« Suggérer d'autres questions »", () => {
     expect(suggestionPlan(loaded(14)).count).toBe(10);
     const full = Array.from({ length: 20 }, (_, i) => ({ ...toDraft(q(`M${i} ?`)), edited: true }));
     expect(suggestionPlan(full).count).toBe(0);
+  });
+});
+
+describe("what the team reads under a test's score", () => {
+  it("says the candidate left the page when that ended it", () => {
+    expect(attemptNotes("LEFT_PAGE", 2)).toEqual(["LEFT_PAGE"]);
+  });
+
+  it("says the time ran out, and how often they left", () => {
+    expect(attemptNotes("TIME_UP", 1)).toEqual(["TIME_UP", "left"]);
+    expect(attemptNotes("SUBMITTED", 1)).toEqual(["left"]);
+    expect(attemptNotes("SUBMITTED", 0)).toEqual([]);
+    expect(attemptNotes(null, 0)).toEqual([]);
   });
 });
