@@ -2,7 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import type { TestQuestion } from "#/lib/api/practical-test-controller";
 
-import { answerText, blankDraft, draftProblem, fromDraft, readNumber, rightAnswerText, toDraft, withoutOption, withTestKind } from "./offer-test";
+import {
+  answerText,
+  blankDraft,
+  draftProblem,
+  fromDraft,
+  readNumber,
+  rightAnswerText,
+  suggestionPlan,
+  toDraft,
+  withSuggestions,
+  withoutOption,
+  withTestKind,
+} from "./offer-test";
 
 const choice: TestQuestion = {
   kind: "CHOICE",
@@ -58,5 +70,26 @@ describe("offer test drafts", () => {
     expect(answerText(choice, "2", "Oui", "Non")).toBe("Continuer");
     expect(answerText({ kind: "YES_NO", label: "?", correct: "yes", points: 1 }, "no", "Oui", "Non")).toBe("Non");
     expect(answerText(choice, null, "Oui", "Non")).toBeNull();
+  });
+});
+
+describe("« Suggérer d'autres questions »", () => {
+  const q = (label: string): TestQuestion => ({ kind: "YES_NO", label, correct: "yes", points: 2 });
+
+  it("replaces the loaded and suggested questions, keeping the recruiter's own", () => {
+    const mine = { ...toDraft(q("Ma question ?")), edited: true };
+    const drafts = [toDraft(q("Ancienne 1 ?")), mine, toDraft(q("Ancienne 2 ?")), blankDraft()];
+    const next = withSuggestions(drafts, [q("Nouvelle 1 ?"), q("Nouvelle 2 ?")]);
+    expect(next.map((d) => d.label)).toEqual(["Ma question ?", "Nouvelle 1 ?", "Nouvelle 2 ?"]);
+    expect(next[1].edited).toBeUndefined();
+  });
+
+  it("asks for as many as it replaces, between 5 and 10, within the test's room", () => {
+    const loaded = (n: number) => Array.from({ length: n }, (_, i) => toDraft(q(`Q${i} ?`)));
+    expect(suggestionPlan([]).count).toBe(5);
+    expect(suggestionPlan(loaded(8)).count).toBe(8);
+    expect(suggestionPlan(loaded(14)).count).toBe(10);
+    const full = Array.from({ length: 20 }, (_, i) => ({ ...toDraft(q(`M${i} ?`)), edited: true }));
+    expect(suggestionPlan(full).count).toBe(0);
   });
 });

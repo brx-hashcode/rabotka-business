@@ -26,6 +26,11 @@ export type TestDraft = {
   min: string;
   max: string;
   points: number;
+  /**
+   * Written or changed by the recruiter in this editor: « Suggérer d'autres
+   * questions » keeps it. Loaded, suggested or copied ones it replaces.
+   */
+  edited?: boolean;
 };
 
 export function blankDraft(kind: TestQuestionKind = "CHOICE"): TestDraft {
@@ -37,6 +42,32 @@ export function toDraft(q: TestQuestion): TestDraft {
   if (q.kind === "CHOICE") return { ...base, label: q.label, options: [...q.options], correct: [...q.correct], points: q.points };
   if (q.kind === "YES_NO") return { ...base, label: q.label, yes: q.correct, points: q.points };
   return { ...base, label: q.label, min: String(q.min), max: q.max === q.min ? "" : String(q.max), points: q.points };
+}
+
+/** A question with nothing in it yet. */
+export const isBlankDraft = (d: TestDraft) => !d.label.trim() && d.options.every((o) => !o.trim()) && !d.min.trim();
+
+/** Suggested at once: at least a handful, at most what the AI writes in one go. */
+export const SUGGEST_MIN = 5;
+export const SUGGEST_MAX = 10;
+/** The recruiter's own words to the AI (the backend's limit). */
+export const SUGGEST_INSTRUCTIONS_MAX = 500;
+
+/**
+ * « Suggérer d'autres questions »: the questions it will replace (the ones
+ * not written or changed here), and how many to ask for in their place.
+ */
+export function suggestionPlan(drafts: TestDraft[]): { kept: TestDraft[]; count: number } {
+  const kept = drafts.filter((d) => d.edited && !isBlankDraft(d));
+  const replaced = drafts.filter((d) => !d.edited && !isBlankDraft(d)).length;
+  const room = TEST_QUESTIONS_MAX - kept.length;
+  return { kept, count: Math.max(0, Math.min(room, SUGGEST_MAX, Math.max(SUGGEST_MIN, replaced))) };
+}
+
+/** The recruiter's own questions first, then the new suggestions. */
+export function withSuggestions(drafts: TestDraft[], questions: TestQuestion[]): TestDraft[] {
+  const { kept } = suggestionPlan(drafts);
+  return [...kept, ...questions.slice(0, TEST_QUESTIONS_MAX - kept.length).map(toDraft)];
 }
 
 /** « 12,5 », « 1 200 » → a number; anything else → null. */

@@ -267,7 +267,7 @@
     "between": "de {min} à {max}",
     "suggest": "Suggérer des questions",
     "suggesting": "Suggestions…",
-    "suggested": "{count, plural, =0 {Aucune nouvelle question proposée.} one {Une question ajoutée : relisez-la avant d’enregistrer.} other {# questions ajoutées : relisez-les avant d’enregistrer.}}",
+    "suggested": "{count, plural, =0 {Aucune nouvelle question proposée.} one {Une nouvelle question : relisez-la avant d’enregistrer.} other {# nouvelles questions : relisez-les avant d’enregistrer.}}",
     "suggestFailed": "Les suggestions n’ont pas abouti. Réessayez.",
     "copy": "Reprendre le test d’une autre offre",
     "copied": "Questions reprises de « {title} » : enregistrez pour les garder.",
@@ -321,7 +321,10 @@
     "sheetHint": "Le test s’envoie depuis la carte d’un candidat de votre page carrières. Le modifier ne change pas un test déjà envoyé.",
     "menu": "Test pratique",
     "menuHint": "{count, plural, =0 {Le créer, Rabotka propose les questions} one {# question : la voir, la modifier} other {# questions : les voir, les modifier}}",
-    "copyShort": "Reprendre un autre test"
+    "copyShort": "Reprendre un autre test",
+    "instructionsLabel": "Ce que vous attendez de l’IA (facultatif)",
+    "instructionsPlaceholder": "Ex. : niveau senior, droit pénal des affaires, deux questions de calcul",
+    "replaceHint": "Les questions que vous avez écrites ou modifiées sont gardées ; les autres sont remplacées."
   },
   "approval": {
     "pendingTitle": "En attente de validation",
