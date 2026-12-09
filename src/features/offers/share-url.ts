@@ -4,7 +4,7 @@
  * it brings are counted there (candidate-source.ts reads `?source=`).
  */
 export function offerShareUrl(origin: string, slug: string, reference: string, source?: string): string {
-  const base = `${origin.replace(/\/$/, "")}/carrieres/${encodeURIComponent(slug)}/${encodeURIComponent(reference)}`;
+  const base = `${origin.replace(/\/$/, "")}/careers/${encodeURIComponent(slug)}/${encodeURIComponent(reference)}`;
   return source ? `${base}?source=${encodeURIComponent(source)}` : base;
 }
 

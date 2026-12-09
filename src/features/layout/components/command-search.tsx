@@ -36,7 +36,7 @@ const plain = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
  * full-text worker search — then the space's pages. An employer does not
  * know a worker's name: it describes the job (trade, skill, description),
  * so each result shows the description it matched on. A candidate opens in
- * a dialog (/espace/candidats/[id], intercepted). Never an address.
+ * a dialog (/app/candidates/[id], intercepted). Never an address.
  */
 export function CommandSearch() {
   const router = useRouter();
@@ -124,7 +124,7 @@ export function CommandSearch() {
               ) : forbidden ? (
                 <div className="space-y-2 px-2 py-4 text-sm">
                   <p className="text-muted-foreground">{t("search.planRequired")}</p>
-                  <Link href="/espace/abonnement" onClick={close} className="font-medium text-whatsapp-dark hover:underline">
+                  <Link href="/app/subscription" onClick={close} className="font-medium text-whatsapp-dark hover:underline">
                     {t("search.seePlans")}
                   </Link>
                 </div>
@@ -143,7 +143,7 @@ export function CommandSearch() {
                       value={`candidate-${c.id}`}
                       onSelect={() => {
                         close();
-                        router.push(`/espace/candidats/${c.id}`);
+                        router.push(`/app/candidates/${c.id}`);
                       }}
                       className="gap-3"
                     >

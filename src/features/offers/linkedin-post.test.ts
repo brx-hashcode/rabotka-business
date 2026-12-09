@@ -30,7 +30,7 @@ const offer = {
   scheduledAt: "2026-11-14T08:00:00.000Z",
   description: "Entretien des bureaux et des sanitaires. Horaires du matin, du lundi au vendredi.",
   categoryName: "Nettoyage",
-  url: "https://business.rabotka.work/carrieres/zuafood/RBT-YWK78?source=linkedin",
+  url: "https://business.rabotka.work/careers/zuafood/RBT-YWK78?source=linkedin",
 };
 
 describe("defaultLinkedinText", () => {
@@ -40,7 +40,7 @@ describe("defaultLinkedinText", () => {
         "🚀 ZuaFood recrute : Agent d'entretien de bureaux",
         "📍 Brazzaville · 💼 Mission · 💰 1 000 FCFA / heure\n📅 Mission le 14 novembre",
         "Entretien des bureaux et des sanitaires. Horaires du matin, du lundi au vendredi.",
-        "👉 Postulez en ligne, sans créer de compte : https://business.rabotka.work/carrieres/zuafood/RBT-YWK78?source=linkedin",
+        "👉 Postulez en ligne, sans créer de compte : https://business.rabotka.work/careers/zuafood/RBT-YWK78?source=linkedin",
         "#recrutement #emploi #Brazzaville #Nettoyage",
       ].join("\n\n"),
     );

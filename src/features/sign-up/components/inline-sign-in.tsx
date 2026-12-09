@@ -62,7 +62,7 @@ export function InlineSignIn({ email }: Readonly<{ email: string }>) {
       // would flash the empty first step (see SignUpDone).
       // A full load, for the reason SignUpDone gives.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full load, see above
-      globalThis.location.assign("/espace");
+      globalThis.location.assign("/app");
     } catch (err) {
       setError(friendlyError(err, t("code.failed"), { keepUnauthorized: true }));
       setPending(false);

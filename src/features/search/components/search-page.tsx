@@ -137,7 +137,7 @@ export function SearchPage() {
           <p className="max-w-md text-muted-foreground text-sm">
             {t("lockedText")}
           </p>
-          <Link href="/espace/abonnement" className="mt-1 inline-flex h-11 items-center rounded-full bg-ink px-5 font-medium text-sm text-white hover:bg-ink/90">
+          <Link href="/app/subscription" className="mt-1 inline-flex h-11 items-center rounded-full bg-ink px-5 font-medium text-sm text-white hover:bg-ink/90">
             {t("seePlans")}
           </Link>
         </section>

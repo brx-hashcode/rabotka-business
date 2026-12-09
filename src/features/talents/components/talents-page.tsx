@@ -62,8 +62,8 @@ export function TalentsPage() {
   const trade = useTradeName();
   const friendlyError = useFriendlyError();
   const talents = useQuery({ queryKey: talentsKey, queryFn: listTalents });
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TAB_KEYS).withDefault("all"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB_KEYS).withDefault("all"));
   // The search and the tag live in the URL too (?q=, ?tag=), so a reload keeps them.
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
   const [tag, setTag] = useQueryState("tag");
@@ -177,7 +177,7 @@ export function TalentsPage() {
                 : t("nobodyText")}
             </p>
             {all.length === 0 && (
-              <Link href="/espace/recherche" className="font-medium text-sm text-whatsapp-dark hover:underline">
+              <Link href="/app/search" className="font-medium text-sm text-whatsapp-dark hover:underline">
                 {t("searchLink")}
               </Link>
             )}
@@ -229,14 +229,14 @@ function TalentCard({ talent: t }: Readonly<{ talent: Talent }>) {
   return (
     <li className={cn("flex flex-col gap-4 rounded-3xl bg-page p-5", !t.available && "opacity-70")}>
       <div className="flex items-start gap-3.5">
-        <Link href={`/espace/candidats/${t.workerId}`} className="shrink-0">
+        <Link href={`/app/candidates/${t.workerId}`} className="shrink-0">
           <Avatar className="size-14 rounded-2xl">
             {t.avatarUrl && <AvatarImage src={t.avatarUrl} alt="" className="object-cover" />}
             <AvatarFallback className="rounded-2xl bg-brand-lime font-semibold text-[#0f2414]">{getInitials(name)}</AvatarFallback>
           </Avatar>
         </Link>
         <div className="min-w-0 flex-1">
-          <Link href={`/espace/candidats/${t.workerId}`} className="block truncate font-semibold hover:underline">
+          <Link href={`/app/candidates/${t.workerId}`} className="block truncate font-semibold hover:underline">
             {name}
           </Link>
           {(t.categoryName || t.city) && (
@@ -475,7 +475,7 @@ function InviteDialog({
       ) : list.length === 0 ? (
         <p className="rounded-2xl bg-page p-4 text-muted-foreground text-sm">
           {tt("noOffer")}{" "}
-          <Link href="/espace/offres/nouvelle" className="font-medium text-whatsapp-dark underline">
+          <Link href="/app/jobs/new" className="font-medium text-whatsapp-dark underline">
             {tt("publish")}
           </Link>
         </p>

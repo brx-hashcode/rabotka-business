@@ -99,7 +99,7 @@ function PaymentStatusBody({
   const t = useTranslations("subscription.dialog");
   const locale = useLocale();
   const left = useCountdown(phase === "waiting" ? sentAt : null);
-  const backTo = back ?? { href: "/espace/abonnement", label: t("back") };
+  const backTo = back ?? { href: "/app/subscription", label: t("back") };
 
   return (
     <>
@@ -180,7 +180,7 @@ function PaymentStatusBody({
           >
             {approvedActions ?? (
               <>
-                <Link href="/espace/factures" className="h-11 flex-1 rounded-full bg-page px-4 font-medium text-sm leading-[2.75rem] hover:bg-page/70">
+                <Link href="/app/invoices" className="h-11 flex-1 rounded-full bg-page px-4 font-medium text-sm leading-[2.75rem] hover:bg-page/70">
                   {t("seeInvoice")}
                 </Link>
                 <Link href={backTo.href} className="h-11 flex-1 rounded-full bg-ink px-4 font-medium text-sm text-white leading-[2.75rem] hover:bg-ink/90">

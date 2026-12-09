@@ -422,7 +422,7 @@ export function ExternalApplicationCard({
       </div>
 
       {!onOfferPage && (
-        <Link href={`/espace/offres/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
+        <Link href={`/app/jobs/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
           <span className="block text-muted-foreground text-[11px] uppercase tracking-wide">{t("forOffer")}</span>
           <span className="line-clamp-1 font-medium text-sm group-hover:underline">{a.offer.title}</span>
         </Link>
@@ -698,7 +698,7 @@ function AlsoApplied({ offers }: { offers: NonNullable<ExternalApplication["also
         {offers.map((o, i) => (
           <Fragment key={o.offerId}>
             {i > 0 && ", "}
-            <Link href={`/espace/offres/${o.offerId}`} className="font-medium hover:underline">
+            <Link href={`/app/jobs/${o.offerId}`} className="font-medium hover:underline">
               {o.offerTitle}
             </Link>{" "}
             <span className="text-muted-foreground">({when(o.appliedAt)})</span>

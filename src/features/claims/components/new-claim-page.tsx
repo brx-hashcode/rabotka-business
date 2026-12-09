@@ -112,14 +112,14 @@ export function NewClaimPage() {
     onSuccess: (claim) => {
       void queryClient.invalidateQueries({ queryKey: claimsKey });
       toast.success(t("sent"));
-      router.push(`/espace/reclamations/${claim.id}`);
+      router.push(`/app/claims/${claim.id}`);
     },
     onError: (err) => toast.error(friendlyError(err, t("sendFailed"))),
   });
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/reclamations" label={tc("list.title")} current={t("title")} />
+      <BackLink href="/app/claims" label={tc("list.title")} current={t("title")} />
       <div className="space-y-1.5">
         <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
@@ -235,7 +235,7 @@ export function NewClaimPage() {
               </div>
             </Section>
 
-            <StepActions onBack={() => router.push("/espace/reclamations")} continueLabel={t("send")} pending={send.isPending} />
+            <StepActions onBack={() => router.push("/app/claims")} continueLabel={t("send")} pending={send.isPending} />
           </form>
 
           <aside className="space-y-6 lg:sticky lg:top-24">

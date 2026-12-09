@@ -25,20 +25,20 @@ const interview = (over: Partial<Interview> = {}): Interview => ({
 
 describe("the interviews calendar", () => {
   it("shows six weeks from the Monday before the 1st, and loads exactly those days", () => {
-    const days = visibleDays("mois", new Date(2026, 10, 15));
+    const days = visibleDays("month", new Date(2026, 10, 15));
     expect(days).toHaveLength(42);
     expect(days[0]).toEqual(new Date(2026, 9, 26)); // lundi 26 octobre
-    const { from, to } = visibleRange("mois", new Date(2026, 10, 15));
+    const { from, to } = visibleRange("month", new Date(2026, 10, 15));
     expect(from).toEqual(new Date(2026, 9, 26));
     expect(to).toEqual(new Date(2026, 11, 7));
   });
 
   it("starts a week on Monday, and names it", () => {
-    const days = visibleDays("semaine", new Date(2026, 10, 15)); // a Sunday
+    const days = visibleDays("week", new Date(2026, 10, 15)); // a Sunday
     expect(days[0]).toEqual(new Date(2026, 10, 9));
     expect(days).toHaveLength(7);
-    expect(periodTitle("semaine", new Date(2026, 10, 18))).toBe("16 – 22 nov. 2026");
-    expect(periodTitle("mois", new Date(2026, 10, 18))).toBe("novembre 2026");
+    expect(periodTitle("week", new Date(2026, 10, 18))).toBe("16 – 22 nov. 2026");
+    expect(periodTitle("month", new Date(2026, 10, 18))).toBe("novembre 2026");
   });
 
   it("places a pending interview at each time offered, and a decided one at its time", () => {

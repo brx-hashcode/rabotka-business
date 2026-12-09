@@ -106,7 +106,7 @@ export function CareersEditorPage() {
         </div>
         {business?.publicSlug && business.verificationStatus === "VERIFIED" && (
           <a
-            href={`/carrieres/${business.publicSlug}`}
+            href={`/careers/${business.publicSlug}`}
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 font-medium text-sm text-white"
@@ -133,7 +133,7 @@ export function CareersEditorPage() {
             <p className="text-muted-foreground text-sm">
               {t("lockedText")}
             </p>
-            <Link href="/espace/organisation" className="inline-flex font-medium text-sm underline underline-offset-2">
+            <Link href="/app/organization" className="inline-flex font-medium text-sm underline underline-offset-2">
               {t("lockedLink")}
             </Link>
           </div>
@@ -174,10 +174,10 @@ function Editor({ business, slug }: Readonly<{ business: MyBusiness; slug: strin
     );
   if (!page.data) return <EditorBones />;
   const data = page.data;
-  const path = `/carrieres/${slug}`;
+  const path = `/careers/${slug}`;
 
   const steps = [
-    { label: t("steps.logo"), done: !!business.logoUrl, href: "/espace/organisation" },
+    { label: t("steps.logo"), done: !!business.logoUrl, href: "/app/organization" },
     { label: t("steps.cover"), done: !!data.coverUrl, href: "#couverture" },
     { label: t("steps.presentation"), done: !!business.description?.trim(), href: "#presentation" },
     { label: t("steps.photos"), done: data.photos.length > 0, href: "#photos" },

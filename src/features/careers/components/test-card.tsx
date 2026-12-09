@@ -15,7 +15,7 @@ export function TestCard({ token, business, test }: Readonly<{ token: string; bu
   const t = useTranslations("careers.status.test");
   const locale = useLocale() as Locale;
   const day = new Date(test.expiresAt).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long" });
-  const href = `/carrieres/suivi/${encodeURIComponent(token)}/test`;
+  const href = `/careers/status/${encodeURIComponent(token)}/test`;
 
   if (test.state === "DONE" || test.state === "CLOSED") {
     const done = test.state === "DONE";

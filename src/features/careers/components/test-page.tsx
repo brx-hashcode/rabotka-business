@@ -45,7 +45,7 @@ export function TestPage({ token, initial }: Readonly<{ token: string; initial: 
     refetchOnWindowFocus: false,
   });
   const view = query.data;
-  const back = `/carrieres/suivi/${encodeURIComponent(token)}`;
+  const back = `/careers/status/${encodeURIComponent(token)}`;
 
   return (
     <main className="min-h-svh bg-page px-4 py-8 sm:py-14">

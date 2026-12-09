@@ -82,7 +82,7 @@ export function NewCvScreeningPage() {
       if (failed > 0) {
         toast.error(t("sendFailed", { count: failed }));
       }
-      router.push(`/espace/analyse-cv/${screening.id}`);
+      router.push(`/app/cv-screening/${screening.id}`);
     },
     onError: (err) => toast.error(friendlyError(err, t("startFailed"))),
   });
@@ -91,7 +91,7 @@ export function NewCvScreeningPage() {
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/analyse-cv" label={t("back")} current={t("title")} />
+      <BackLink href="/app/cv-screening" label={t("back")} current={t("title")} />
       <div className="space-y-1.5">
         <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
@@ -200,7 +200,7 @@ export function NewCvScreeningPage() {
             </Section>
 
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Link href="/espace/analyse-cv" className="inline-flex h-12 items-center justify-center rounded-full bg-page px-6 font-medium hover:bg-page/70">
+              <Link href="/app/cv-screening" className="inline-flex h-12 items-center justify-center rounded-full bg-page px-6 font-medium hover:bg-page/70">
                 {t("cancel")}
               </Link>
               <button

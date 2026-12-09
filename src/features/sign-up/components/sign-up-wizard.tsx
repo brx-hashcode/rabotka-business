@@ -35,9 +35,9 @@ const stepParser = parseAsStringLiteral(STEP_IDS).withDefault("account");
  * its documents in one request (src/app/session/sign-up) and signs in.
  *
  * The data lives in the sign-up store (zustand, this tab's sessionStorage),
- * the step in the URL (nuqs, `?etape=`): a reload resumes, and the browser's
+ * the step in the URL (nuqs, `?step=`): a reload resumes, and the browser's
  * back button goes back a step. A step the data does not reach yet — a link
- * to `?etape=documents` before the email is verified — shows the furthest
+ * to `?step=documents` before the email is verified — shows the furthest
  * one that it does.
  */
 /** `visitorCountry`: where the visitor is (Cloudflare's CF-IPCountry), to suggest. */
@@ -45,7 +45,7 @@ export function SignUpWizard({ visitorCountry }: Readonly<{ visitorCountry?: str
   const queryClient = useQueryClient();
   const t = useTranslations("signUp");
   const friendlyError = useFriendlyError();
-  const [etape, setEtape] = useQueryState("etape", stepParser.withOptions({ history: "push" }));
+  const [etape, setEtape] = useQueryState("step", stepParser.withOptions({ history: "push" }));
   const store = useSignUpStore();
   const { account, token, organisation, documents, previews, done } = store;
   // The papers and identifiers in the organisation's country's words.
@@ -100,7 +100,7 @@ export function SignUpWizard({ visitorCountry }: Readonly<{ visitorCountry?: str
 
   // A step opens only once those before it meet the rules for this type:
   // its required numbers on the organisation step, its required papers on
-  // the documents step — a reload or a typed ?etape= cannot skip them.
+  // the documents step — a reload or a typed ?step= cannot skip them.
   const typeDocuments = catalog?.categories.find((c) => c.value === organisation?.category)?.documents;
   const organisationComplete =
     !!organisation &&
@@ -188,7 +188,7 @@ export function SignUpWizard({ visitorCountry }: Readonly<{ visitorCountry?: str
       if (user) queryClient.setQueryData(sessionUserKey, user);
       // No router.refresh() here: the session cookie now exists, and a
       // refresh re-runs the auth gate, which sends a signed-in visitor of
-      // /auth/* to /espace — before the done screen could be read.
+      // /auth/* to /app — before the done screen could be read.
       store.finish(signInRequired);
     } catch (err) {
       // The signup token lives an hour; past that the email has to be

@@ -315,7 +315,7 @@ export function OfferForm({
           <Section title={t("offer")}>
             {draftsOut ? (
               <Link
-                href={draftPackOnSale ? PACKS_HREF : "/espace/abonnement"}
+                href={draftPackOnSale ? PACKS_HREF : "/app/subscription"}
                 className="flex items-center gap-3 rounded-2xl bg-page px-4 py-3 text-muted-foreground text-sm hover:text-foreground"
               >
                 <IconWand className="size-5 shrink-0" />
@@ -340,7 +340,7 @@ export function OfferForm({
               </button>
             ) : (
               <Link
-                href="/espace/abonnement"
+                href="/app/subscription"
                 className="flex items-center gap-3 rounded-2xl bg-page px-4 py-3 text-muted-foreground text-sm hover:text-foreground"
               >
                 <IconWand className="size-5 shrink-0" />

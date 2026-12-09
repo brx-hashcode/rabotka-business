@@ -30,7 +30,7 @@ export function ContactDetails({ contact: c }: Readonly<{ contact: ContactedProf
           <AvatarFallback className="rounded-2xl bg-brand-lime font-semibold text-[#0f2414]">{getInitials(name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <Link href={`/espace/candidats/${c.workerId}`} className="block truncate font-semibold text-lg hover:underline">
+          <Link href={`/app/candidates/${c.workerId}`} className="block truncate font-semibold text-lg hover:underline">
             {name}
           </Link>
           {subtitle && <p className="truncate text-muted-foreground text-sm">{subtitle}</p>}
@@ -78,7 +78,7 @@ export function ContactDetails({ contact: c }: Readonly<{ contact: ContactedProf
             {c.offers.map((o) => (
               <Link
                 key={o.id}
-                href={`/espace/offres/${o.id}`}
+                href={`/app/jobs/${o.id}`}
                 className="max-w-full truncate rounded-full bg-page px-2.5 py-1 font-medium text-xs hover:bg-page/70"
               >
                 {o.title}

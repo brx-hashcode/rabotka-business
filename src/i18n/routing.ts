@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, isOffered, OFFERED_LOCALES, type Locale } from "./confi
  * is tested on its own (routing.test.ts).
  *
  * - The public site (landing and marketing pages) has one URL per language:
- *   `/fonctionnalites` is French, `/en/fonctionnalites` English. Search
+ *   `/features` is French, `/en/features` English. Search
  *   engines index both (hreflang); a visitor whose language is English is
  *   sent to the /en one.
  * - The space and sign-in keep their URLs; the language comes from the
@@ -59,7 +59,7 @@ export function preferredLocale(
 }
 
 /** The public site beyond the landing: features, resources, the search-led pages, about, contact, demo. */
-const MARKETING_PREFIXES = ["/fonctionnalites", "/ressources", "/logiciel-de-recrutement", "/a-propos", "/contact", "/demo"];
+const MARKETING_PREFIXES = ["/features", "/resources", "/recruitment-software", "/about", "/contact", "/demo"];
 
 export function isMarketingPath(pathname: string): boolean {
   return MARKETING_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

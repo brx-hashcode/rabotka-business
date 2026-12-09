@@ -116,7 +116,7 @@ export function DiscussionThread({ id }: Readonly<{ id: string }>) {
   return (
     <>
       <header className="flex items-center gap-3 border-page border-b-2 p-4 sm:px-6">
-        <Link href="/espace/discussions" aria-label={t("back")} className="-ml-1 rounded-full p-2 hover:bg-page lg:hidden">
+        <Link href="/app/messages" aria-label={t("back")} className="-ml-1 rounded-full p-2 hover:bg-page lg:hidden">
           <IconArrowLeft className="size-5" />
         </Link>
         {d ? (
@@ -131,7 +131,7 @@ export function DiscussionThread({ id }: Readonly<{ id: string }>) {
               </p>
             </div>
             <Link
-              href={`/espace/candidats/${d.counterpartId}`}
+              href={`/app/candidates/${d.counterpartId}`}
               className="hidden h-10 items-center gap-2 rounded-full bg-page px-4 font-medium text-sm hover:bg-page/70 sm:inline-flex"
             >
               <IconUser className="size-4" />
@@ -143,7 +143,7 @@ export function DiscussionThread({ id }: Readonly<{ id: string }>) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64 rounded-2xl border-0 bg-card p-1.5 shadow-soft">
                 <DropdownMenuItem asChild className="cursor-pointer gap-3 rounded-xl px-3 py-2.5 text-sm focus:bg-page sm:hidden">
-                  <Link href={`/espace/candidats/${d.counterpartId}`}>
+                  <Link href={`/app/candidates/${d.counterpartId}`}>
                     <IconUser className="size-4" />
                     {content.viewProfile}
                   </Link>
@@ -242,7 +242,7 @@ export function DiscussionThread({ id }: Readonly<{ id: string }>) {
             <IconLock className="size-4 shrink-0" />
             {content.noPlan}
           </p>
-          <Link href="/espace/abonnement" className="inline-flex h-9 items-center rounded-full bg-ink px-4 font-medium text-white hover:bg-ink/90">
+          <Link href="/app/subscription" className="inline-flex h-9 items-center rounded-full bg-ink px-4 font-medium text-white hover:bg-ink/90">
             {content.noPlanCta}
           </Link>
         </div>
@@ -314,7 +314,7 @@ export function DiscussionThread({ id }: Readonly<{ id: string }>) {
             onSuccess: () => toast.success(discussionsContent.list.deleted),
             onError: () => toast.error(discussionsContent.list.deleteFailed),
           });
-          router.push("/espace/discussions");
+          router.push("/app/messages");
         }}
       />
     </>

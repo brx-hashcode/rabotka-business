@@ -11,8 +11,8 @@ import type { MemberRole } from "#/lib/api/team-controller";
  * - Évaluateur: reads candidates and gives its opinion; no messages, missions
  *   or search, where everything is an action.
  */
-const ADMIN_ONLY = ["/espace/abonnement", "/espace/factures", "/espace/organisation", "/espace/page-carrieres", "/espace/equipe"];
-const NOT_FOR_REVIEWERS = ["/espace/discussions", "/espace/missions", "/espace/recherche"];
+const ADMIN_ONLY = ["/app/subscription", "/app/invoices", "/app/organization", "/app/careers-page", "/app/team"];
+const NOT_FOR_REVIEWERS = ["/app/messages", "/app/missions", "/app/search"];
 
 export function pageAllowed(role: MemberRole | undefined, href: string): boolean {
   // Unknown yet (loading): show what everyone sees.

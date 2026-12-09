@@ -18,7 +18,7 @@ describe("candidateSource", () => {
 
   it("falls back on direct, and ignores its own pages and odd values", () => {
     expect(candidateSource(null, "", "x")).toBe("direct");
-    expect(candidateSource(null, "https://business.rabotka.work/carrieres", "business.rabotka.work")).toBe("direct");
+    expect(candidateSource(null, "https://business.rabotka.work/careers", "business.rabotka.work")).toBe("direct");
     expect(candidateSource("<b>", "", "x")).toBe("direct");
   });
 });
@@ -36,8 +36,8 @@ describe("sourceLabel", () => {
 describe("visitSource", () => {
   const own = "business.rabotka.work";
   it("keeps the visit's source while the candidate moves between offers", () => {
-    expect(visitSource(null, `https://${own}/carrieres/acme`, own, "ref-abcd2345")).toBe("ref-abcd2345");
-    expect(visitSource(null, `https://${own}/carrieres/acme`, own, null)).toBe("direct");
+    expect(visitSource(null, `https://${own}/careers/acme`, own, "ref-abcd2345")).toBe("ref-abcd2345");
+    expect(visitSource(null, `https://${own}/careers/acme`, own, null)).toBe("direct");
   });
   it("lets a new link or another site speak for itself", () => {
     expect(visitSource("linkedin", `https://${own}/x`, own, "ref-abcd2345")).toBe("linkedin");

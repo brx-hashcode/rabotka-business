@@ -43,40 +43,40 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: null,
     items: [
-      { label: "dashboard", href: "/espace", icon: SquaresFourIcon },
-      { label: "messages", href: "/espace/discussions", icon: ChatCircleDotsIcon },
+      { label: "dashboard", href: "/app", icon: SquaresFourIcon },
+      { label: "messages", href: "/app/messages", icon: ChatCircleDotsIcon },
     ],
   },
   {
     title: "recruitment",
     items: [
-      { label: "offers", href: "/espace/offres", icon: BriefcaseIcon },
-      { label: "careersPage", href: "/espace/page-carrieres", icon: GlobeHemisphereWestIcon },
-      { label: "applications", href: "/espace/candidatures", icon: UserListIcon },
-      { label: "interviews", href: "/espace/entretiens", icon: CalendarDotsIcon },
-      { label: "missions", href: "/espace/missions", icon: CalendarCheckIcon },
+      { label: "offers", href: "/app/jobs", icon: BriefcaseIcon },
+      { label: "careersPage", href: "/app/careers-page", icon: GlobeHemisphereWestIcon },
+      { label: "applications", href: "/app/applications", icon: UserListIcon },
+      { label: "interviews", href: "/app/interviews", icon: CalendarDotsIcon },
+      { label: "missions", href: "/app/missions", icon: CalendarCheckIcon },
     ],
   },
   {
     title: "profiles",
     items: [
-      { label: "search", href: "/espace/recherche", icon: MagnifyingGlassIcon },
-      { label: "pool", href: "/espace/vivier", icon: BookmarkSimpleIcon },
-      { label: "cvAnalysis", href: "/espace/analyse-cv", icon: FileMagnifyingGlassIcon },
+      { label: "search", href: "/app/search", icon: MagnifyingGlassIcon },
+      { label: "pool", href: "/app/talent-pool", icon: BookmarkSimpleIcon },
+      { label: "cvAnalysis", href: "/app/cv-screening", icon: FileMagnifyingGlassIcon },
     ],
   },
   {
     title: "account",
     items: [
-      { label: "organisation", href: "/espace/organisation", icon: BuildingsIcon },
-      { label: "team", href: "/espace/equipe", icon: UsersThreeIcon },
-      { label: "subscription", href: "/espace/abonnement", icon: CreditCardIcon },
-      { label: "invoices", href: "/espace/factures", icon: ReceiptIcon },
+      { label: "organisation", href: "/app/organization", icon: BuildingsIcon },
+      { label: "team", href: "/app/team", icon: UsersThreeIcon },
+      { label: "subscription", href: "/app/subscription", icon: CreditCardIcon },
+      { label: "invoices", href: "/app/invoices", icon: ReceiptIcon },
     ],
   },
   {
     title: null,
-    items: [{ label: "help", href: "/espace/reclamations", icon: LifebuoyIcon }],
+    items: [{ label: "help", href: "/app/claims", icon: LifebuoyIcon }],
   },
 ];
 
@@ -85,5 +85,5 @@ export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
 /** Whether `href` is the page shown (the dashboard only on its own path). */
 export function isActive(pathname: string, href: string): boolean {
-  return href === "/espace" ? pathname === "/espace" : pathname.startsWith(href);
+  return href === "/app" ? pathname === "/app" : pathname.startsWith(href);
 }

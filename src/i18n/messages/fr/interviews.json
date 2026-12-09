@@ -79,8 +79,8 @@
   },
   "page": {
     "views": {
-      "calendrier": "Calendrier",
-      "liste": "Liste"
+      "calendar": "Calendrier",
+      "list": "Liste"
     },
     "tabs": {
       "upcoming": "À venir",
@@ -130,8 +130,8 @@
   },
   "calendar": {
     "modes": {
-      "mois": "Mois",
-      "semaine": "Semaine"
+      "month": "Mois",
+      "week": "Semaine"
     },
     "none": "Aucun entretien sur cette période.",
     "file": "entretiens-{name}.csv",

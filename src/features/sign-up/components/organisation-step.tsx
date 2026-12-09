@@ -127,7 +127,7 @@ const CATEGORY_GROUPS: Record<string, CategoryGroup> = {
  * catalog lists, where the organisation can pay) is required, and names the
  * official identifiers.
  *
- * Also the dashboard's edit form (/espace/organisation): no heading, no
+ * Also the dashboard's edit form (/app/organization): no heading, no
  * back button, its own submit label.
  */
 export function OrganisationStep({

@@ -113,14 +113,14 @@ export function HomeOverview() {
                 icon={IconInbox}
                 label={t("tiles.received")}
                 value={nf(st.applications.received, locale)}
-                href="/espace/candidatures?onglet=all"
+                href="/app/applications?tab=all"
                 footer={<TrendLine trend={trend(st.applications.received, st.applications.receivedPrevious, false, locale)} days={days} />}
               />
               <StatTile
                 icon={IconUsers}
                 label={t("tiles.toReview")}
                 value={nf(st.applications.toReview, locale)}
-                href="/espace/candidatures?onglet=new"
+                href="/app/applications?tab=new"
                 hint={
                   st.applications.overdue > 0
                     ? t("tiles.overdue", { count: st.applications.overdue })
@@ -133,14 +133,14 @@ export function HomeOverview() {
                 icon={IconUserCheck}
                 label={t("tiles.hires")}
                 value={nf(st.hires.count, locale)}
-                href="/espace/candidatures?onglet=hired"
+                href="/app/applications?tab=hired"
                 footer={<TrendLine trend={trend(st.hires.count, st.hires.previous, false, locale)} days={days} />}
               />
               <StatTile
                 icon={IconFileText}
                 label={t("tiles.openPositions")}
                 value={nf(st.offers.openPositions, locale)}
-                href="/espace/offres"
+                href="/app/jobs"
                 hint={t("tiles.onOffers", { count: st.offers.open })}
               />
             </>
@@ -156,7 +156,7 @@ export function HomeOverview() {
             <Card
               className="lg:col-span-2"
               title={t("perDay.title")}
-              href="/espace/candidatures?onglet=all"
+              href="/app/applications?tab=all"
               action={
                 <span className="text-muted-foreground text-sm">
                   {st.applications.perOffer === null ? "" : t("perDay.perOffer", { n: nf(st.applications.perOffer, locale) })}
@@ -299,7 +299,7 @@ function FunnelCard({ funnel }: Readonly<{ funnel: BusinessStats["funnel"] }>) {
     { label: t("completed"), value: funnel.completed, color: "bg-teal-500" },
   ];
   return (
-    <Card title={t("title")} href="/espace/candidatures?onglet=all">
+    <Card title={t("title")} href="/app/applications?tab=all">
       {funnel.received === 0 ? (
         <p className="text-muted-foreground text-sm">{t("empty")}</p>
       ) : (
@@ -362,7 +362,7 @@ function DelaysCard({ timing, days }: Readonly<{ timing: BusinessStats["timing"]
   const locale = useLocale();
   const hire = (d: number | null) => (d === null ? null : d * 24);
   return (
-    <Card title={t("title")} href="/espace/candidatures?onglet=new">
+    <Card title={t("title")} href="/app/applications?tab=new">
       <div className="space-y-2">
         <Figure
           label={t("firstApplicant")}
@@ -406,7 +406,7 @@ function ResultsCard({ quality: q }: Readonly<{ quality: BusinessStats["quality"
   const t = useTranslations("home.results");
   const locale = useLocale();
   return (
-    <Card title={t("title")} href="/espace/missions">
+    <Card title={t("title")} href="/app/missions">
       <div className="space-y-2 rounded-2xl bg-page p-4">
         <div className="flex items-baseline justify-between gap-3">
           <div>
@@ -444,7 +444,7 @@ function SubscriptionCard({
   const locale = useLocale();
   if (loading || !subscription) {
     return (
-      <Card title={t("title")} href="/espace/abonnement">
+      <Card title={t("title")} href="/app/subscription">
         {loading ? <Skeleton className="h-52 rounded-2xl" /> : <Unavailable />}
       </Card>
     );
@@ -452,10 +452,10 @@ function SubscriptionCard({
   const e = subscription.entitlements;
   if (!e.plan) {
     return (
-      <Card title={t("title")} href="/espace/abonnement">
+      <Card title={t("title")} href="/app/subscription">
         <p className="text-muted-foreground text-sm">{t("none")}</p>
         <Link
-          href="/espace/abonnement"
+          href="/app/subscription"
           className="mt-auto inline-flex h-12 items-center justify-center rounded-full bg-ink font-medium text-[15px] text-white hover:bg-ink/90"
         >
           {t("choose")}
@@ -484,7 +484,7 @@ function SubscriptionCard({
       : []),
   ];
   return (
-    <Card title={t("title")} action={<CardLink href="/espace/abonnement">{t("manage")}</CardLink>}>
+    <Card title={t("title")} action={<CardLink href="/app/subscription">{t("manage")}</CardLink>}>
       <div className="flex items-center gap-5">
         {period && <TimeLeftRing period={period} />}
         <div className="min-w-0 space-y-1.5">
@@ -612,18 +612,18 @@ function OffersCard({ offers }: Readonly<{ offers: BusinessStats["topOffers"] }>
   const t = useTranslations("home.offers");
   const tLabels = useTranslations("labels");
   return (
-    <Card className="lg:col-span-2" title={t("title")} action={<CardLink href="/espace/offres">{t("all")}</CardLink>}>
+    <Card className="lg:col-span-2" title={t("title")} action={<CardLink href="/app/jobs">{t("all")}</CardLink>}>
       {offers.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <p className="text-muted-foreground text-sm">{t("empty")}</p>
-          <CardLink href="/espace/offres/nouvelle">{t("publish")}</CardLink>
+          <CardLink href="/app/jobs/new">{t("publish")}</CardLink>
         </div>
       ) : (
         <ul className="space-y-2">
           {offers.map((o) => (
             <li key={o.id}>
               <Link
-                href={`/espace/offres/${o.id}`}
+                href={`/app/jobs/${o.id}`}
                 className="grid items-center gap-x-4 gap-y-2 rounded-2xl bg-page p-4 transition-colors hover:bg-page/70 sm:grid-cols-[1fr_9rem_auto]"
               >
                 <div className="min-w-0 space-y-1">
@@ -663,7 +663,7 @@ function CategoriesCard({ categories }: Readonly<{ categories: BusinessStats["ca
   const t = useTranslations("home");
   const trade = useTradeName();
   return (
-    <Card title={t("categories.title")} href="/espace/offres">
+    <Card title={t("categories.title")} href="/app/jobs">
       {categories.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t("funnel.empty")}</p>
       ) : (
@@ -690,7 +690,7 @@ function SourcesCard({
 }: Readonly<{ sources: NonNullable<BusinessStats["sources"]>; referrers: NonNullable<BusinessStats["referrers"]> }>) {
   const t = useTranslations("home");
   return (
-    <Card title={t("sources.title")} href="/espace/candidatures?onglet=all">
+    <Card title={t("sources.title")} href="/app/applications?tab=all">
       {sources.every((s) => s.received === 0) ? (
         <p className="text-muted-foreground text-sm">{t("funnel.empty")}</p>
       ) : (
@@ -723,21 +723,21 @@ function SourcesCard({
 function NextSteps({ business, subscription }: Readonly<{ business: MyBusiness; subscription: MySubscription }>) {
   const t = useTranslations("home.nextSteps");
   const steps = [
-    { label: t("logo"), done: !!business.logoUrl, href: "/espace/organisation" },
+    { label: t("logo"), done: !!business.logoUrl, href: "/app/organization" },
     {
       label: t("documents"),
       // No paper is required: verified, or every paper sent accepted.
       done:
         business.verificationStatus === "VERIFIED" ||
         (business.documents.length > 0 && business.documents.every((d) => d.verificationStatus === "VERIFIED")),
-      href: "/espace/organisation",
+      href: "/app/organization",
     },
-    { label: t("verified"), done: business.verificationStatus === "VERIFIED", href: "/espace/organisation" },
-    { label: t("plan"), done: !!subscription.entitlements.plan, href: "/espace/abonnement" },
+    { label: t("verified"), done: business.verificationStatus === "VERIFIED", href: "/app/organization" },
+    { label: t("plan"), done: !!subscription.entitlements.plan, href: "/app/subscription" },
     {
       label: t("firstOffer"),
       done: subscription.entitlements.hasPublishedOffer,
-      href: "/espace/offres/nouvelle",
+      href: "/app/jobs/new",
     },
   ];
   const done = steps.filter((s) => s.done).length;

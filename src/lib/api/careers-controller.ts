@@ -268,7 +268,7 @@ export const refereeKey = (token: string) => ["referee", token];
 export const externalApplicationsKey = ["external-applications"];
 
 /**
- * An outside candidate's status page (`/carrieres/suivi/<lien>`), in their
+ * An outside candidate's status page (`/careers/status/<lien>`), in their
  * words: « Présélectionnée » is never among them.
  */
 export type CandidateStatus = "RECEIVED" | "REVIEWING" | "RETAINED" | "NOT_RETAINED" | "CLOSED" | "WITHDRAWN";

@@ -200,7 +200,7 @@ function StatusView({ token, view }: Readonly<{ token: string; view: CandidateSt
 
       {view.business.slug && (
         <Link
-          href={`/carrieres/${encodeURIComponent(view.business.slug)}`}
+          href={`/careers/${encodeURIComponent(view.business.slug)}`}
           className="group flex items-center justify-between gap-3 rounded-3xl bg-card px-6 py-4 font-medium text-sm hover:bg-card/70"
         >
           {t("seeOffers", { business })}

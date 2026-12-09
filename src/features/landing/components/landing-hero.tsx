@@ -77,7 +77,7 @@ export function LandingHero({
             </span>
             <span aria-hidden className="hidden h-4 w-px bg-header-foreground/20 sm:block" />
             {/* Where it is open, from the backend's list: not one country's tool. The map is further down. */}
-            <a href="#pays" className="group inline-flex items-center gap-2">
+            <a href="#countries" className="group inline-flex items-center gap-2">
               <span className="flex -space-x-1.5">
                 {countries.slice(0, 5).map((c) => (
                   // eslint-disable-next-line @next/next/no-img-element

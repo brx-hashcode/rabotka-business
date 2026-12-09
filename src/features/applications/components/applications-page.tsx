@@ -70,11 +70,11 @@ export function ApplicationsPage() {
   const total = query.data?.pages[0]?.total ?? 0;
 
   // Opened from a notification: that application, on its own tab, in view.
-  const focusId = useSearchParams().get("candidature");
+  const focusId = useSearchParams().get("application");
   const focused = focusId ? all.find((a) => a.applicationId === focusId) : undefined;
   // The tab lives in the URL. A notification's link carries none, so the
   // candidature it opens picks its own tab until one is chosen by hand.
-  const [picked, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS.map((t) => t.key)));
+  const [picked, setTab] = useQueryState("tab", parseAsStringLiteral(TABS.map((t) => t.key)));
   const tab = picked ?? (focused ? applicationStage(focused.status) : "new");
   // A candidature opened from a notification belongs on its offer's page,
   // with the offer's other candidates: go there once it is known.
@@ -84,11 +84,11 @@ export function ApplicationsPage() {
   const forwarding = !!focusId && (query.isLoading || external.isLoading || !!focusedOffer);
   useEffect(() => {
     if (focusId && focusedOffer) {
-      router.replace(`/espace/offres/${encodeURIComponent(focusedOffer)}?candidature=${encodeURIComponent(focusId)}`);
+      router.replace(`/app/jobs/${encodeURIComponent(focusedOffer)}?application=${encodeURIComponent(focusId)}`);
     }
   }, [focusId, focusedOffer, router]);
   // The filters live in the URL too (?offre=, ?q=), so a reload keeps them.
-  const [offerId, setOfferId] = useQueryState("offre", parseAsString.withDefault("all"));
+  const [offerId, setOfferId] = useQueryState("job", parseAsString.withDefault("all"));
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
 
   const offers = useMemo(() => {
@@ -265,7 +265,7 @@ function ApplicationCard({
       className={cn("flex scroll-mt-24 flex-col gap-4 rounded-3xl bg-page p-5", focused && "ring-2 ring-whatsapp-dark")}
     >
       <div className="flex items-start gap-3.5">
-        <Link href={`/espace/candidats/${a.worker.id}`} className="shrink-0">
+        <Link href={`/app/candidates/${a.worker.id}`} className="shrink-0">
           <Avatar className="size-14 rounded-2xl">
             {a.worker.avatarUrl && <AvatarImage src={a.worker.avatarUrl} alt="" className="object-cover" />}
             <AvatarFallback className="rounded-2xl bg-brand-lime font-semibold text-[#0f2414]">{getInitials(name)}</AvatarFallback>
@@ -273,7 +273,7 @@ function ApplicationCard({
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Link href={`/espace/candidats/${a.worker.id}`} className="truncate font-semibold hover:underline">
+            <Link href={`/app/candidates/${a.worker.id}`} className="truncate font-semibold hover:underline">
               {name}
             </Link>
             <LinkedinBadge url={a.worker.linkedinUrl} name={name} link />
@@ -293,7 +293,7 @@ function ApplicationCard({
         </div>
       </div>
 
-      <Link href={`/espace/offres/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
+      <Link href={`/app/jobs/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
         <span className="block text-muted-foreground text-[11px] uppercase tracking-wide">{t("forOffer")}</span>
         <span className="line-clamp-1 font-medium text-sm group-hover:underline">{a.offer.title}</span>
         {at && (
@@ -312,7 +312,7 @@ function ApplicationCard({
       )}
 
       {interview ? (
-        <Link href="/espace/entretiens" className="-mt-1 rounded-2xl bg-card px-3 py-2.5 hover:bg-card/70">
+        <Link href="/app/interviews" className="-mt-1 rounded-2xl bg-card px-3 py-2.5 hover:bg-card/70">
           <InterviewLine interview={interview} />
         </Link>
       ) : (

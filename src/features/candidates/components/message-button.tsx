@@ -39,7 +39,7 @@ export function MessageButton({ workerId, name, className }: Readonly<{ workerId
       title={whyNot([open.isPending, "wait"])}
       onClick={() =>
         open.mutate(workerId, {
-          onSuccess: ({ conversation }) => router.push(`/espace/discussions/${conversation.id}`),
+          onSuccess: ({ conversation }) => router.push(`/app/messages/${conversation.id}`),
           onError: (err) => toast.error(friendlyError(err, t("failed"))),
         })
       }

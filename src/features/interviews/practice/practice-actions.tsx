@@ -12,12 +12,12 @@ import { practiceAction } from "./practice-state";
 
 /** The practice page of an invitation, or one of its sessions. */
 export function practiceHref(token: string, session?: string) {
-  return `/entretien/${encodeURIComponent(token)}/entrainement${session ? `?session=${encodeURIComponent(session)}` : ""}`;
+  return `/interview/${encodeURIComponent(token)}/practice${session ? `?session=${encodeURIComponent(session)}` : ""}`;
 }
 
 /** The page where one more session is paid for. */
 export function practicePayHref(token: string) {
-  return `/entretien/${encodeURIComponent(token)}/entrainement/paiement`;
+  return `/interview/${encodeURIComponent(token)}/practice/payment`;
 }
 
 const BIG = "inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 font-semibold text-base text-white transition-colors hover:bg-ink/90 disabled:opacity-60";

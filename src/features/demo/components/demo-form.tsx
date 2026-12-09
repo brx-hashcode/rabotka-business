@@ -295,7 +295,7 @@ function DemoSent({ firstName, email }: Readonly<{ firstName: string; email: str
       </p>
       <Button
         variant="ghost"
-        render={<Link href="/fonctionnalites" />}
+        render={<Link href="/features" />}
         className="h-11 rounded-full bg-page px-5 hover:bg-page/70"
       >
         {t("discover")}

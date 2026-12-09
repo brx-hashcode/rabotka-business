@@ -18,7 +18,7 @@ export function TrustSection() {
   const t = useTranslations("site.trust");
   const TRUST = trust(useSiteCopy());
   return (
-    <section id="confiance" className="py-20 md:py-28">
+    <section id="trust" className="py-20 md:py-28">
       <div className="mx-auto w-full max-w-7xl space-y-12 px-4 sm:px-6">
         <SectionHeading
           kicker={t("kicker")}

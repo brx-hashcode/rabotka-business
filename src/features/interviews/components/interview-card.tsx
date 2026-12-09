@@ -39,7 +39,7 @@ import { ScheduleInterviewDialog } from "./schedule-interview-dialog";
 import { InviteGuestDialog } from "./invite-guest-dialog";
 import { InterviewReportDialog } from "./interview-report-panel";
 import { useVideoPlan } from "../use-video-plan";
-import { isRabotkaVisio } from "../visio-warm";
+import { isRabotkaVisio, roomOf } from "../visio-warm";
 
 /** « aujourd'hui », « demain », or the weekday: the card already shows the date. */
 function dayWord(at: Date, t: (key: "today" | "tomorrow") => string, locale: Locale): string {
@@ -87,10 +87,11 @@ export function InterviewCard({ interview: i, past, focused = false }: Readonly<
   const cancelled = i.status === "CANCELLED";
   // Changing or cancelling is the hiring side's, and only before it happens.
   const editable = hire && !past && !cancelled;
+  const room = i.location ? roomOf(i.location) : null;
   const join =
     !past && !cancelled && i.mode === "VIDEO" && i.location
-      ? isRabotkaVisio(i.location)
-        ? { href: `/espace/entretiens${new URL(i.location).pathname}`, internal: true }
+      ? room
+        ? { href: `/app/interviews/video/${encodeURIComponent(room)}`, internal: true }
         : { href: i.location, internal: false }
       : null;
   // A Rabotka room, booked before or not, opens only with the plan's visio.
@@ -140,7 +141,7 @@ export function InterviewCard({ interview: i, past, focused = false }: Readonly<
                 hand has no offer to open. */}
             {i.offerId ? (
               <Link
-                href={`/espace/offres/${i.offerId}${i.applicationId ? `?candidature=${i.applicationId}` : ""}`}
+                href={`/app/jobs/${i.offerId}${i.applicationId ? `?application=${i.applicationId}` : ""}`}
                 className="hover:underline"
               >
                 {i.jobTitle}

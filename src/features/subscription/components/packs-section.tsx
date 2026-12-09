@@ -98,7 +98,7 @@ function PackCard({ kind, quantity, priceFcfa }: Readonly<{ kind: PackKind; quan
   const Icon = ICON[kind];
   const buy = useMutation({
     mutationFn: () => buyPack(kind, count),
-    onSuccess: ({ token }) => router.push(`/espace/payer/${token}`),
+    onSuccess: ({ token }) => router.push(`/app/pay/${token}`),
     onError: (err) => toast.error(friendlyError(err, t("page.payFailed"))),
   });
 

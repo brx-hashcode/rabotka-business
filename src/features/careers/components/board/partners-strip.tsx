@@ -23,7 +23,7 @@ export function PartnersStrip({
           {partners.map((p) => (
             <li key={p.slug} className="w-[calc(50%-0.375rem)] sm:w-44">
               <Link
-                href={`/carrieres/${p.slug}`}
+                href={`/careers/${p.slug}`}
                 title={`${p.name} recrute`}
                 className="group relative flex h-24 items-center justify-center overflow-hidden px-6 sm:h-28"
               >

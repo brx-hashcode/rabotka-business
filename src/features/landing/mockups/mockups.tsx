@@ -256,7 +256,7 @@ function LinkedinMockup() {
             </div>
             <div className="px-3 py-2">
               <p className="font-medium text-xs">{m.applyAt}</p>
-              <p className="text-[10px] text-muted-foreground">business.rabotka.work/carrieres</p>
+              <p className="text-[10px] text-muted-foreground">business.rabotka.work/careers</p>
             </div>
           </div>
           <div className="flex items-center justify-around pt-1 text-[11px] text-muted-foreground">

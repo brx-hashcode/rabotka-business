@@ -4,34 +4,34 @@ import { canHire, pageAllowed } from "./member-access";
 
 describe("member access", () => {
   it("lets the administrator see every page", () => {
-    for (const href of ["/espace/abonnement", "/espace/equipe", "/espace/organisation", "/espace/missions"]) {
+    for (const href of ["/app/subscription", "/app/team", "/app/organization", "/app/missions"]) {
       expect(pageAllowed("ADMIN", href)).toBe(true);
     }
   });
 
   it("keeps the account away from a recruiter, not the hiring", () => {
-    expect(pageAllowed("RECRUITER", "/espace/factures")).toBe(false);
-    expect(pageAllowed("RECRUITER", "/espace/page-carrieres")).toBe(false);
-    expect(pageAllowed("RECRUITER", "/espace/equipe")).toBe(false);
-    expect(pageAllowed("RECRUITER", "/espace/offres/nouvelle")).toBe(true);
-    expect(pageAllowed("RECRUITER", "/espace/discussions")).toBe(true);
+    expect(pageAllowed("RECRUITER", "/app/invoices")).toBe(false);
+    expect(pageAllowed("RECRUITER", "/app/careers-page")).toBe(false);
+    expect(pageAllowed("RECRUITER", "/app/team")).toBe(false);
+    expect(pageAllowed("RECRUITER", "/app/jobs/new")).toBe(true);
+    expect(pageAllowed("RECRUITER", "/app/messages")).toBe(true);
   });
 
   it("shows an evaluator the candidates only", () => {
-    expect(pageAllowed("REVIEWER", "/espace/candidatures")).toBe(true);
-    expect(pageAllowed("REVIEWER", "/espace/offres")).toBe(true);
-    expect(pageAllowed("REVIEWER", "/espace/discussions")).toBe(false);
-    expect(pageAllowed("REVIEWER", "/espace/missions/o1")).toBe(false);
+    expect(pageAllowed("REVIEWER", "/app/applications")).toBe(true);
+    expect(pageAllowed("REVIEWER", "/app/jobs")).toBe(true);
+    expect(pageAllowed("REVIEWER", "/app/messages")).toBe(false);
+    expect(pageAllowed("REVIEWER", "/app/missions/o1")).toBe(false);
     expect(canHire("REVIEWER")).toBe(false);
     expect(canHire("RECRUITER")).toBe(true);
   });
 
   it("matches a page, not a page that merely starts the same", () => {
-    expect(pageAllowed("RECRUITER", "/espace/equipement")).toBe(true);
+    expect(pageAllowed("RECRUITER", "/app/equipement")).toBe(true);
   });
 
   it("shows only what everyone sees while the role loads", () => {
-    expect(pageAllowed(undefined, "/espace/abonnement")).toBe(false);
-    expect(pageAllowed(undefined, "/espace")).toBe(true);
+    expect(pageAllowed(undefined, "/app/subscription")).toBe(false);
+    expect(pageAllowed(undefined, "/app")).toBe(true);
   });
 });

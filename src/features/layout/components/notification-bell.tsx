@@ -19,6 +19,7 @@ import {
   type NotificationPage,
 } from "#/lib/api/notification-controller";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import { englishHref } from "#/lib/legacy-urls";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { notificationLook } from "../notification-look";
@@ -292,46 +293,49 @@ export function shortAgo(iso: string, locale: Locale = "fr", now = Date.now()): 
 }
 
 /**
- * Where a notification opens in the space. Business notifications already
- * point into `/espace`; the employer ones carry the client app's paths
- * (`/candidatures/:applicationId`, `/missions/:offerId`, `/discussions/:id`,
- * `/claims/:id`…), each sent to the same page here. A notice about one
- * candidature opens its offer on it (`/espace/offres/:id?candidature=`) when
- * the link names the offer (`?offre=` on a new application, or a mission
- * path); otherwise Candidatures, which forwards to the offer once it finds
- * it. Anything else has no page in the space.
+ * Where a notification opens in the space. Business notifications point into
+ * `/app` (those stored before 2026-12-09 into `/espace`, renamed here); the
+ * employer ones carry the client app's paths (`/candidatures/:applicationId`,
+ * `/missions/:offerId`, `/discussions/:id`, `/claims/:id`…), each sent to the
+ * same page here. A notice about one candidature opens its offer on it
+ * (`/app/jobs/:id?application=`) when the link names the offer (`?offre=` on
+ * a new application, or a mission path); otherwise Candidatures, which
+ * forwards to the offer once it finds it. Anything else has no page in the
+ * space.
  */
 export function espaceLink(link: string | null | undefined): string | null {
   if (!link) return null;
-  if (link.startsWith("/espace")) return link;
+  const under = (root: string) => link === root || link.startsWith(`${root}/`) || link.startsWith(`${root}?`);
+  if (under("/espace")) return englishHref(link);
+  if (under("/app")) return link;
   const [path, query] = link.split("?");
   const [, root, id] = path.split("/");
   const params = new URLSearchParams(query);
   const offerOn = (offerId: string, applicationId: string) =>
-    `/espace/offres/${encodeURIComponent(offerId)}?candidature=${encodeURIComponent(applicationId)}`;
-  const candidature = params.get("candidature");
+    `/app/jobs/${encodeURIComponent(offerId)}?application=${encodeURIComponent(applicationId)}`;
+  const candidature = params.get("candidature") ?? params.get("application");
   if (candidature) {
     return id && ["missions", "job-offers", "offres"].includes(root)
       ? offerOn(id, candidature)
-      : `/espace/candidatures?candidature=${encodeURIComponent(candidature)}`;
+      : `/app/applications?application=${encodeURIComponent(candidature)}`;
   }
   switch (root) {
     case "candidatures": {
       const offre = params.get("offre");
       if (id && offre) return offerOn(offre, id);
-      return id ? `/espace/candidatures?candidature=${encodeURIComponent(id)}` : "/espace/candidatures";
+      return id ? `/app/applications?application=${encodeURIComponent(id)}` : "/app/applications";
     }
     case "missions":
     case "job-offers":
     case "offres":
-      return id ? `/espace/offres/${encodeURIComponent(id)}` : "/espace/offres";
+      return id ? `/app/jobs/${encodeURIComponent(id)}` : "/app/jobs";
     case "discussions":
-      return id ? `/espace/discussions/${encodeURIComponent(id)}` : "/espace/discussions";
+      return id ? `/app/messages/${encodeURIComponent(id)}` : "/app/messages";
     case "claims":
-      if (id === "new") return "/espace/reclamations/nouvelle";
-      return id ? `/espace/reclamations/${encodeURIComponent(id)}` : "/espace/reclamations";
+      if (id === "new") return "/app/claims/new";
+      return id ? `/app/claims/${encodeURIComponent(id)}` : "/app/claims";
     case "profile":
-      return "/espace/organisation";
+      return "/app/organization";
     default:
       return null;
   }

@@ -114,7 +114,7 @@ export function applicationOf(c: VisioCandidate | undefined): { kind: Applicatio
 export function applicationHref(c: VisioCandidate | undefined): string | null {
   if (!c?.offerId) return null;
   const focus = c.applicationId ?? c.externalApplicationId;
-  return `/espace/offres/${c.offerId}${focus ? `?candidature=${encodeURIComponent(focus)}` : ""}`;
+  return `/app/jobs/${c.offerId}${focus ? `?application=${encodeURIComponent(focus)}` : ""}`;
 }
 
 /**
@@ -359,7 +359,7 @@ export function CallEnded({
             <Button
               variant="ghost"
               className="h-12 w-full rounded-full bg-cta text-cta-foreground text-sm hover:bg-cta/90 hover:text-cta-foreground sm:h-12 lg:mt-auto"
-              render={<Link href="/espace/entretiens" />}
+              render={<Link href="/app/interviews" />}
               onClick={flush}
             >
               <IconCalendarMonth className="size-4" />

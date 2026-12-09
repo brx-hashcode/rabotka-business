@@ -107,7 +107,7 @@ export function useApplicationChat(applicant: Pick<OfferApplicant, "applicationI
     open: () => {
       if (!chatId) return;
       openChat.mutate(chatId, {
-        onSuccess: ({ conversation }) => router.push(`/espace/discussions/${conversation.id}`),
+        onSuccess: ({ conversation }) => router.push(`/app/messages/${conversation.id}`),
         onError: (err) => toast.error(friendlyError(err, t("chatFailed"))),
       });
     },
@@ -241,7 +241,7 @@ function Actions({
       title={whyNot([openChat.isPending, "wait"])}
       onClick={() =>
         openChat.mutate(chatId, {
-          onSuccess: ({ conversation }) => router.push(`/espace/discussions/${conversation.id}`),
+          onSuccess: ({ conversation }) => router.push(`/app/messages/${conversation.id}`),
           onError: (err) => toast.error(friendlyError(err, t("chatFailed"))),
         })
       }
@@ -434,7 +434,7 @@ function AcceptDialog({
       ) : (
         <p className="rounded-2xl bg-chip-amber p-4 text-chip-amber-foreground text-sm">
           {t("noPlan")}{" "}
-          <Link href="/espace/abonnement" className="font-medium underline">
+          <Link href="/app/subscription" className="font-medium underline">
             {t("seePlans")}
           </Link>
         </p>
@@ -509,7 +509,7 @@ function UnlockDialog({
               {t.rich("lowBalance", {
                 amount: fcfa(u.walletBalance, locale),
                 link: (chunks) => (
-                  <Link href="/espace/abonnement" className="font-medium underline">
+                  <Link href="/app/subscription" className="font-medium underline">
                     {chunks}
                   </Link>
                 ),

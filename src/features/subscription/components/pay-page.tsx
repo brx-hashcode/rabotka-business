@@ -182,7 +182,7 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/abonnement" label={ts("page.title")} current={t("title")} />
+      <BackLink href="/app/subscription" label={ts("page.title")} current={t("title")} />
       <div className="space-y-1.5">
         <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">
@@ -403,7 +403,7 @@ function Result({
           </button>
         )}
         <Link
-          href={tone === "good" ? "/espace" : "/espace/abonnement"}
+          href={tone === "good" ? "/app" : "/app/subscription"}
           className={cn(
             "inline-flex h-12 items-center rounded-full px-6 font-medium",
             retry ? "bg-page hover:bg-page/70" : "bg-ink text-white hover:bg-ink/90",
