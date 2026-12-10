@@ -238,7 +238,7 @@ export function ChatSheet({
                 {chatTrialLocked
                   ? t("trialLocked")
                   : t("notInPlan")}{" "}
-                <Link href="/espace/abonnement" className="font-medium text-foreground underline underline-offset-2">
+                <Link href="/app/subscription" className="font-medium text-foreground underline underline-offset-2">
                   {t("seePlans")}
                 </Link>
               </p>

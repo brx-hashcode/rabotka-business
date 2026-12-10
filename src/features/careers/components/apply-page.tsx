@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { parseAsBoolean, useQueryState } from "nuqs";
+import { useQueryState } from "nuqs";
 import {
   IconArrowLeft,
   IconBrandWhatsapp,
@@ -29,6 +29,11 @@ import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { appConfig } from "#/config";
 import { CareersShell, CompanyLogo } from "./careers-shell";
+import { PhoneField, useApplyCountries } from "./phone-field";
+import { applicantPhone } from "../applicant-phone";
+import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
+import { pastedShare, usePasted, type PasteHandlers } from "../pasted";
+import { VoiceQuestionField } from "./voice-question-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -36,6 +41,9 @@ const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-office
 const FILE_ACCEPT = `${ACCEPT},image/jpeg,image/png,image/webp`;
 const field = "h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none md:text-[15px]";
 const label = "font-medium text-sm";
+
+/** The tab's storage is only written by this page: nothing to listen to. */
+const noChanges = () => () => {};
 
 /** Step 2: who they are, their CV, and the offer's own questions. No account. */
 /** The form's own `?source=`, else what the offer page noted, else « direct ». */
@@ -62,8 +70,11 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
   const [cv, setCv] = useState<File | null>(null);
   const [cvError, setCvError] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  // « Fichier » questions: the file picked for each (its name stands in `answers`).
+  // « Fichier » and « Réponse vocale » questions: the file picked or recorded for each (its name stands in `answers`).
   const [files, setFiles] = useState<Record<string, File>>({});
+  // « Rédaction à vérifier », when on: which answers are pasted.
+  const pasted = usePasted();
+  const aiSignals = page?.offer.aiSignals === true;
   const [consent, setConsent] = useState(false);
   // Optional, unticked: kept for other posts only if they say so.
   const [keep, setKeep] = useState(false);
@@ -73,22 +84,41 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
   const questions = page?.offer.questions ?? [];
   const missing = questions.some((q) => q.required && !answers[q.id]?.trim());
-  const ready = !!cv && consent && !missing && Object.values(details).every((v) => v.trim());
+  // The number's country: the one picked, else the offer's when offered, else Congo.
+  const offered = useApplyCountries();
+  const [pickedCountry, setPickedCountry] = useState<string | null>(null);
+  const offerCountry = page?.offer.countryCode?.toUpperCase();
+  const phoneCountry = pickedCountry ?? (offerCountry && offered.includes(offerCountry) ? offerCountry : "CG");
+  const phone = applicantPhone(phoneCountry, details.phone, offered);
+  const ready = !!cv && consent && !missing && !!phone && Object.values(details).every((v) => v.trim());
 
-  const [sent, setSent] = useQueryState("envoyee", parseAsBoolean.withDefault(false));
+  // « Candidature envoyée » for this tab only (sent-here.ts): a refresh or
+  // « back » shows it again, a link passed on never does.
+  const sent = useSyncExternalStore(
+    noChanges,
+    () => wasSentHere(tabStorage(), slug, reference),
+    () => false,
+  );
+  const [legacySent, setLegacySent] = useQueryState(LEGACY_SENT_PARAM);
+  // An old link copied after applying: the form, never a confirmation nobody earned.
+  useEffect(() => {
+    if (legacySent !== null) void setLegacySent(null, { history: "replace" });
+  }, [legacySent, setLegacySent]);
   const send = useMutation({
     mutationFn: () =>
       applyToOffer(slug, reference, {
         ...details,
+        phone: phone ?? details.phone,
         cv: cv as File,
         website: trap,
         source: sentFrom(sourceParam),
         poolConsent: keep,
-        ...withFiles(questions, answers, files),
+        ...withFiles(questions, answers, files, aiSignals ? pasted.counts : undefined),
       }),
-    // In the address, so a refresh or « back » shows the confirmation again,
-    // not an empty form that invites a second application.
-    onSuccess: () => void setSent(true, { history: "replace" }),
+    // Remembered in this tab, so a refresh or « back » shows the confirmation
+    // again rather than an empty form that invites a second application.
+    // (send.isSuccess shows it at once.)
+    onSuccess: () => markSentHere(tabStorage(), slug, reference),
   });
 
   function pick(file: File | undefined) {
@@ -117,7 +147,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
         ) : !page ? (
           <div className="space-y-3 text-center">
             <h1 className="font-semibold text-lg">{t("closed.title")}</h1>
-            <Link href={`/carrieres/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
               {t("closed.seeOthers")}
             </Link>
           </div>
@@ -131,7 +161,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               </p>
             </div>
             <JoinRabotka />
-            <Link href={`/carrieres/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
               {t("apply.sent.seeOthers", { company: page.company.name })}
             </Link>
           </div>
@@ -140,7 +170,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
             {/* As on the offer: back, and who recruits, on one line; the heading below. */}
             <div className="flex items-center gap-3">
               <Link
-                href={`/carrieres/${slug}/${reference}`}
+                href={`/careers/${slug}/${reference}`}
                 aria-label={t("apply.back")}
                 title={t("apply.back")}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
@@ -148,7 +178,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
                 <IconArrowLeft className="size-5" />
               </Link>
               <Link
-                href={`/carrieres/${slug}/${reference}`}
+                href={`/careers/${slug}/${reference}`}
                 className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page"
               >
                 <CompanyLogo company={page.company} size="sm" />
@@ -168,7 +198,13 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               <TextField title={t("apply.lastName")} autoComplete="family-name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
               <TextField title={t("apply.firstName")} autoComplete="given-name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
               <TextField title={t("apply.email")} type="email" autoComplete="email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} />
-              <TextField title={t("apply.phone")} type="tel" autoComplete="tel" value={details.phone} onChange={(v) => setDetails({ ...details, phone: v })} />
+              <PhoneField
+                country={phoneCountry}
+                onCountryChange={setPickedCountry}
+                value={details.phone}
+                onChange={(v) => setDetails({ ...details, phone: v })}
+                offered={offered}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -206,31 +242,54 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               {cvError && <p className="text-destructive text-sm">{cvError}</p>}
             </div>
 
-            {questions.map((q) => (
-              q.kind === "FILE" ? (
-                <FileQuestionField
+            {aiSignals && (
+              <p className="rounded-xl bg-page px-4 py-3 text-foreground/80 text-sm leading-relaxed">
+                {t("apply.ownWords", { company: page.company.name })}
+              </p>
+            )}
+
+            {questions.map((q) => {
+              // A recording ends after the candidate may have typed elsewhere: from the latest state.
+              const attach = (file: File | null) => {
+                setFiles((prev) => {
+                  const next = { ...prev };
+                  if (file) next[q.id] = file;
+                  else delete next[q.id];
+                  return next;
+                });
+                setAnswers((prev) => ({ ...prev, [q.id]: file?.name ?? "" }));
+              };
+              return q.kind === "FILE" ? (
+                <FileQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
+              ) : q.kind === "VOICE" ? (
+                <VoiceQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
+              ) : (
+                <QuestionField
                   key={q.id}
                   question={q}
-                  file={files[q.id] ?? null}
-                  onChange={(file) => {
-                    const next = { ...files };
-                    if (file) next[q.id] = file;
-                    else delete next[q.id];
-                    setFiles(next);
-                    setAnswers({ ...answers, [q.id]: file?.name ?? "" });
+                  value={answers[q.id] ?? ""}
+                  onChange={(v) => {
+                    setAnswers({ ...answers, [q.id]: v });
+                    pasted.changed(q.id, v);
                   }}
+                  pasteHandlers={pasted.handlers(q.id)}
                 />
-              ) : (
-                <QuestionField key={q.id} question={q} value={answers[q.id] ?? ""} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
-              )
-            ))}
+              );
+            })}
 
-            {/* Out of sight and of tab order: only a bot fills it. */}
+            {/* Out of sight and of tab order: only a bot fills it. Its name means
+                nothing to autofill or a password manager: named « website », a
+                browser could fill it from the person's contact card, and their
+                application would be dropped as a bot's. */}
             <input
               type="text"
-              name="website"
+              name="rbk_hp_3"
               tabIndex={-1}
               autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               aria-hidden
               value={trap}
               onChange={(e) => setTrap(e.target.value)}
@@ -262,7 +321,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
             <button
               type="submit"
               disabled={!ready || send.isPending}
-              title={whyNot([send.isPending, "wait"], [!ready, "complete"])}
+              title={whyNot([send.isPending, "wait"], [details.phone.trim() && !phone, { say: t("apply.phoneCheck") }], [!ready, "complete"])}
               className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white disabled:opacity-50"
             >
               {send.isPending && <Loader className="size-5 animate-spin" />}
@@ -291,19 +350,27 @@ function TextField({
 }
 
 /**
- * The answers as the server takes them: a « Fichier » answer is `file:<i>`,
- * its file the i-th of `answerFiles`, sent in the same request.
+ * The answers as the server takes them: a « Fichier » or « Réponse vocale »
+ * answer is `file:<i>`, its file the i-th of `answerFiles`, sent in the same request.
  */
-function withFiles(questions: CareersQuestion[], answers: Record<string, string>, files: Record<string, File>) {
+function withFiles(
+  questions: CareersQuestion[],
+  answers: Record<string, string>,
+  files: Record<string, File>,
+  pasted?: Record<string, number>,
+) {
   const answerFiles: File[] = [];
   const list = questions.flatMap((q) => {
-    if (q.kind === "FILE") {
+    if (q.kind === "FILE" || q.kind === "VOICE") {
       const file = files[q.id];
       if (!file) return [];
       answerFiles.push(file);
       return [{ questionId: q.id, value: `file:${answerFiles.length - 1}` }];
     }
-    return answers[q.id]?.trim() ? [{ questionId: q.id, value: answers[q.id].trim() }] : [];
+    const value = answers[q.id]?.trim();
+    if (!value) return [];
+    const typing = pasted && (q.kind === "SHORT_TEXT" || q.kind === "LONG_TEXT") ? { pasted: pastedShare(pasted[q.id] ?? 0, value) } : undefined;
+    return [{ questionId: q.id, value, ...(typing && { typing }) }];
   });
   return { answers: list, answerFiles };
 }
@@ -372,7 +439,8 @@ function QuestionField({
   question: q,
   value,
   onChange,
-}: Readonly<{ question: CareersQuestion; value: string; onChange: (v: string) => void }>) {
+  pasteHandlers,
+}: Readonly<{ question: CareersQuestion; value: string; onChange: (v: string) => void; pasteHandlers: PasteHandlers }>) {
   const t = useTranslations("careers.apply");
   const locale = useLocale() as Locale;
   const title = (
@@ -431,6 +499,7 @@ function QuestionField({
       <div className="space-y-1.5">
         {title}
         <Textarea
+          {...pasteHandlers}
           value={value}
           maxLength={3000}
           rows={7}
@@ -446,6 +515,7 @@ function QuestionField({
     <div className="space-y-1.5">
       {title}
       <Input
+        {...pasteHandlers}
         value={value}
         type={q.kind === "NUMBER" ? "number" : q.kind === "DATE" ? "date" : "text"}
         inputMode={q.kind === "NUMBER" ? "decimal" : undefined}

@@ -20,6 +20,7 @@ export function timelineLabel(e: TimelineEvent, t: Translator<"team.timeline">, 
     case "RETAINED":
       return who ? t("retainedBy", { who }) : t("retained");
     case "REFUSED":
+      if (e.automatic) return t("refusedAuto");
       return who ? t("refusedBy", { who }) : t("refused");
     case "WITHDRAWN":
       // Only the candidate « retire » : the offer closing or a cancelled hire read otherwise.

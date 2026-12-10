@@ -8,7 +8,9 @@ import {
   IconCreditCardOff,
   IconCrownFilled,
   IconCirclePlusFilled,
+  IconClipboardCheck,
   IconFileAlert,
+  IconFileCertificate,
   IconFileSearch,
   IconFileTextFilled,
   IconGiftFilled,
@@ -18,11 +20,13 @@ import {
   IconMessageCircleQuestion,
   IconMessageFilled,
   IconRosetteDiscountCheckFilled,
+  IconShieldCheckFilled,
   IconShieldOff,
   IconSpeakerphone,
   IconUserFilled,
   IconUserMinus,
   IconUserPlus,
+  IconUsersGroup,
   type Icon,
 } from "@tabler/icons-react";
 
@@ -43,6 +47,14 @@ const LOOK: Record<string, Look> = {
   NEW_APPLICATION: { icon: IconUserPlus, tone: CANDIDATE },
   APPLICATION_CANCELLED: { icon: IconUserMinus, tone: WATCH },
   APPLICATION_WITHDRAWN: { icon: IconUserMinus, tone: WATCH },
+  // « Vérifier l'identité » answered: the outcome is in the sentence, the colour stays one kind of news.
+  CANDIDATE_IDENTITY_RESULT: { icon: IconShieldCheckFilled, tone: CANDIDATE },
+  // « Proposition d'emploi » answered, lapsed, or accepted on a full offer: the sentence says which.
+  OFFER_LETTER_ANSWERED: { icon: IconFileCertificate, tone: CANDIDATE },
+  REFERENCE_ANSWERED: { icon: IconUsersGroup, tone: CANDIDATE },
+  TEST_SUBMITTED: { icon: IconClipboardCheck, tone: CANDIDATE },
+  // « Rappel hebdomadaire »: candidates have waited more than a week for an answer.
+  APPLICATIONS_WAITING: { icon: IconHourglassFilled, tone: CANDIDATE },
   APPLICATION_ACCEPTED: { icon: IconUserFilled, tone: GOOD },
   MISSION_COMPLETED: { icon: IconUserFilled, tone: GOOD },
   CONTACT_UNLOCKED: { icon: IconLockOpen, tone: GOOD },

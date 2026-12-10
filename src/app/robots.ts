@@ -32,7 +32,18 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
               localizedPath(`${SOLUTIONS_PATH}/`, "en"),
             ]
           : []),
+        "/careers",
+        // The French addresses before 2026-12-09: crawlers must reach their
+        // permanent redirects (src/lib/legacy-urls.ts) to move what they indexed.
         "/carrieres",
+        "/fonctionnalites",
+        "/ressources/",
+        "/logiciel-de-recrutement",
+        "/a-propos",
+        "/en/fonctionnalites",
+        "/en/ressources/",
+        "/en/logiciel-de-recrutement",
+        "/en/a-propos",
         "/sitemap.xml",
         "/_next/",
         "/api/v1/public/careers",

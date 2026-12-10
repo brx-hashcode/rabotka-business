@@ -181,7 +181,7 @@ export function CvBlockedNote({
         </span>
       </p>
       <Link
-        href={block.packOnSale ? PACKS_HREF : "/espace/abonnement"}
+        href={block.packOnSale ? PACKS_HREF : "/app/subscription"}
         className={
           compact
             ? "shrink-0 font-medium text-sm underline underline-offset-2 hover:text-foreground/80"
@@ -205,7 +205,7 @@ function CvWayOut({ packOnSale }: Readonly<{ packOnSale: boolean }>) {
         </Link>
       )}
       <Link
-        href="/espace/abonnement"
+        href="/app/subscription"
         className={cn(
           "inline-flex h-11 items-center rounded-full px-5 font-medium text-sm",
           packOnSale ? "bg-page hover:bg-page/70" : "bg-ink text-white hover:bg-ink/90",

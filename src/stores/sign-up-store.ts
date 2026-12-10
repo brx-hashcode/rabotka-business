@@ -46,7 +46,7 @@ const INITIAL = {
 /**
  * The business sign-up in progress. Kept in sessionStorage — this tab only,
  * gone with it — so a reload resumes where it was instead of starting over;
- * the step itself is in the URL (nuqs, `?etape=`).
+ * the step itself is in the URL (nuqs, `?step=`).
  *
  * The signup token is in there too: a one-hour capability limited to this
  * sign-up (uploads, then creating the one profile it was issued for), spent

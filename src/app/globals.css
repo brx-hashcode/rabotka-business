@@ -646,3 +646,164 @@ html:has([data-site-header]) {
 [data-disabled]:not([data-disabled="false"]) {
   cursor: not-allowed;
 }
+
+/* « S'entraîner à l'entretien »: the voice orb (VoiceOrb). Rabotka green,
+   cloudy layers drifting and turning inside; --orb-level (0–1, set each frame
+   by the page, no render) swells it with the voice. data-mode gives its look:
+   speaking (the question said), listening (the candidate), thinking. */
+.practice-orb {
+  --orb-level: 0;
+  position: relative;
+  width: min(68vw, 17rem);
+  aspect-ratio: 1;
+}
+
+/* The debrief's small orb, beside its controls. */
+.practice-orb--sm {
+  width: 5.5rem;
+}
+
+.practice-orb--sm .practice-orb__halo {
+  filter: blur(12px);
+}
+
+.practice-orb__halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, hsl(var(--whatsapp) / 0.45), hsl(var(--whatsapp) / 0.12) 45%, transparent 70%);
+  filter: blur(22px);
+  opacity: calc(0.45 + var(--orb-level) * 0.55);
+  transform: scale(calc(0.92 + var(--orb-level) * 0.4));
+  transition: transform 90ms linear, opacity 90ms linear;
+}
+
+.practice-orb__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  /* A clip the GPU draws as a circle too: overflow and the radius alone can
+     leave a dark seam at the edge while the clouds turn. */
+  clip-path: circle(50% at 50% 50%);
+  /* Ends on green: a near-black last stop drew a dark ring at the edge. */
+  background: radial-gradient(circle at 32% 28%, var(--brand-lime), hsl(var(--whatsapp)) 42%, hsl(var(--whatsapp-dark)) 100%);
+  transform: scale(calc(1 + var(--orb-level) * 0.12));
+  filter: brightness(calc(0.95 + var(--orb-level) * 0.3)) saturate(calc(1 + var(--orb-level) * 0.3));
+  transition: transform 80ms linear, filter 120ms linear;
+}
+
+.practice-orb__drift {
+  position: absolute;
+  inset: -30%;
+  animation: orb-drift 9s ease-in-out infinite alternate;
+}
+
+.practice-orb__drift--b {
+  animation-duration: 13s;
+  animation-direction: alternate-reverse;
+}
+
+.practice-orb__cloud {
+  position: absolute;
+  inset: 0;
+  filter: blur(16px);
+  mix-blend-mode: screen;
+  animation: orb-turn 20s linear infinite;
+  background:
+    radial-gradient(circle at 30% 38%, rgb(255 255 255 / 0.55), transparent 30%),
+    radial-gradient(circle at 68% 62%, color-mix(in oklab, var(--brand-lime) 85%, transparent), transparent 36%),
+    radial-gradient(circle at 58% 22%, hsl(var(--whatsapp) / 0.9), transparent 34%);
+}
+
+.practice-orb__cloud--b {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  animation-duration: 28s;
+  animation-direction: reverse;
+  background:
+    radial-gradient(circle at 40% 70%, hsl(var(--whatsapp-dark)), transparent 38%),
+    radial-gradient(circle at 75% 30%, hsl(var(--whatsapp-dark) / 0.8), transparent 30%);
+}
+
+.practice-orb__shine {
+  position: absolute;
+  inset: 8% 18% 52% 14%;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgb(255 255 255 / 0.45), transparent 70%);
+  filter: blur(10px);
+}
+
+/* The question said: brighter, turning faster. */
+.practice-orb[data-mode="speaking"] .practice-orb__cloud {
+  animation-duration: 9s;
+}
+
+/* The candidate speaking: a lime glow around, slower inside. */
+.practice-orb[data-mode="listening"] .practice-orb__halo {
+  background: radial-gradient(circle, color-mix(in oklab, var(--brand-lime) 70%, transparent), hsl(var(--whatsapp) / 0.16) 45%, transparent 70%);
+}
+
+.practice-orb[data-mode="listening"] .practice-orb__body {
+  background: radial-gradient(circle at 50% 50%, var(--brand-lime), hsl(var(--whatsapp)) 55%, hsl(var(--whatsapp-dark)) 90%);
+}
+
+/* Thinking (transcribing), waiting for a tap, paused: a slow breath, a deeper green. */
+.practice-orb[data-mode="thinking"] .practice-orb__body,
+.practice-orb[data-mode="idle"] .practice-orb__body {
+  animation: orb-breathe 3.2s ease-in-out infinite;
+  filter: saturate(0.8) brightness(0.9);
+}
+
+.practice-orb[data-mode="thinking"] .practice-orb__cloud {
+  animation-duration: 40s;
+}
+
+.practice-orb[data-mode="thinking"] .practice-orb__halo {
+  opacity: 0.35;
+  animation: orb-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes orb-drift {
+  from {
+    translate: -6% -4%;
+  }
+  to {
+    translate: 6% 5%;
+  }
+}
+
+@keyframes orb-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    scale: 0.97;
+  }
+  50% {
+    scale: 1.03;
+  }
+}
+
+/* Less motion: the orb stays still; only its light follows the voice. */
+@media (prefers-reduced-motion: reduce) {
+  .practice-orb *,
+  .practice-orb[data-mode] .practice-orb__body,
+  .practice-orb[data-mode] .practice-orb__halo {
+    animation: none;
+  }
+
+  .practice-orb .practice-orb__halo,
+  .practice-orb .practice-orb__body {
+    transform: none;
+    transition: opacity 200ms linear;
+  }
+
+  .practice-orb .practice-orb__body {
+    opacity: calc(0.8 + var(--orb-level) * 0.2);
+  }
+}

@@ -65,6 +65,13 @@
     "roleText": "{role, select, ADMIN {Il pourra tout faire, dont l'abonnement, les factures, l'organisation et l'équipe des recruteurs et évaluateurs.} RECRUITER {Il publiera les offres, triera les candidats, organisera les entretiens et échangera avec eux, sans accès à l'abonnement ni à l'équipe.} other {Il pourra seulement consulter les candidats et donner son avis.}} Le changement s'applique à sa prochaine action.",
     "removeFromTeam": "Retirer de l'équipe"
   },
+  "approval": {
+    "title": "Les offres des recruteurs doivent être validées",
+    "hint": "Une offre écrite par un recruteur reste invisible jusqu'à ce qu'un administrateur la valide. Les modifications faites ensuite n'ont pas besoin d'être validées.",
+    "on": "Les offres des recruteurs attendront votre validation.",
+    "off": "Les offres des recruteurs sont en ligne dès leur publication.",
+    "failed": "Le réglage n'a pas pu être enregistré. Réessayez."
+  },
   "invite": {
     "sent": "Invitation envoyée à {email}.",
     "failed": "L'invitation n'a pas pu être envoyée.",
@@ -86,10 +93,13 @@
       "offerClosed": "a fermé une offre",
       "offerRepublished": "a republié une offre",
       "offerEdited": "a modifié une offre",
+      "offerTestEdited": "a modifié le test d'une offre",
       "offerDeleted": "a supprimé une offre",
       "hireConfirmed": "a confirmé une embauche",
       "candidateRetained": "a retenu un candidat",
       "candidateRefused": "a refusé un candidat",
+      "referencesAsked": "a demandé des références",
+      "testSent": "a envoyé un test pratique",
       "candidatesRefused": "a refusé des candidats",
       "candidateRated": "a noté un candidat",
       "contactObtained": "a obtenu un contact",
@@ -119,8 +129,10 @@
       "logoChanged": "a changé le logo",
       "organisationEdited": "a modifié l'organisation",
       "planChosen": "a choisi une formule",
-      "other": "a fait une modification"
-    }
+      "other": "a fait une modification",
+      "candidateAutoRefused": "a refusé un candidat éliminé (refus automatique)"
+    },
+    "automation": "Rabotka"
   },
   "timeline": {
     "applied": "A postulé",
@@ -152,7 +164,8 @@
     "shortlisted": "Présélectionné",
     "shortlistedBy": "Présélectionné par {who}",
     "today": "Aujourd'hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "refusedAuto": "Refusé automatiquement (question éliminatoire)"
   },
   "opinion": {
     "button": "Avis de l'équipe",
@@ -180,5 +193,37 @@
     "noHistory": "Rien pour l'instant : chaque étape du candidat s'affichera ici.",
     "showAll": "Tout afficher ({count})",
     "showLess": "Afficher moins"
+  },
+  "scorecard": {
+    "title": "Grille d'entretien",
+    "editCriteria": "Modifier les critères",
+    "teamAverage": "Équipe : {average}/5",
+    "rateLabel": "Ma note pour « {criterion} »",
+    "level": {
+      "1": "1 : insuffisant",
+      "2": "2 : faible",
+      "3": "3 : correct",
+      "4": "4 : bon",
+      "5": "5 : excellent"
+    },
+    "comment": "Commentaire",
+    "commentFirst": "Notez d'abord ce critère",
+    "commentPlaceholder": "Ce qui justifie cette note…",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "hidden": "{count, plural, one {Un membre a déjà noté} other {# membres ont déjà noté}} : notez chaque critère pour voir les notes de l'équipe.",
+    "nobodyYet": "Personne d'autre n'a encore noté. Les notes de l'équipe s'affichent une fois tous les critères notés.",
+    "teamTitle": "{count, plural, one {Moyenne de l'équipe (# membre)} other {Moyenne de l'équipe (# membres)}}",
+    "criteriaNote": "Ces critères valent pour tous les candidats de l'offre. Un critère retiré garde les notes déjà données, mais n'est plus demandé.",
+    "criterionLabel": "Critère {n}",
+    "addCriterion": "Ajouter un critère",
+    "removeCriterion": "Retirer ce critère",
+    "keepOne": "Gardez au moins un critère",
+    "full": "{max} critères au plus",
+    "nameEach": "Donnez un intitulé à chaque critère",
+    "criteriaFailed": "Les critères n'ont pas pu être enregistrés.",
+    "saveFailed": "Votre note n'a pas pu être enregistrée.",
+    "loadFailed": "La grille d'entretien n'a pas pu être chargée."
   }
 }

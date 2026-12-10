@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,7 +13,6 @@ import {
   IconLock,
   IconRosetteDiscountCheck,
 } from "@tabler/icons-react";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { Loader } from "lucide-react";
 
 import { toast } from "sonner";
@@ -24,16 +23,16 @@ import { getMyPacks, getMySubscription, myBusinessKey, myPacksKey, mySubscriptio
 import type { Translator } from "#/i18n/translator";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { useWhyNot } from "#/lib/use-why-not";
-import { getPaymentByToken, getPaymentGateways, initiatePayment } from "#/lib/api/payment-controller";
-import type { BusinessPlan, PaymentOperator } from "#/lib/api/types";
+import { getPaymentByToken, initiatePayment } from "#/lib/api/payment-controller";
+import type { BusinessPlan } from "#/lib/api/types";
 import { cn } from "#/lib/utils";
 import { formatMoney } from "#/features/money/money";
-import { CountryPicker, Flag, type PayCountry } from "./country-picker";
+import { MobileMoneyFields } from "./mobile-money-fields";
 import { PaymentDialog, REQUEST_SECONDS, type PaymentPhase } from "./payment-dialog";
 import { cvLine } from "./subscription-page";
 import { offersPerPeriodLabel } from "../offers-quota";
 import { PACKS_HREF, readPackDescription } from "../packs";
-import { phonePlaceholder } from "../phone-placeholder";
+import { useMobileMoney } from "../use-mobile-money";
 import { usePacks } from "../use-packs";
 
 
@@ -78,32 +77,10 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
   const locale = useLocale();
   const friendlyError = useFriendlyError();
   const payment = useQuery({ queryKey: ["payment", token], queryFn: () => getPaymentByToken(token), retry: false });
-  const gateways = useQuery({ queryKey: ["payment-gateways"], queryFn: getPaymentGateways, staleTime: 10 * 60 * 1000 });
   const subscription = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   const packs = usePacks();
-
-  const gateway = gateways.data?.gateways?.find((g) => g.key === (gateways.data?.active ?? payment.data?.gateway));
-  // Every country the gateway charges in, from its live configuration — none listed in code.
-  const covered = useMemo(() => payCountries(gateway?.operators ?? []), [gateway]);
-  const [pickedCountry, setPickedCountry] = useState<string | null>(null);
-  const payerCountry = payment.data?.payerCountry ?? null;
-  // The payer's own country when it is covered, else Congo, else the first one.
-  const country =
-    pickedCountry ??
-    (covered.find((c) => c.code === payerCountry) ?? covered.find((c) => c.code === "COG") ?? covered[0])?.code ??
-    null;
-  const current = covered.find((c) => c.code === country) ?? null;
-  const payerNotCovered = !!payerCountry && covered.length > 0 && !covered.some((c) => c.code === payerCountry);
-  const operators = useMemo<PaymentOperator[]>(() => {
-    const all = gateway?.operators ?? [];
-    // A gateway that does not say where its networks operate gets its whole list.
-    if (!country || all.every((o) => !o.country)) return all;
-    return all.filter((o) => o.country === country);
-  }, [gateway, country]);
-
-  const [operator, setOperator] = useState<string | null>(null);
-  const selected = operators.find((o) => o.code === operator) ?? operators[0] ?? null;
-  const [digits, setDigits] = useState("");
+  const mm = useMobileMoney(payment.data?.payerCountry ?? null, payment.data?.gateway);
+  const { gateways, selected } = mm;
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<PaymentPhase | null>(null);
   const [sending, setSending] = useState(false);
@@ -119,19 +96,6 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
   const creditsBefore = useRef<Set<string>>(new Set());
   const polls = useRef(0);
 
-  const dial = selected?.dialCode ?? current?.dialCode ?? "242";
-  // The network's own prefix (MTN 06, Airtel 05 in Congo).
-  const example = phonePlaceholder(selected?.code, dial);
-  const placeholder = example ?? t("numberPlaceholder");
-
-  function chooseCountry(next: string) {
-    if (next === country) return;
-    // The networks and the number typed were for the old country.
-    setPickedCountry(next);
-    setOperator(null);
-    setDigits("");
-    setError(null);
-  }
   const amount = payment.data?.amount ?? null;
   // What the chosen network is charged: the price itself in the CFA zone,
   // converted in its own currency elsewhere (dollars in the DRC).
@@ -147,15 +111,9 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
   const plan = what ? subscription.data?.plans.find((p) => p.name.toLowerCase() === what.planName.toLowerCase()) : undefined;
 
   async function pay() {
-    // The country's own rules: in Congo the leading 0 is part of the number
-    // (+242 06 …), where elsewhere it is a trunk prefix to drop.
-    const number = parsePhoneNumberFromString(digits, { defaultCallingCode: dial });
-    if (!number?.isValid()) {
-      setError(example ? t("invalidPhoneExample", { example }) : t("invalidPhone"));
-      return;
-    }
-    if (gateway?.requiresOperator && !selected) {
-      setError(t("chooseOperator"));
+    const payer = mm.read();
+    if (!payer.ok) {
+      setError(payer.error);
       return;
     }
     setError(null);
@@ -163,13 +121,10 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
     paidBefore.current = new Set((subscription.data?.history ?? []).filter((p) => p.paid).map((p) => p.id));
     creditsBefore.current = new Set((packs.data?.credits ?? []).map((c) => c.id));
     try {
-      await initiatePayment(token, {
-        phone: number.number,
-        ...(gateway?.requiresOperator && selected ? { operator: selected.code } : {}),
-      });
+      await initiatePayment(token, { phone: payer.phone, ...(payer.operator ? { operator: payer.operator } : {}) });
       polls.current = 0;
       setFailure(null);
-      setPhoneLabel(number.formatInternational());
+      setPhoneLabel(payer.label);
       setSentAt(Date.now());
       setPhase("waiting");
     } catch (err) {
@@ -227,7 +182,7 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/abonnement" label={ts("page.title")} current={t("title")} />
+      <BackLink href="/app/subscription" label={ts("page.title")} current={t("title")} />
       <div className="space-y-1.5">
         <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">
@@ -259,89 +214,7 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
               </div>
             ) : (
               <div className="space-y-7">
-                {covered.length > 1 && (
-                  <div className="space-y-3">
-                    <label htmlFor="pay-country" className="flex items-center gap-2 font-medium text-sm">
-                      <StepNumber n={1} />
-                      {t("country")}
-                    </label>
-                    <CountryPicker
-                      id="pay-country"
-                      value={country}
-                      onChange={chooseCountry}
-                      countries={covered}
-                      payerCountry={payerCountry}
-                    />
-                    {payerNotCovered && (
-                      <p className="text-muted-foreground text-xs">
-                        {t("notCovered")}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {operators.length > 0 && (
-                  <fieldset className="space-y-3">
-                    <legend className="mb-3 flex items-center gap-2 font-medium text-sm">
-                      <StepNumber n={covered.length > 1 ? 2 : 1} />
-                      {t("operator")}
-                    </legend>
-                    <div role="radiogroup" aria-label={t("operatorLabel")} className="grid grid-cols-2 gap-3">
-                      {operators.map((o) => {
-                        const on = selected?.code === o.code;
-                        return (
-                          <button
-                            key={o.code}
-                            type="button"
-                            role="radio"
-                            aria-checked={on}
-                            onClick={() => setOperator(o.code)}
-                            className={cn(
-                              "relative flex h-20 items-center gap-3 rounded-2xl bg-page px-4 text-left transition-shadow",
-                              on ? "ring-2 ring-whatsapp-dark" : "hover:ring-2 hover:ring-foreground/10",
-                            )}
-                          >
-                            {o.logo ? (
-                              // A gateway-hosted logo: nothing next/image could optimise.
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={o.logo} alt="" className="size-11 rounded-xl bg-white object-contain p-1" />
-                            ) : (
-                              <span className="flex size-11 items-center justify-center rounded-xl bg-card">
-                                <IconDeviceMobile className="size-5" />
-                              </span>
-                            )}
-                            <span className="font-semibold">{o.label}</span>
-                            {on && <IconCircleCheckFilled className="absolute top-2.5 right-2.5 size-5 text-whatsapp-dark" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                )}
-
-                <div className="space-y-3">
-                  <label htmlFor="pay-phone" className="flex items-center gap-2 font-medium text-sm">
-                    <StepNumber n={(covered.length > 1 ? 1 : 0) + (operators.length > 0 ? 1 : 0) + 1} />
-                    {t("phone")}
-                  </label>
-                  <div className="flex h-14 items-center rounded-2xl bg-page focus-within:ring-2 focus-within:ring-whatsapp-dark">
-                    <span className="flex h-full items-center gap-2 pr-3 pl-4 font-semibold text-base">
-                      {current && <Flag country={current} />}+{dial}
-                    </span>
-                    <span aria-hidden className="h-6 w-px bg-foreground/10" />
-                    <input
-                      id="pay-phone"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      value={digits}
-                      onChange={(e) => setDigits(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && void pay()}
-                      placeholder={placeholder}
-                      className="h-full flex-1 bg-transparent px-3 text-lg tracking-wide outline-none placeholder:text-muted-foreground/60"
-                    />
-                  </div>
-                  <p className="text-muted-foreground text-xs">{t("phoneHint")}</p>
-                </div>
+                <MobileMoneyFields mm={mm} onCountry={() => setError(null)} onSubmit={() => void pay()} />
 
                 {error && <p className="rounded-2xl bg-destructive/8 px-4 py-3 text-destructive text-sm">{error}</p>}
 
@@ -412,26 +285,6 @@ export function PayPage({ token }: Readonly<{ token: string }>) {
       )}
     </div>
   );
-}
-
-/** Each country the gateway has networks in, once, in the gateway's order. */
-function payCountries(all: readonly PaymentOperator[]): PayCountry[] {
-  const out: PayCountry[] = [];
-  for (const o of all) {
-    if (!o.country || out.some((c) => c.code === o.country)) continue;
-    out.push({
-      code: o.country,
-      name: o.countryName ?? o.country,
-      flag: o.countryFlag,
-      dialCode: o.dialCode,
-      currency: o.currency,
-    });
-  }
-  return out;
-}
-
-function StepNumber({ n }: Readonly<{ n: number }>) {
-  return <span className="flex size-6 items-center justify-center rounded-full bg-brand-lime font-semibold text-[#0f2414] text-xs">{n}</span>;
 }
 
 /** What is being paid for, and what happens after. */
@@ -550,7 +403,7 @@ function Result({
           </button>
         )}
         <Link
-          href={tone === "good" ? "/espace" : "/espace/abonnement"}
+          href={tone === "good" ? "/app" : "/app/subscription"}
           className={cn(
             "inline-flex h-12 items-center rounded-full px-6 font-medium",
             retry ? "bg-page hover:bg-page/70" : "bg-ink text-white hover:bg-ink/90",

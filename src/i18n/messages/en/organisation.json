@@ -99,5 +99,20 @@
     "confirmText": "You won't be able to post your offers on LinkedIn from Rabotka any more. Posts already made stay online, and you can reconnect it at any time.",
     "cancel": "Cancel",
     "disconnectFailed": "LinkedIn could not be disconnected."
+  },
+  "automations": {
+    "title": "Automations",
+    "intro": "They work for the whole team, on every offer. Automatic rejection is set on each offer, next to its questions.",
+    "reminder": "Weekly reminder",
+    "reminderHint": "Every Monday, a notification and an email say how many candidates have been waiting more than 7 days for an answer.",
+    "shortlist": "Shortlist message",
+    "shortlistHint": "Sent to each candidate as soon as they are shortlisted: in their messages if they are on Rabotka, by email otherwise.",
+    "shortlistDefault": "Hello {prenom}, your application for {poste} caught our attention and moves on to the next step. We will be in touch very soon. The {entreprise} team",
+    "replaced": "Filled in for each candidate:",
+    "noContact": "· no phone number, email or link.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Automations saved.",
+    "saveFailed": "The automations could not be saved."
   }
 }

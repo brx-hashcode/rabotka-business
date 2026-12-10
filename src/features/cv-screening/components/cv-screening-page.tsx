@@ -94,7 +94,7 @@ export function CvScreeningPage({ id }: Readonly<{ id: string }>) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: cvScreeningsKey });
       toast.success(t("deleted"));
-      router.push("/espace/analyse-cv");
+      router.push("/app/cv-screening");
     },
     onError: (err) => toast.error(friendlyError(err, t("deleteFailed"))),
   });
@@ -112,7 +112,7 @@ export function CvScreeningPage({ id }: Readonly<{ id: string }>) {
 
   return (
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/analyse-cv" label={t("back")} current={s.jobTitle} />
+      <BackLink href="/app/cv-screening" label={t("back")} current={s.jobTitle} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="min-w-0 break-words font-semibold text-3xl tracking-tight">{s.jobTitle}</h1>
@@ -404,7 +404,7 @@ function JobAside({ s, scored, unread }: Readonly<{ s: CvScreening; scored: numb
               icon={IconBriefcase}
               label={t("offer")}
               value={
-                <Link href={`/espace/offres/${s.offerId}`} className="underline-offset-2 hover:underline">
+                <Link href={`/app/jobs/${s.offerId}`} className="underline-offset-2 hover:underline">
                   {t("seeOffer")}
                 </Link>
               }
@@ -595,7 +595,7 @@ function ResumeCard({
       {interview && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-page px-4 py-3">
           <InterviewLine interview={interview} />
-          <Link href="/espace/entretiens" className="font-medium text-sm underline-offset-2 hover:underline">
+          <Link href="/app/interviews" className="font-medium text-sm underline-offset-2 hover:underline">
             {t("interviews")}
           </Link>
         </div>

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/compone
 import { CandidateProfile } from "./candidate-profile";
 
 /**
- * /espace/candidats/[id] reached from inside the space (the search): the
+ * /app/candidates/[id] reached from inside the space (the search): the
  * profile in a dialog over the page. Closing goes back to where it was.
  */
 export function CandidateDialog({ workerId }: Readonly<{ workerId: string }>) {

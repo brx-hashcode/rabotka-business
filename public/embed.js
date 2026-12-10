@@ -3,7 +3,7 @@
  * <div id="rabotka-offres"></div>
  * <script src="https://business.rabotka.work/embed.js" data-org="<slug>" async></script>
  * Optional: data-theme="dark", data-target="<id of another element>".
- * The list is an iframe of /carrieres/<slug>?embed=1 that tells its height.
+ * The list is an iframe of /careers/<slug>?embed=1 that tells its height.
  */
 (function () {
   var script = document.currentScript;
@@ -14,7 +14,7 @@
   var theme = script.getAttribute("data-theme") === "dark" ? "dark" : "light";
 
   var frame = document.createElement("iframe");
-  frame.src = origin + "/carrieres/" + encodeURIComponent(slug) + "?embed=1&theme=" + theme;
+  frame.src = origin + "/careers/" + encodeURIComponent(slug) + "?embed=1&theme=" + theme;
   frame.title = script.getAttribute("data-title") || "Offres d'emploi";
   frame.loading = "lazy";
   frame.setAttribute("scrolling", "no");

@@ -30,8 +30,8 @@ import { useVideoPlan } from "../use-video-plan";
 import { useVisioWarm } from "../visio-warm";
 
 const VIEWS = [
-  { key: "calendrier", icon: IconCalendarMonth },
-  { key: "liste", icon: IconLayoutGrid },
+  { key: "calendar", icon: IconCalendarMonth },
+  { key: "list", icon: IconLayoutGrid },
 ] as const;
 
 const TABS = [{ key: "upcoming" }, { key: "past" }] as const;
@@ -41,15 +41,15 @@ export function InterviewsPage() {
   const t = useTranslations("interviews.page");
   const friendlyError = useFriendlyError();
   const [calendarOpen, setCalendarOpen] = useState(false);
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(["upcoming", "past"] as const).withDefault("upcoming"));
-  // The calendar first, or the cards (?vue=liste), kept on reload too.
-  const [view, setView] = useQueryState("vue", parseAsStringLiteral(["calendrier", "liste"] as const).withDefault("calendrier"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["upcoming", "past"] as const).withDefault("upcoming"));
+  // The calendar first, or the cards (?view=list), kept on reload too.
+  const [view, setView] = useQueryState("view", parseAsStringLiteral(["calendar", "list"] as const).withDefault("calendar"));
   // The upcoming ones feed the tiles whatever the tab.
   const upcoming = useQuery({ queryKey: [...interviewsKey, "upcoming"], queryFn: () => listInterviews({ scope: "upcoming" }) });
   useVisioWarm(upcoming.data, useVideoPlan().allowed);
-  // « Votre compte rendu est prêt » links here (?compte-rendu=): that report, opened over the page.
-  const [reportId, setReportId] = useQueryState("compte-rendu");
+  // « Votre compte rendu est prêt » links here (?report=): that report, opened over the page.
+  const [reportId, setReportId] = useQueryState("report");
   const past = useQuery({
     queryKey: [...interviewsKey, "past"],
     queryFn: () => listInterviews({ scope: "past" }),
@@ -60,14 +60,14 @@ export function InterviewsPage() {
   const items = query.data ?? [];
 
   // Opened from a notification on one interview: its tab, then its card in view.
-  const focusId = useSearchParams().get("entretien");
+  const focusId = useSearchParams().get("interview");
   const inUpcoming = (upcoming.data ?? []).some((i) => i.id === focusId);
   useEffect(() => {
     if (!focusId || !upcoming.isSuccess) return;
     const want = inUpcoming ? "upcoming" : "past";
     if (tab !== want) void setTab(want);
     // The card is highlighted in the list, whatever view was open last.
-    if (view !== "liste") void setView("liste");
+    if (view !== "list") void setView("list");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the tab is chosen once the list is in
   }, [focusId, upcoming.isSuccess, inUpcoming]);
   const shown = items.some((i) => i.id === focusId);
@@ -136,7 +136,7 @@ export function InterviewsPage() {
         )
       )}
 
-      {view === "calendrier" ? (
+      {view === "calendar" ? (
         <InterviewsCalendar />
       ) : (
       <section className="space-y-4">
@@ -175,12 +175,12 @@ export function InterviewsPage() {
               <p className="max-w-sm text-muted-foreground text-sm">
                 {t.rich("howTo", {
                   cv: (chunks) => (
-                    <Link href="/espace/analyse-cv" className="font-medium text-foreground underline underline-offset-2">
+                    <Link href="/app/cv-screening" className="font-medium text-foreground underline underline-offset-2">
                       {chunks}
                     </Link>
                   ),
                   application: (chunks) => (
-                    <Link href="/espace/candidatures" className="font-medium text-foreground underline underline-offset-2">
+                    <Link href="/app/applications" className="font-medium text-foreground underline underline-offset-2">
                       {chunks}
                     </Link>
                   ),

@@ -5,7 +5,7 @@ import { DATE_FNS_LOCALE } from "#/i18n/date-fns";
 import type { Interview } from "#/lib/api/types";
 
 /** The calendar of « Entretiens »: a month, or a week of hours. */
-export type CalendarMode = "mois" | "semaine";
+export type CalendarMode = "month" | "week";
 
 /** The grid's hours in the week view: 7 h to 21 h. */
 export const FIRST_HOUR = 7;
@@ -15,8 +15,8 @@ const MONDAY = { weekStartsOn: 1 } as const;
 
 /** The days on screen: six full weeks for a month, seven days for a week. */
 export function visibleDays(mode: CalendarMode, anchor: Date): Date[] {
-  const start = mode === "mois" ? startOfWeek(startOfMonth(anchor), MONDAY) : startOfWeek(anchor, MONDAY);
-  const count = mode === "mois" ? 42 : 7;
+  const start = mode === "month" ? startOfWeek(startOfMonth(anchor), MONDAY) : startOfWeek(anchor, MONDAY);
+  const count = mode === "month" ? 42 : 7;
   return Array.from({ length: count }, (_, i) => addDays(start, i));
 }
 
@@ -28,14 +28,14 @@ export function visibleRange(mode: CalendarMode, anchor: Date): { from: Date; to
 
 /** ‹ and ›: a month or a week back or ahead. */
 export function step(mode: CalendarMode, anchor: Date, by: 1 | -1): Date {
-  return mode === "mois" ? addMonths(anchor, by) : addWeeks(anchor, by);
+  return mode === "month" ? addMonths(anchor, by) : addWeeks(anchor, by);
 }
 
 /** « novembre 2026 », or « 16 – 22 nov. 2026 » for a week. */
 export function periodTitle(mode: CalendarMode, anchor: Date, lang: Locale = "fr"): string {
   const locale = DATE_FNS_LOCALE[lang];
-  if (mode === "mois") return format(anchor, "LLLL yyyy", { locale });
-  const days = visibleDays("semaine", anchor);
+  if (mode === "month") return format(anchor, "LLLL yyyy", { locale });
+  const days = visibleDays("week", anchor);
   const first = days[0];
   const last = days[6];
   const end = format(last, "d MMM yyyy", { locale });

@@ -1,9 +1,13 @@
+import type { ReferenceSummary } from "./careers-controller";
+import type { TestBadge } from "./practical-test-controller";
 import { appConfig } from "#/config";
 import { BusinessBaseController } from "./base-controller";
 import type { CvCriterion, CvScoring } from "./types";
 
 export type OfferStatus =
   | "DRAFT"
+  /** A Recruteur's offer waiting for an Administrateur (« Les offres des recruteurs doivent être validées »): hidden from candidates. */
+  | "PENDING_APPROVAL"
   | "ACTIVE"
   | "PARTIALLY_FILLED"
   | "FILLED"
@@ -30,14 +34,16 @@ export type OfferListItem = {
   isRemote: boolean;
   city: string | null;
   countryName: string | null;
-  quantity: number;
+  /** Posts to fill; null when the business did not set a number (no limit, open until closed). */
+  quantity: number | null;
   acceptedCount: number;
   createdAt: string;
   description: string;
   address: string | null;
 };
 
-export type QuestionKind = "YES_NO" | "CHOICE" | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "FILE";
+/** VOICE: « Réponse vocale », a recording of 2 minutes at most, sent like a FILE. */
+export type QuestionKind = "YES_NO" | "CHOICE" | "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "DATE" | "FILE" | "VOICE";
 
 /** A question the candidates answer when they apply (« Questions aux candidats »). */
 export type OfferQuestion = {
@@ -73,15 +79,20 @@ export type Offer = OfferListItem & {
   categoryId: string | null;
   note: string | null;
   questions: OfferQuestion[];
+  /** « Refus automatique » of knocked-out candidates; null: off. Its owner alone reads it. */
+  autoRefuse: AutoRefuse | null;
 };
+
+/** After `days`, a knocked-out candidate nobody in the team touched is refused with `message` (none: the usual words). */
+export type AutoRefuse = { days: number; message: string | null };
 
 /** A candidate's answer, as the business reads it (« Oui », « Non », the choice, the text). */
 export type ApplicantAnswer = {
   label: string;
   kind: QuestionKind;
-  /** A « Fichier » answer: the file's name. */
+  /** A « Fichier » or « Réponse vocale » answer: the file's name. */
   value: string;
-  /** A « Fichier » answer: business/me/answer-files/:fileId opens it. */
+  /** A « Fichier » or « Réponse vocale » answer: business/me/answer-files/:fileId opens it. */
   fileId?: string | null;
   passed: boolean | null;
   /** On a scored question: its points, out of the most the question gives. */
@@ -125,6 +136,10 @@ export type OfferApplicant = {
   cv?: { kind: "RABOTKA" } | { kind: "UPLOADED"; fileName: string; mimeType: string; available: boolean };
   /** « Supprimer le CV »: deleted by the business, the score stays. */
   cvRemoved?: boolean;
+  /** « Test pratique »: where it stands, its score once handed in; absent from an older backend. */
+  test?: TestBadge | null;
+  /** « Références »: asked, named, answered; null when never asked, absent from an older backend. */
+  references?: ReferenceSummary | null;
   /** The candidate added (or replaced) their CV since applying: it can be read again. */
   newerCv?: boolean;
   /**
@@ -159,7 +174,8 @@ export type OfferInput = {
   countryName?: string;
   city?: string;
   address?: string;
-  quantity: number;
+  /** Null: no number of posts set. */
+  quantity: number | null;
   amount?: number | null;
   /** The pay's currency: the job country's (default) or USD. */
   currency?: string;
@@ -168,6 +184,10 @@ export type OfferInput = {
   category_id: string;
   /** Replaces the offer's questions; omitted leaves them alone. */
   questions?: OfferQuestion[];
+  /** null turns it off; omitted leaves it alone. */
+  autoRefuse?: AutoRefuse | null;
+  /** On creation only: the « Responsable du recrutement », an active member of the team. */
+  hiring_manager_member_id?: string;
 };
 
 /**
@@ -196,13 +216,19 @@ function toListItem(o: Raw): OfferListItem {
     isRemote: Boolean(o.is_remote),
     city: str(o.city),
     countryName: str(o.country_name),
-    quantity: Number(o.quantity ?? 1),
+    quantity: o.quantity == null ? null : Number(o.quantity),
     acceptedCount: Number(o.acceptedCount ?? 0),
     closedAt: o.closedAt == null ? null : String(o.closedAt),
     createdAt: String(o.created_at ?? ""),
     description: String(o.description ?? ""),
     address: str(o.address),
   };
+}
+
+function toAutoRefuse(v: unknown): AutoRefuse | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Raw;
+  return typeof r.days === "number" ? { days: r.days, message: str(r.message) } : null;
 }
 
 /**
@@ -241,6 +267,7 @@ class OfferController extends BusinessBaseController {
             scoring: q.scoring && typeof q.scoring === "object" ? (q.scoring as QuestionScoring) : null,
           }))
         : [],
+      autoRefuse: toAutoRefuse(o.autoRefuse),
     };
   }
 
@@ -259,6 +286,12 @@ class OfferController extends BusinessBaseController {
         answers: Array.isArray(a.answers) ? (a.answers as ApplicantAnswer[]) : [],
         cv: (a.cv as OfferApplicant["cv"]) ?? { kind: "RABOTKA" },
         analysis: (a.analysis as CvAnalysis | null) ?? null,
+        // Deleted by the team; a newer CV the candidate sent since applying.
+        cvRemoved: Boolean(a.cvRemoved),
+        newerCv: Boolean(a.newerCv),
+        // « Test pratique » and « Références »: their chips and dialogs.
+        test: (a.test as OfferApplicant["test"]) ?? null,
+        references: (a.references as OfferApplicant["references"]) ?? null,
         worker: {
           id: String(w.id ?? ""),
           firstName: String(w.first_name ?? ""),
@@ -315,7 +348,22 @@ class OfferController extends BusinessBaseController {
     return this.get(`/job-offers/amount-rules${qs.size ? `?${qs}` : ""}`);
   }
 
-  create(input: OfferInput): Promise<{ id: string; reference: string }> {
+  /** « Repères de salaire »: null for a mission, or too few comparable offers. */
+  async payBenchmark(q: PayBenchmarkQuery): Promise<PayBenchmark | null> {
+    const qs = new URLSearchParams({
+      category: q.category,
+      employmentType: q.employmentType,
+      paymentFlow: q.paymentFlow,
+      currency: q.currency,
+      country: q.country,
+    });
+    if (q.city) qs.set("city", q.city);
+    const res = await this.get<{ benchmark: PayBenchmark | null }>(`/business/me/pay-benchmark?${qs}`);
+    return res.benchmark;
+  }
+
+  /** PENDING_APPROVAL: a Recruteur's offer waits for an Administrateur, hidden until then. */
+  create(input: OfferInput): Promise<{ id: string; reference: string; status?: OfferStatus }> {
     return this.post("/job-offers", input as unknown as Record<string, unknown>);
   }
 
@@ -355,6 +403,31 @@ export const getOfferApplicants = controller.applicants.bind(controller);
 export const listReceivedApplications = controller.received.bind(controller);
 export const createOffer = controller.create.bind(controller);
 export const getAmountRules = controller.amountRules.bind(controller);
+export const getPayBenchmark = controller.payBenchmark.bind(controller);
+
+export type PayBenchmarkQuery = {
+  category: string;
+  employmentType: EmploymentType;
+  paymentFlow: PaymentFlow;
+  currency: string;
+  country: string;
+  city?: string;
+};
+
+/**
+ * What offers published on Rabotka pay for the same métier, type and period
+ * (other employers', last 12 months): quartiles computed and rounded by the
+ * backend; the city's when enough, else the country's.
+ */
+export type PayBenchmark = {
+  low: number;
+  median: number;
+  high: number;
+  offers: number;
+  scope: "CITY" | "COUNTRY";
+  currency: string;
+  paymentFlow: PaymentFlow;
+};
 export const updateOffer = controller.update.bind(controller);
 export const deleteOffer = controller.remove.bind(controller);
 export const closeOffer = controller.close.bind(controller);
@@ -410,6 +483,12 @@ class AssessmentController extends BusinessBaseController {
     pending: number;
     /** Every application's Score Rabotka; missing from an older API. */
     rules?: RulesScore[];
+    /**
+     * The score each card shows and the offer ranks by: the CV analysis
+     * (mixed with the « Test pratique » once graded), else the Score Rabotka.
+     * Missing from an older API.
+     */
+    cards?: { applicationId: string; score: number | null; kind: "CV_TEST" | "CV" | "RULES" | "ANSWERS" | null }[];
   }> {
     return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/assessments`);
   }

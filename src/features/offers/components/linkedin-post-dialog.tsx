@@ -161,7 +161,7 @@ export function LinkedinPostDialog({
                   <IconBrandLinkedin className="size-4" />
                   {t("shareOn")}
                 </a>
-                <Link href="/espace/abonnement" onClick={() => onOpenChange(false)} className={`${BUTTON} w-full bg-page hover:bg-page/70`}>
+                <Link href="/app/subscription" onClick={() => onOpenChange(false)} className={`${BUTTON} w-full bg-page hover:bg-page/70`}>
                   {t("seePlans")}
                 </Link>
               </div>

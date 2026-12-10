@@ -45,7 +45,7 @@ function useNav() {
     { label: t("resources"), links: resourceLinks(copy) },
   ];
   const pages: NavLink[] = [
-    { href: "/a-propos", label: t("about") },
+    { href: "/about", label: t("about") },
     { href: "/contact", label: t("contact") },
   ];
   return { menus, pages };
@@ -253,7 +253,7 @@ function ResourcesPanel({ links }: Readonly<{ links: NavLink[] }>) {
         asChild
         className="group cursor-pointer flex-col items-stretch justify-between gap-6 rounded-2xl bg-header p-4 text-header-foreground focus:bg-header focus:text-header-foreground"
       >
-        <Link href={`/ressources/${guide.slug}`}>
+        <Link href={`/resources/${guide.slug}`}>
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 font-medium text-[11px]">
             <IconClock className="size-3.5" />
             {t("guideMinutes", { minutes: guide.minutes })}

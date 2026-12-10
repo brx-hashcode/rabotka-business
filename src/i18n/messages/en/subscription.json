@@ -31,7 +31,7 @@
     "introPacks": "Add more to your plan without changing it. Valid for 12 months, they are used once your plan's own are.",
     "intro": "Your Rabotka Business plan, its usage and its renewal.",
     "tabs": {
-      "formule": "Plan",
+      "plan": "Plan",
       "packs": "Packs"
     },
     "loadFailed": "Your subscription couldn't be loaded.",
@@ -50,6 +50,8 @@
     "offers": "Job offers published",
     "cv": "CVs included",
     "drafts": "AI drafts",
+    "identityChecks": "Identity checks",
+    "tests": "Practical tests",
     "admins": "Administrators",
     "recruiters": "Recruiters",
     "reviewers": "Reviewers",

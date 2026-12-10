@@ -18,7 +18,7 @@ export const SHARE_IMAGE = {
 } as const;
 
 /** The public site's pages, as robots.txt lets crawlers in and the sitemap lists them. */
-export const MARKETING_PATHS = ["/", "/fonctionnalites", "/ressources", "/a-propos", "/contact", "/demo"] as const;
+export const MARKETING_PATHS = ["/", "/features", "/resources", "/about", "/contact", "/demo"] as const;
 
 /**
  * A marketing page's metadata: its own title, description and canonical,

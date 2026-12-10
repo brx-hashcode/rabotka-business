@@ -22,20 +22,7 @@ export const REQUEST_SECONDS = 180;
  * The waiting dialog does not close on a stray click: leaving is a choice
  * (« Fermer »), and says that a validation made anyway still counts.
  */
-export function PaymentDialog({
-  phase,
-  amount,
-  phone,
-  operator,
-  sentAt,
-  planName,
-  startsAt,
-  approvedText,
-  back,
-  failureText,
-  onClose,
-  onResend,
-}: Readonly<{
+type PaymentStatusProps = Readonly<{
   phase: PaymentPhase | null;
   /** Already said in the network's currency. */
   amount: string | null;
@@ -52,14 +39,33 @@ export function PaymentDialog({
   back?: { href: string; label: string };
   /** Why the operator refused, when it said (« Solde mobile money insuffisant… »). */
   failureText?: string | null;
+  /** In place of « Voir la facture » and the way back, for a payer without an account. */
+  approvedActions?: React.ReactNode;
   onClose: () => void;
   onResend: () => void;
-}>) {
-  const t = useTranslations("subscription.dialog");
-  const locale = useLocale();
-  const left = useCountdown(phase === "waiting" ? sentAt : null);
-  const backTo = back ?? { href: "/espace/abonnement", label: t("back") };
+}>;
 
+type Slot = (props: { className?: string; children?: React.ReactNode }) => React.ReactNode;
+/** The title and text: the dialog's own (announced), or plain ones on a page. */
+type Slots = { Title: Slot; Description: Slot };
+
+const PAGE_SLOTS: Slots = {
+  Title: ({ className, children }) => <h1 className={className}>{children}</h1>,
+  Description: ({ className, children }) => <p className={className}>{children}</p>,
+};
+
+/** The same moment on a page of its own, in place of its form. */
+export function PaymentStatus(props: PaymentStatusProps) {
+  if (props.phase === null) return null;
+  return (
+    <div className="overflow-hidden rounded-3xl bg-card">
+      <PaymentStatusBody {...props} slots={PAGE_SLOTS} />
+    </div>
+  );
+}
+
+export function PaymentDialog(props: PaymentStatusProps) {
+  const { phase, onClose } = props;
   return (
     <Dialog open={phase !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
@@ -68,15 +74,44 @@ export function PaymentDialog({
         onEscapeKeyDown={(e) => phase === "waiting" && e.preventDefault()}
         className="w-[calc(100vw-2rem)] max-w-md gap-0 overflow-hidden rounded-3xl border-0 bg-card p-0 shadow-soft"
       >
+        <PaymentStatusBody {...props} slots={{ Title: DialogTitle, Description: DialogDescription }} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PaymentStatusBody({
+  slots: { Title, Description },
+  phase,
+  amount,
+  phone,
+  operator,
+  sentAt,
+  planName,
+  startsAt,
+  approvedText,
+  back,
+  failureText,
+  approvedActions,
+  onClose,
+  onResend,
+}: PaymentStatusProps & { slots: Slots }) {
+  const t = useTranslations("subscription.dialog");
+  const locale = useLocale();
+  const left = useCountdown(phase === "waiting" ? sentAt : null);
+  const backTo = back ?? { href: "/app/subscription", label: t("back") };
+
+  return (
+    <>
         {phase === "waiting" && (
           <>
             <div className="space-y-5 px-6 pt-8 pb-6 text-center sm:px-8">
               <PhoneSignal />
               <div className="space-y-2">
-                <DialogTitle className="font-semibold text-2xl tracking-tight">{t("title")}</DialogTitle>
-                <DialogDescription className="text-muted-foreground text-sm">
+                <Title className="font-semibold text-2xl tracking-tight">{t("title")}</Title>
+                <Description className="text-muted-foreground text-sm">
                   {t("text")}
-                </DialogDescription>
+                </Description>
               </div>
               <div className="flex items-center gap-3 rounded-2xl bg-page p-3 text-left">
                 {operator?.logo ? (
@@ -128,6 +163,7 @@ export function PaymentDialog({
 
         {phase === "approved" && (
           <Outcome
+            slots={{ Title, Description }}
             tone="good"
             title={t("approvedTitle")}
             text={
@@ -142,17 +178,22 @@ export function PaymentDialog({
               })
             }
           >
-            <Link href="/espace/factures" className="h-11 flex-1 rounded-full bg-page px-4 font-medium text-sm leading-[2.75rem] hover:bg-page/70">
-              {t("seeInvoice")}
-            </Link>
-            <Link href={backTo.href} className="h-11 flex-1 rounded-full bg-ink px-4 font-medium text-sm text-white leading-[2.75rem] hover:bg-ink/90">
-              {backTo.label}
-            </Link>
+            {approvedActions ?? (
+              <>
+                <Link href="/app/invoices" className="h-11 flex-1 rounded-full bg-page px-4 font-medium text-sm leading-[2.75rem] hover:bg-page/70">
+                  {t("seeInvoice")}
+                </Link>
+                <Link href={backTo.href} className="h-11 flex-1 rounded-full bg-ink px-4 font-medium text-sm text-white leading-[2.75rem] hover:bg-ink/90">
+                  {backTo.label}
+                </Link>
+              </>
+            )}
           </Outcome>
         )}
 
         {(phase === "failed" || phase === "expired") && (
           <Outcome
+            slots={{ Title, Description }}
             tone="bad"
             title={phase === "expired" ? t("expiredTitle") : t("failedTitle")}
             text={
@@ -171,8 +212,7 @@ export function PaymentDialog({
             </button>
           </Outcome>
         )}
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }
 
@@ -191,11 +231,12 @@ function PhoneSignal() {
 }
 
 function Outcome({
+  slots: { Title, Description },
   tone,
   title,
   text,
   children,
-}: Readonly<{ tone: "good" | "bad"; title: string; text: string; children: React.ReactNode }>) {
+}: Readonly<{ slots: Slots; tone: "good" | "bad"; title: string; text: string; children: React.ReactNode }>) {
   const Icon = tone === "good" ? IconCircleCheckFilled : IconAlertTriangle;
   return (
     <div className="space-y-6 px-6 pt-8 pb-6 text-center sm:px-8">
@@ -208,8 +249,8 @@ function Outcome({
         <Icon className="size-8" />
       </span>
       <div className="space-y-2">
-        <DialogTitle className="font-semibold text-2xl tracking-tight">{title}</DialogTitle>
-        <DialogDescription className="text-muted-foreground text-sm">{text}</DialogDescription>
+        <Title className="font-semibold text-2xl tracking-tight">{title}</Title>
+        <Description className="text-muted-foreground text-sm">{text}</Description>
       </div>
       <div className="flex gap-2">{children}</div>
     </div>

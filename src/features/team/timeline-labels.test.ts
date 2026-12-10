@@ -17,6 +17,12 @@ describe("timelineLabel", () => {
     expect(label({ at: "", kind: "REFUSED", member: null })).toBe("Refusé");
   });
 
+  it("says a refusal was the offer's « Refus automatique »", () => {
+    expect(label({ at: "", kind: "REFUSED", member: null, automatic: true })).toBe(
+      "Refusé automatiquement (question éliminatoire)",
+    );
+  });
+
   it("words notes, opinions and interviews", () => {
     expect(label({ at: "", kind: "OPINION", member: awa, verdict: "MAYBE" })).toBe("Avis de Awa : peut-être");
     expect(label({ at: "", kind: "NOTE", member: null })).toBe("Note d'un ancien membre");

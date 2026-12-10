@@ -99,6 +99,7 @@
     "publish": "Publish a job",
     "applications": "{count, plural, one {# application} other {# applications}}",
     "filled": "{filled}/{quantity, plural, one {# position filled} other {# positions filled}}",
+    "retained": "{count, plural, one {# hired} other {# hired}}",
     "toReview": "{count} to review",
     "upToDate": "Up to date"
   },
@@ -110,6 +111,8 @@
     "title": "Sources",
     "hired": "{count, plural, one {# hired} other {# hired}}",
     "other": "Others",
+    "referrers": "Staff referrals",
+    "referred": "{count, plural, one {# application} other {# applications}}",
     "total": "{count, plural, one {application} other {applications}}",
     "chartLabel": "Where the period's {total} applications came from",
     "note": "Where the period's applications come from."

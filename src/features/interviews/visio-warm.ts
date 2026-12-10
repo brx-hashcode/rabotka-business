@@ -6,13 +6,22 @@ import { useQuery } from "@tanstack/react-query";
 import { joinVisioAsHost } from "#/lib/api/interview-controller";
 import type { Interview } from "#/lib/api/types";
 
+/** A room's path: `/video/`, or `/visio/` in the interviews made before 2026-12-09. */
+const ROOM_PATH = /^\/vi(?:deo|sio)\/(Rabotka-[^/]+)$/;
+
+/** The Rabotka room a location names; null for any other place or link. */
+export function roomOf(location: string): string | null {
+  try {
+    const room = ROOM_PATH.exec(new URL(location).pathname)?.[1];
+    return room ? decodeURIComponent(room) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A room made by « Créer un lien de visio »: opened here, not in a new tab. */
 export function isRabotkaVisio(location: string): boolean {
-  try {
-    return new URL(location).pathname.startsWith("/visio/Rabotka-");
-  } catch {
-    return false;
-  }
+  return roomOf(location) !== null;
 }
 
 /** The room of the next interview that can be joined; null when there is none. */
@@ -20,7 +29,7 @@ export function nextRoom(interviews: Interview[]): string | null {
   const next = interviews
     .filter((i) => i.mode === "VIDEO" && i.location && isRabotkaVisio(i.location) && !i.endedAt && i.status !== "CANCELLED" && i.status !== "DECLINED")
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0];
-  return next?.location ? decodeURIComponent(new URL(next.location).pathname.slice("/visio/".length)) : null;
+  return next?.location ? roomOf(next.location) : null;
 }
 
 /** The call's start script, loaded once; the call's own loader then finds it there. */

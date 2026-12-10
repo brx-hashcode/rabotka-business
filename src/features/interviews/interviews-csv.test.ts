@@ -21,7 +21,7 @@ const interview = (over: Partial<Interview> = {}): Interview => ({
   startsAt: new Date(2026, 10, 16, 10, 0).toISOString(),
   durationMinutes: 30,
   mode: "VIDEO",
-  location: "https://business.rabotka.work/visio/Rabotka-secret",
+  location: "https://business.rabotka.work/video/Rabotka-secret",
   message: null,
   status: "CONFIRMED",
   responseNote: null,

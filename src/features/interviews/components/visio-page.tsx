@@ -29,7 +29,7 @@ import { VisioWaiting } from "./visio-waiting";
 
 const SCREEN_MIN = "min-h-[calc(100dvh-env(safe-area-inset-top))]";
 
-const visioLink = (room: string) => `${window.location.origin}/visio/${encodeURIComponent(room)}`;
+const visioLink = (room: string) => `${window.location.origin}/video/${encodeURIComponent(room)}`;
 
 const when = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleString(INTL_LOCALE[locale], { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -289,7 +289,7 @@ function HostCallArea({
             {friendlyError(error, tv("notYours"))}
           </p>
           {canJoinAsGuest && (
-            <Link href={`/visio/${encodeURIComponent(room)}?invite=1`} className="inline-block pt-2 font-medium text-sm underline underline-offset-2">
+            <Link href={`/video/${encodeURIComponent(room)}?invite=1`} className="inline-block pt-2 font-medium text-sm underline underline-offset-2">
               {tv("joinAsGuest")}
             </Link>
           )}
@@ -396,7 +396,7 @@ export function InterviewVisioPage({ room }: Readonly<{ room: string }>) {
           size="icon"
           className="shrink-0 rounded-full bg-card"
           aria-label={tv("back")}
-          render={<Link href="/espace/entretiens" />}
+          render={<Link href="/app/interviews" />}
         >
           <IconArrowLeft className="size-4" />
         </Button>

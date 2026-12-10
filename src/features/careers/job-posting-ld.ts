@@ -78,7 +78,7 @@ export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: 
         }
       : {}),
     ...(offer.categoryName ? { industry: offer.categoryName, occupationalCategory: offer.categoryName } : {}),
-    totalJobOpenings: offer.quantity,
+    ...(offer.quantity == null ? {} : { totalJobOpenings: offer.quantity }),
     directApply: true,
     url,
   };

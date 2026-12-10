@@ -99,6 +99,7 @@
     "publish": "Publier une offre",
     "applications": "{count, plural, one {# candidature} other {# candidatures}}",
     "filled": "{filled}/{quantity, plural, one {# poste pourvu} other {# postes pourvus}}",
+    "retained": "{count, plural, one {# retenu} other {# retenus}}",
     "toReview": "{count} à examiner",
     "upToDate": "À jour"
   },
@@ -110,6 +111,8 @@
     "title": "Provenance",
     "hired": "{count, plural, one {# retenu} other {# retenus}}",
     "other": "Autres",
+    "referrers": "Cooptation",
+    "referred": "{count, plural, one {# candidature} other {# candidatures}}",
     "total": "{count, plural, one {candidature} other {candidatures}}",
     "chartLabel": "Provenance des {total} candidatures de la période",
     "note": "D'où viennent les candidatures de la période."

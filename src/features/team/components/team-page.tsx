@@ -32,8 +32,14 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Input } from "#/components/ui/input";
+import { Switch } from "#/components/ui/switch";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { timeAgo } from "#/lib/api/notification-controller";
+import {
+  getOfferApprovalSettings,
+  offerApprovalSettingsKey,
+  setOfferApprovalSettings,
+} from "#/lib/api/offer-approval-controller";
 import {
   activityKey,
   getActivity,
@@ -50,7 +56,7 @@ import {
   type TeamMember,
 } from "#/lib/api/team-controller";
 import { cn, getInitials } from "#/lib/utils";
-import { activityLabel, activityOfferId } from "../activity-labels";
+import { activityLabel, activityOfferId, isAutomatic } from "../activity-labels";
 import { isAdmin } from "../member-access";
 import { useMember } from "../use-member";
 
@@ -165,6 +171,7 @@ function Members() {
   return (
     <div className="space-y-4">
       <Places seats={seats} />
+      <OfferApprovalSetting />
 
       <section className="overflow-hidden rounded-3xl bg-card">
         <p className="px-5 pt-4 pb-1 font-semibold">
@@ -202,6 +209,42 @@ function Members() {
         onConfirm={() => removing && remove.mutate(removing.id)}
       />
     </div>
+  );
+}
+
+/**
+ * « Les offres des recruteurs doivent être validées »: off until an
+ * Administrateur turns it on (the page is theirs alone). A Recruteur's new
+ * or republished offer then waits, hidden, for an Administrateur.
+ */
+function OfferApprovalSetting() {
+  const t = useTranslations("team.approval");
+  const whyNot = useWhyNot();
+  const friendlyError = useFriendlyError();
+  const queryClient = useQueryClient();
+  const { data } = useQuery({ queryKey: offerApprovalSettingsKey, queryFn: getOfferApprovalSettings });
+  const save = useMutation({
+    mutationFn: (offersNeedApproval: boolean) => setOfferApprovalSettings({ offersNeedApproval }),
+    onSuccess: (next) => {
+      queryClient.setQueryData(offerApprovalSettingsKey, next);
+      toast.success(next.offersNeedApproval ? t("on") : t("off"));
+    },
+    onError: (err) => toast.error(friendlyError(err, t("failed"))),
+  });
+  if (!data) return null;
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-3xl bg-card p-5">
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-sm">{t("title")}</span>
+        <span className="block text-muted-foreground text-xs">{t("hint")}</span>
+      </span>
+      <Switch
+        checked={data.offersNeedApproval}
+        disabled={save.isPending}
+        title={whyNot([save.isPending, "wait"])}
+        onCheckedChange={(v) => save.mutate(v)}
+      />
+    </label>
   );
 }
 
@@ -276,7 +319,7 @@ function Places({ seats }: Readonly<{ seats: Team["seats"] }>) {
       {!anyPlace && over.length === 0 && (
         <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm sm:ml-auto">
           {none ? t("noSeats") : t("full")}
-          <Link href="/espace/abonnement" className="font-medium text-foreground underline underline-offset-2">
+          <Link href="/app/subscription" className="font-medium text-foreground underline underline-offset-2">
             {t("changePlan")}
           </Link>
         </p>
@@ -659,11 +702,12 @@ function Activity() {
                   </AvatarFallback>
                 </Avatar>
                 <p className="min-w-0 flex-1 text-sm">
-                  <span className="font-medium">{it.member?.name ?? t("formerMember")}</span> {activityLabel(it.action, t)}
+                  <span className="font-medium">{it.member?.name ?? (isAutomatic(it.action) ? t("automation") : t("formerMember"))}</span>{" "}
+                  {activityLabel(it.action, t)}
                   {offerId && (
                     <>
                       {" · "}
-                      <Link href={`/espace/offres/${offerId}`} className="font-medium underline underline-offset-2">
+                      <Link href={`/app/jobs/${offerId}`} className="font-medium underline underline-offset-2">
                         {t("seeOffer")}
                       </Link>
                     </>

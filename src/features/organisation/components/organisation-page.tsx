@@ -16,6 +16,7 @@ import type { MyBusiness, UpdateMyBusiness } from "#/lib/api/types";
 import { cn } from "#/lib/utils";
 import { sessionUserKey } from "#/hooks/use-session-user";
 import type { SessionUser } from "#/lib/api/types";
+import { OrganisationAutomations } from "./organisation-automations";
 import { OrganisationDocuments } from "./organisation-documents";
 import { OrganisationMailboxes } from "./organisation-mailboxes";
 import { OrganisationLinkedin } from "./organisation-linkedin";
@@ -160,6 +161,7 @@ export function OrganisationPage() {
               {business.owner && <OrganisationOwner owner={business.owner} />}
               <OrganisationDocuments business={business} catalog={catalog} onChange={setBusiness} />
               <OrganisationMailboxes />
+              <OrganisationAutomations />
               <OrganisationLinkedin />
             </div>
           </div>
@@ -171,7 +173,7 @@ export function OrganisationPage() {
 
 function RequestLink(chunks: ReactNode) {
   return (
-    <Link href="/espace/reclamations/nouvelle" className="font-medium text-foreground underline underline-offset-2">
+    <Link href="/app/claims/new" className="font-medium text-foreground underline underline-offset-2">
       {chunks}
     </Link>
   );

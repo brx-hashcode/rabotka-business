@@ -44,7 +44,7 @@ const demoSchema = (t: Translator<"site.demoForm">) =>
     companySize: z.string().refine((v) => (DEMO_SIZES as readonly string[]).includes(v), t("sizeRequired")),
     interests: z.array(z.string()),
     message: z.string().trim().max(2000, t("messageTooLong")),
-    website: z.string(),
+    botCheck: z.string(),
   });
 
 type DemoValues = z.input<ReturnType<typeof demoSchema>>;
@@ -75,7 +75,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
       companySize: "",
       interests: [],
       message: "",
-      website: "",
+      botCheck: "",
     },
   });
   const country = useWatch({ control: form.control, name: "country" });
@@ -89,7 +89,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
         ...v,
         phone: `${dialCode(v.country)} ${v.phone}`,
         message: v.message || undefined,
-        website: v.website || undefined,
+        website: v.botCheck || undefined,
       });
       setSent({ firstName: v.firstName, email: v.email });
     } catch (err) {
@@ -236,12 +236,20 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
           )}
         />
 
-        {/* Hidden from people: only a bot fills it. */}
+        {/* Hidden from people: only a bot fills it. Nothing in its name or label
+            means anything to autofill or a password manager, which can fill a
+            field called « website » for real people. */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label>
-            Site web
-            <input type="text" tabIndex={-1} autoComplete="off" {...form.register("website")} />
-          </label>
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            {...form.register("botCheck")}
+          />
         </div>
 
         {error && (
@@ -287,7 +295,7 @@ function DemoSent({ firstName, email }: Readonly<{ firstName: string; email: str
       </p>
       <Button
         variant="ghost"
-        render={<Link href="/fonctionnalites" />}
+        render={<Link href="/features" />}
         className="h-11 rounded-full bg-page px-5 hover:bg-page/70"
       >
         {t("discover")}

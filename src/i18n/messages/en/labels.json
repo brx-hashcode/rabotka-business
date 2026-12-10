@@ -1,6 +1,7 @@
 {
   "offerStatus": {
     "DRAFT": "Draft",
+    "PENDING_APPROVAL": "Awaiting approval",
     "ACTIVE": "Live",
     "PARTIALLY_FILLED": "Partly filled",
     "FILLED": "Filled",
@@ -58,10 +59,11 @@
   },
   "source": {
     "agent": "Rabotka agents",
-    "carrieres": "Careers page",
+    "careers": "Careers page",
+    "referral": "Staff referral",
     "direct": "Direct link",
     "qr": "Poster (QR code)",
-    "alerte": "Job alert",
+    "alert": "Job alert",
     "site": "Your website",
     "importDevice": "Import (computer)",
     "importGmail": "Import (mailbox)"

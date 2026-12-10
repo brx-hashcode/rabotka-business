@@ -20,6 +20,8 @@ import {
   IconUserCheck,
   IconUserSearch,
   IconWand,
+  IconClipboardCheck,
+  IconId,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
@@ -65,14 +67,14 @@ const STATUS: Record<SubscriptionStatus, string> = {
 const date = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" });
 
-const TABS = ["formule", "packs"] as const;
+const TABS = ["plan", "packs"] as const;
 
 /**
  * « Abonnement »: the plan the organisation has now, what it used, and the
  * plans it can choose (monthly or yearly). Choosing one opens the dashboard's
  * pay page; the period starts when the payment succeeds — after the running
  * one when renewing early, so no day is lost. The packs are a tab of their
- * own (?onglet=packs), so neither makes the page long; the tab only shows
+ * own (?tab=packs), so neither makes the page long; the tab only shows
  * with a plan running and packs on sale or bought.
  */
 export function SubscriptionPage() {
@@ -80,21 +82,21 @@ export function SubscriptionPage() {
   const friendlyError = useFriendlyError();
   const { data, isLoading, error } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   const packs = usePacks();
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS).withDefault("formule"));
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS).withDefault("plan"));
   const hasPacks =
     !!data?.entitlements.plan && ((packs.data?.onSale.length ?? 0) > 0 || (packs.data?.credits.length ?? 0) > 0);
   const onPacks = hasPacks && tab === "packs";
 
   // Opened from a notification: what it is about, in view and ringed — a
   // queued period by its id, the running plan, or the plans to choose.
-  const focus = useSearchParams().get("periode");
+  const focus = useSearchParams().get("period");
   const target = !focus || !data
     ? null
     : data.upcoming.some((p) => p.id === focus)
-      ? `periode-${focus}`
-      : focus === "formules"
-        ? "formules"
-        : "formule-actuelle";
+      ? `period-${focus}`
+      : focus === "plans"
+        ? "plans"
+        : "current-plan";
   useEffect(() => {
     if (!target) return;
     if (tab === "packs") void setTab(null);
@@ -121,11 +123,11 @@ export function SubscriptionPage() {
                 key={key}
                 type="button"
                 role="tab"
-                aria-selected={(onPacks ? "packs" : "formule") === key}
-                onClick={() => void setTab(key === "formule" ? null : key)}
+                aria-selected={(onPacks ? "packs" : "plan") === key}
+                onClick={() => void setTab(key === "plan" ? null : key)}
                 className={cn(
                   "h-10 rounded-full px-5 font-medium text-sm transition-colors",
-                  (onPacks ? "packs" : "formule") === key ? "bg-ink text-white" : "text-muted-foreground hover:text-foreground",
+                  (onPacks ? "packs" : "plan") === key ? "bg-ink text-white" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(`tabs.${key}`)}
@@ -168,7 +170,7 @@ export function SubscriptionPage() {
           ) : (
             <>
               <CurrentPlan data={data} focused={target} />
-              <PlanChooser data={data} focused={target === "formules"} />
+              <PlanChooser data={data} focused={target === "plans"} />
             </>
           )}
         </>
@@ -197,7 +199,7 @@ function PayCountryNotice() {
         {t.rich("notice", {
           countries: some.length > 0 ? `${some.join(", ")}${local.elsewhere.length > some.length ? "…" : ""}` : "none",
           link: (chunks) => (
-            <Link href="/espace/reclamations" className="font-medium underline underline-offset-2">
+            <Link href="/app/claims" className="font-medium underline underline-offset-2">
               {chunks}
             </Link>
           ),
@@ -212,10 +214,10 @@ function CurrentPlan({ data, focused }: Readonly<{ data: MySubscription; focused
   const ts = useTranslations("subscription");
   const locale = useLocale();
   const e = data.entitlements;
-  const ring = focused === "formule-actuelle" && "ring-2 ring-whatsapp-dark";
+  const ring = focused === "current-plan" && "ring-2 ring-whatsapp-dark";
   if (!e.plan || !e.status) {
     return (
-      <section id="formule-actuelle" className={cn("scroll-mt-24 space-y-2 rounded-3xl bg-card p-6", ring)}>
+      <section id="current-plan" className={cn("scroll-mt-24 space-y-2 rounded-3xl bg-card p-6", ring)}>
         <h2 className="font-semibold text-lg">{t("noneTitle")}</h2>
         <p className="text-muted-foreground text-sm">
           {t("noneText")}
@@ -231,7 +233,7 @@ function CurrentPlan({ data, focused }: Readonly<{ data: MySubscription; focused
       ? t("renewsPeriod", { date: date(e.endsAt, locale) })
       : undefined;
   return (
-    <section id="formule-actuelle" className={cn("scroll-mt-24 space-y-6 rounded-3xl bg-card p-6", ring)}>
+    <section id="current-plan" className={cn("scroll-mt-24 space-y-6 rounded-3xl bg-card p-6", ring)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -285,6 +287,14 @@ function CurrentPlan({ data, focused }: Readonly<{ data: MySubscription; focused
             packs={packCredits(e, "OFFER_DRAFT")}
             hint={renews}
           />
+        )}
+        {/* « Vérifier l'identité »: absent from an older backend; one never answered is given back. */}
+        {e.identityChecksQuota !== undefined && e.identityChecksQuota !== 0 && (
+          <Meter icon={IconId} label={t("identityChecks")} used={e.identityChecksUsed ?? 0} limit={e.identityChecksQuota} hint={renews} />
+        )}
+        {/* « Test pratique »: one never started before its date is given back. */}
+        {e.testsQuota !== undefined && e.testsQuota !== 0 && (
+          <Meter icon={IconClipboardCheck} label={t("tests")} used={e.testsUsed ?? 0} limit={e.testsQuota} hint={renews} />
         )}
         {/* Added this period, like the offers: a new period frees them, the team stays. */}
         {e.adminsLimit !== undefined && e.adminsLimit !== 0 && (
@@ -386,10 +396,10 @@ function UpcomingPeriods({
       {queued.map((p, i) => (
         <div
           key={p.id}
-          id={`periode-${p.id}`}
+          id={`period-${p.id}`}
           className={cn(
             "flex scroll-mt-24 flex-wrap items-start gap-4 rounded-2xl bg-page p-4 sm:items-center",
-            focused === `periode-${p.id}` && "ring-2 ring-whatsapp-dark",
+            focused === `period-${p.id}` && "ring-2 ring-whatsapp-dark",
           )}
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-card">
@@ -487,7 +497,7 @@ function TeamHint() {
   const t = useTranslations("subscription.current");
   return t.rich("teamHint", {
     link: (chunks) => (
-      <Link href="/espace/equipe" className="font-medium text-foreground underline underline-offset-2">
+      <Link href="/app/team" className="font-medium text-foreground underline underline-offset-2">
         {chunks}
       </Link>
     ),
@@ -571,13 +581,13 @@ function PlanChooser({ data, focused = false }: Readonly<{ data: MySubscription;
 
   const buy = useMutation({
     mutationFn: (plan: BusinessPlan) => subscribeToPlan(plan.id, period),
-    onSuccess: ({ token }) => router.push(`/espace/payer/${token}`),
+    onSuccess: ({ token }) => router.push(`/app/pay/${token}`),
     onError: (err) => toast.error(friendlyError(err, ts("page.payFailed"))),
   });
 
   if (data.plans.length === 0) return null;
   return (
-    <section id="formules" className={cn("scroll-mt-24 space-y-5 rounded-3xl", focused && "ring-2 ring-whatsapp-dark ring-offset-8 ring-offset-page")}>
+    <section id="plans" className={cn("scroll-mt-24 space-y-5 rounded-3xl", focused && "ring-2 ring-whatsapp-dark ring-offset-8 ring-offset-page")}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h2 className="font-semibold text-xl">{current ? t("titleRenew") : t("titleChoose")}</h2>

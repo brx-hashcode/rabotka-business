@@ -24,6 +24,7 @@ import {
 } from "#/lib/api/offer-controller";
 import { cn, getInitials } from "#/lib/utils";
 import { pollEvery } from "#/features/layout/socket-status";
+import { filledCount, filledShare } from "#/features/offers/positions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HIRED = new Set(["ACCEPTED", "WAITING_PAYMENT", "STARTED", "END"]);
@@ -34,10 +35,10 @@ const HIRED = new Set(["ACCEPTED", "WAITING_PAYMENT", "STARTED", "END"]);
  * unlock, rate a finished mission). The same endpoints as the client app.
  */
 export function MissionsPage() {
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
   const t = useTranslations("missions");
   const friendlyError = useFriendlyError();
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(["current", "done"] as const).withDefault("current"));
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(["current", "done"] as const).withDefault("current"));
   const offers = useQuery({
     queryKey: [...offersKey, "list", "missions"],
     queryFn: () =>
@@ -132,7 +133,7 @@ export function MissionsPage() {
                 <p className="max-w-sm text-muted-foreground text-sm">
                   {tab === "current" ? t("noneCurrentHint") : t("noneDoneHint")}
                 </p>
-                <Link href="/espace/candidatures" className="mt-1 font-medium text-sm text-whatsapp-dark hover:underline">
+                <Link href="/app/applications" className="mt-1 font-medium text-sm text-whatsapp-dark hover:underline">
                   {t("seeApplications")}
                 </Link>
               </div>
@@ -161,7 +162,8 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
   const at = o.scheduledAt ? new Date(o.scheduledAt) : null;
   const days = at ? Math.ceil((at.getTime() - new Date().setHours(0, 0, 0, 0)) / DAY_MS) - 1 : null;
   const place = o.isRemote ? tLabels("offer.remote") : [o.city, o.countryName].filter(Boolean).join(", ");
-  const filled = Math.min(hired.length, o.quantity);
+  const filled = filledCount(hired.length, o.quantity);
+  const share = filledShare(filled, o.quantity);
 
   return (
     <article className="flex h-full flex-col gap-5 rounded-3xl bg-card p-5">
@@ -171,7 +173,7 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
           <span className="mt-1 font-medium text-[11px] uppercase">{at ? at.toLocaleDateString(INTL_LOCALE[locale], { month: "short" }).replace(".", "") : ""}</span>
         </div>
         <div className="min-w-0 flex-1 space-y-1">
-          <Link href={`/espace/offres/${o.id}`} className="line-clamp-2 font-semibold leading-snug hover:underline">
+          <Link href={`/app/jobs/${o.id}`} className="line-clamp-2 font-semibold leading-snug hover:underline">
             {o.title}
           </Link>
           <p className="truncate text-muted-foreground text-xs">
@@ -223,12 +225,18 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
         <div className="flex items-baseline justify-between text-xs">
           <span className="text-muted-foreground">{t("team")}</span>
           <span className="font-medium tabular-nums">
-            {team.isLoading ? `…/${o.quantity}` : t("positions", { filled, quantity: o.quantity })}
+            {team.isLoading
+              ? "…"
+              : o.quantity == null
+                ? t("retained", { count: filled })
+                : t("positions", { filled, quantity: o.quantity })}
           </span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-page">
-          <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${(filled / o.quantity) * 100}%` }} />
-        </div>
+        {share !== null && (
+          <div className="h-1.5 overflow-hidden rounded-full bg-page">
+            <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${share}%` }} />
+          </div>
+        )}
       </div>
 
       {team.isLoading ? (
@@ -251,7 +259,7 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
             const stage = a.status === "END" && a.ratedByEmployer ? t("doneRated") : applicationStatusLabel(a.status, tLabels);
             return (
               <li key={a.applicationId} className="flex items-center gap-2.5 rounded-2xl bg-page p-2 pl-2.5">
-                <Link href={`/espace/candidats/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-2.5">
+                <Link href={`/app/candidates/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-2.5">
                   <Avatar className="size-9 rounded-xl">
                     {a.worker.avatarUrl && <AvatarImage src={a.worker.avatarUrl} alt="" className="object-cover" />}
                     <AvatarFallback className="rounded-xl bg-card font-medium text-xs">{getInitials(name)}</AvatarFallback>
@@ -268,7 +276,7 @@ function MissionCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
         </ul>
       )}
 
-      <Link href={`/espace/offres/${o.id}`} className="mt-auto inline-flex items-center gap-1 font-medium text-sm text-whatsapp-dark hover:underline">
+      <Link href={`/app/jobs/${o.id}`} className="mt-auto inline-flex items-center gap-1 font-medium text-sm text-whatsapp-dark hover:underline">
         {t("see")}
         <IconChevronRight className="size-4" />
       </Link>

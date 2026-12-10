@@ -22,7 +22,17 @@ export function useDefaultRefusals(): { label: string; text: string }[] {
  * to start from, the words to adjust. Contact details are refused by the
  * server (a refusal is no way round « obtenir le contact »).
  */
-export function RefusalMessageField({ value, onChange }: Readonly<{ value: string; onChange: (v: string) => void }>) {
+export function RefusalMessageField({
+  value,
+  onChange,
+  surface = "page",
+}: Readonly<{
+  value: string;
+  onChange: (v: string) => void;
+  /** What its chips and box stand out as: on a card (default), `page`; inside a `bg-page` block, `card`. */
+  surface?: "page" | "card";
+}>) {
+  const bg = surface === "card" ? "bg-card" : "bg-page";
   const templates = useRefusalTemplates();
   const tr = useTranslations("offers.refusal");
   return (
@@ -35,7 +45,7 @@ export function RefusalMessageField({ value, onChange }: Readonly<{ value: strin
             onClick={() => onChange(t.text)}
             className={cn(
               "rounded-full px-3 py-1.5 font-medium text-xs transition-colors",
-              value === t.text ? "bg-selected text-selected-foreground" : "bg-page text-muted-foreground hover:text-foreground",
+              value === t.text ? "bg-selected text-selected-foreground" : cn(bg, "text-muted-foreground hover:text-foreground"),
             )}
           >
             {t.label}
@@ -48,7 +58,7 @@ export function RefusalMessageField({ value, onChange }: Readonly<{ value: strin
         maxLength={500}
         rows={4}
         placeholder={tr("placeholder")}
-        className="min-h-24 rounded-xl border-0 bg-page px-4 py-3 shadow-none"
+        className={cn("min-h-24 rounded-xl border-0 px-4 py-3 shadow-none", bg)}
       />
       <p className="text-muted-foreground text-xs">{tr("note")}</p>
     </div>

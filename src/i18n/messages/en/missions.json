@@ -18,6 +18,7 @@
   "toRate": "{count} to rate",
   "team": "Team",
   "positions": "{filled}/{quantity, plural, one {# position} other {# positions}}",
+  "retained": "{count, plural, one {# hired} other {# hired}}",
   "doneRated": "Completed · rated",
   "see": "See the mission"
 }

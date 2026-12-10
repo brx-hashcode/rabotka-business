@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "#/lib/auth/cookies";
+import { englishUrl } from "#/lib/legacy-urls";
 import { safeRedirectPath } from "#/lib/safe-redirect";
 import { appConfig } from "#/config";
 import { DEFAULT_LOCALE, isOffered, LOCALE_COOKIE, LOCALE_HEADER, LOCALE_PARAM, type Locale } from "#/i18n/config";
@@ -19,6 +20,9 @@ export function proxy(request: NextRequest) {
   // redirects away a trailing slash, so it arrives without the one the
   // server's path has (see use-notifications-socket).
   if (pathname === "/socket.io") return forwardApi(request, locale, "/socket.io/");
+  // A French address from before 2026-12-09: its English one, for good.
+  const english = englishUrl(pathname, request.nextUrl.searchParams);
+  if (english) return movedTo(request, english.pathname, english.search);
   // A language switch: `?lang=en` on any page (src/components/language-switch).
   if (request.nextUrl.searchParams.has(LOCALE_PARAM)) return switchLocale(request);
   // The public site in English: /en/… is the French page's route.
@@ -53,10 +57,10 @@ function fromCandidatePage(request: NextRequest): boolean {
 
 function isCandidatePath(pathname: string): boolean {
   return (
-    pathname.startsWith("/entretien/") ||
-    pathname.startsWith("/visio/") ||
-    pathname === "/carrieres" ||
-    pathname.startsWith("/carrieres/")
+    pathname.startsWith("/interview/") ||
+    pathname.startsWith("/video/") ||
+    pathname === "/careers" ||
+    pathname.startsWith("/careers/")
   );
 }
 
@@ -154,6 +158,13 @@ function switchLocale(request: NextRequest) {
   if (!isOffered(asked)) return redirectTo(request, request.nextUrl.pathname, true);
   const target = isPublicSitePath(pathname) ? localizedPath(pathname, asked) : pathname;
   return remember(request, redirectTo(request, target, true), asked);
+}
+
+function movedTo(request: NextRequest, pathname: string, search: URLSearchParams) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = search.toString();
+  return NextResponse.redirect(url, 308);
 }
 
 function redirectTo(request: NextRequest, pathname: string, dropLangParam = false) {

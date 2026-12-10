@@ -15,7 +15,7 @@ import { SectionHeading } from "./section-heading";
 export function InterviewsSpotlight() {
   const t = useTranslations("site.spotlight");
   const steps = featurePage(useSiteCopy(), "interviews").steps ?? [];
-  const href = "/fonctionnalites/entretiens";
+  const href = "/features/entretiens";
   if (steps.length === 0) return null;
   return (
     <section id="entretiens" className="bg-card py-20 md:py-28">

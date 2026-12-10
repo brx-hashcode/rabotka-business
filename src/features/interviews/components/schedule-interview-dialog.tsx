@@ -42,7 +42,7 @@ const MAX_SLOTS = 3;
 function jitsiLink(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   const id = Array.from(bytes, (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
-  return `${window.location.origin}/visio/Rabotka-${id}`;
+  return `${window.location.origin}/video/Rabotka-${id}`;
 }
 
 /** Where each format is held is optional only by phone; the words are interviews.schedule.location* . */

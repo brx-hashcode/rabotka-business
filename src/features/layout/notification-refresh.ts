@@ -17,6 +17,9 @@ const K = {
   offerLists: ["offers", "list"],
   received: ["offers", "received"],
   outsiders: ["external-applications"],
+  offerLetter: ["offer-letter"],
+  references: ["references"],
+  applicationTest: ["application-test"],
   business: ["business", "me"],
   stats: ["business", "me", "stats"],
   contacts: ["business", "me", "contacts"],
@@ -61,6 +64,22 @@ export function refreshKeysFor(n: PushedNotification): QueryKey[] {
     case "APPLICATION_WITHDRAWN":
       add(...offerKeys(), K.outsiders, K.stats, K.interviews);
       if (application) add(["candidate-team", "external", application]);
+      break;
+    // « Vérifier l'identité » answered or lapsed: the badge, and a check given back.
+    case "CANDIDATE_IDENTITY_RESULT":
+      add(K.outsiders, K.subscription);
+      break;
+    // « Proposition d'emploi » answered: its badge and dialog; accepted, a post is taken.
+    case "OFFER_LETTER_ANSWERED":
+      add(K.outsiders, K.offerLetter, ...offerKeys());
+      break;
+    // A referee answered or declined: the card's chip and the dialog.
+    case "REFERENCE_ANSWERED":
+      add(K.outsiders, K.references);
+      break;
+    // A « Test pratique » handed in (or out of time): the chip, the score, the dialog.
+    case "TEST_SUBMITTED":
+      add(K.outsiders, K.applicationTest);
       break;
     case "APPLICATION_CANCELLED":
     case "MISSION_COMPLETED":

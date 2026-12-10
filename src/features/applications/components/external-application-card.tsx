@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Fragment, useState } from "react";
 import Link from "next/link";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileOff, IconFileText, IconMail, IconPhone, IconRefresh, IconStar, IconStarOff, IconTrash, IconUsers } from "@tabler/icons-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconHistory, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconClipboardCheck, IconUsers, IconUsersGroup } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,8 +20,10 @@ import { CandidateInsight, detailsLabel } from "#/features/offers/components/can
 import { MoreActionsMenu, opinionLabel, type MoreAction } from "#/features/offers/components/more-actions-menu";
 import { DeleteImportedDialog, useCvBlock } from "#/features/offers/components/import-cvs";
 import { AnswerFileLink } from "#/features/offers/components/answer-file-link";
+import { AudioAnswer } from "#/features/offers/components/audio-answer";
 import type { CvAnalysis } from "#/lib/api/offer-controller";
 import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
+import { INTL_LOCALE } from "#/i18n/config";
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { PointsChip } from "#/features/offers/components/points-chip";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
@@ -29,11 +31,17 @@ import {
   analyseExternalApplications,
   externalApplicationsKey,
   refuseExternalApplication,
+  requestCandidateIdentity,
   retainExternalApplication,
   unretainExternalApplication,
   type ExternalApplication,
 } from "#/lib/api/careers-controller";
-import { mySubscriptionKey } from "#/lib/api/business-controller";
+import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
+import { IdentityChip, identityOpen } from "#/features/applications/components/identity-chip";
+import { OfferLetterChip, OfferLetterDialog } from "#/features/applications/components/offer-letter-dialog";
+import { ReferencesChip, ReferencesDialog } from "#/features/applications/components/references-dialog";
+import { TestChip, TestDialog } from "#/features/applications/components/test-dialog";
+import { WritingSignals, WritingSignalsChip } from "#/features/applications/components/writing-signals";
 import { sourceLabel } from "#/features/careers/candidate-source";
 import { showExternalStatus } from "#/features/offers/application-cache";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
@@ -120,9 +128,35 @@ export function ExternalApplicationCard({
   const [chatting, setChatting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletingCv, setDeletingCv] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [proposing, setProposing] = useState(false);
+  const [referencing, setReferencing] = useState(false);
+  const [testing, setTesting] = useState(false);
+  // « Proposition d'emploi »: someone who applied and is still in the running,
+  // or one sent before (to read the answer).
+  const letterShown = a.offerLetter === "SENT" || a.offerLetter === "ACCEPTED";
+  const canPropose = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || letterShown);
+  // « Demander des références »: same people, or references asked before (to read them).
+  const canReference = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || !!a.references);
+  // « Test pratique »: same people, or one sent before (to read the answers).
+  const canTest = hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED" || (!!a.test && a.test.status !== "CANCELLED"));
+  // « Vérifier l'identité »: someone who applied, still in the running, not verified yet.
+  const canVerify =
+    hire && !imported && !!a.email && (a.status === "PENDING" || a.status === "RETAINED") && a.identity?.status !== "VERIFIED";
+  const { data: subscription } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription, enabled: canVerify });
+  const checksLeft = subscription?.entitlements.identityChecksRemaining;
+  const verifyBlocked = identityOpen(a.identity)
+    ? t("identity.pending")
+    : subscription?.entitlements.identityChecksQuota === 0
+      ? t("identity.notIncluded")
+      : checksLeft === 0
+        ? t("identity.usedUp")
+        : null;
   const score = a.analysis?.status === "SCORED" ? a.analysis.score : null;
-  // On the card until a CV analysis speaks for it: its answers' points.
-  const shown = score ?? a.answersScore ?? null;
+  // The backend's one score: the CV analysis (mixed with the test once
+  // graded), else the Score Rabotka.
+  const shown = a.score !== undefined ? a.score : (score ?? a.rulesScore ?? a.answersScore ?? null);
+  const shownKind = a.scoreKind ?? (score !== null ? "CV" : a.test?.score != null ? "RULES" : "ANSWERS");
   // The analysis broke (the model, a timeout), not the file: it can be tried again.
   const analysisFailed = a.analysis?.status === "FAILED";
   // Queued or being read: its score is on its way, nothing to press.
@@ -161,6 +195,47 @@ export function ExternalApplicationCard({
             icon: a.shortlistedAt ? IconStarOff : IconStar,
             onSelect: () => shortlist.ask({ targets: { rabotka: [], external: [a.id] }, shortlisted: !a.shortlistedAt, who: name }),
             disabled: shortlist.isPending,
+          },
+        ]
+      : []),
+    ...(canVerify
+      ? [
+          {
+            key: "identity",
+            label: t("identity.action"),
+            icon: IconShieldCheck,
+            onSelect: () => setVerifying(true),
+            ...(verifyBlocked ? { disabled: true, hint: verifyBlocked } : {}),
+          },
+        ]
+      : []),
+    ...(canPropose
+      ? [
+          {
+            key: "offer-letter",
+            label: letterShown ? t("offerLetter.view") : t("offerLetter.action"),
+            icon: IconFileCertificate,
+            onSelect: () => setProposing(true),
+          },
+        ]
+      : []),
+    ...(canTest
+      ? [
+          {
+            key: "test",
+            label: a.test && a.test.status !== "CANCELLED" ? t("test.view") : t("test.action"),
+            icon: IconClipboardCheck,
+            onSelect: () => setTesting(true),
+          },
+        ]
+      : []),
+    ...(canReference
+      ? [
+          {
+            key: "references",
+            label: a.references ? t("references.view") : t("references.action"),
+            icon: IconUsersGroup,
+            onSelect: () => setReferencing(true),
           },
         ]
       : []),
@@ -244,6 +319,21 @@ export function ExternalApplicationCard({
     onError: failed(t("retainFailed")),
   });
 
+  const verify = useMutation({
+    mutationFn: () => requestCandidateIdentity(a.id),
+    onSuccess: () => {
+      setVerifying(false);
+      refreshList();
+      void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      toast.success(t("identity.sent", { name }));
+    },
+    onError: (err) => {
+      refreshList();
+      void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      toast.error(friendlyError(err, t("identity.failed")));
+    },
+  });
+
   const unretain = useMutation({
     mutationFn: () => unretainExternalApplication(a.id),
     onMutate: decide("PENDING", () => setUnretaining(false)),
@@ -299,14 +389,26 @@ export function ExternalApplicationCard({
           <p className="truncate font-semibold">{name}</p>
           <p className="mt-1 flex flex-wrap gap-1.5">
             {shown !== null && <VerdictChip score={shown} />}
-            {score === null && shown !== null && (
-              <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("answersScore")}</span>
+            {shown !== null && shownKind !== "CV" && (
+              <span
+                title={shownKind === "CV_TEST" && score !== null ? t("cvTestHint", { cv: score, test: a.test?.score ?? 0 }) : undefined}
+                className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground"
+              >
+                {shownKind === "CV_TEST" ? t("cvTestScore") : shownKind === "RULES" ? t("rulesScore") : t("answersScore")}
+              </span>
             )}
+            {a.identity && <IdentityChip identity={a.identity} />}
+            {a.offerLetter && <OfferLetterChip status={a.offerLetter} />}
+            {a.references && <ReferencesChip summary={a.references} />}
+            {a.test && <TestChip badge={a.test} />}
+            {a.signals && <WritingSignalsChip onOpen={() => setShowDetails(true)} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
               {imported ? t("imported") : t("careersPage")}
             </span>
-            {a.source && a.source !== "direct" && a.source !== "import-device" && (
+            {a.referrer ? (
+              <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">{t("referredBy", { name: a.referrer })}</span>
+            ) : a.source && a.source !== "direct" && a.source !== "import-device" && (
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("via", { source: sourceLabel(a.source, tLabels) })}</span>
             )}
           </p>
@@ -322,22 +424,24 @@ export function ExternalApplicationCard({
       </div>
 
       {!onOfferPage && (
-        <Link href={`/espace/offres/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
+        <Link href={`/app/jobs/${a.offer.id}`} className="group space-y-0.5 rounded-2xl bg-card p-3">
           <span className="block text-muted-foreground text-[11px] uppercase tracking-wide">{t("forOffer")}</span>
           <span className="line-clamp-1 font-medium text-sm group-hover:underline">{a.offer.title}</span>
         </Link>
       )}
 
+      {a.alsoApplied && a.alsoApplied.length > 0 && <AlsoApplied offers={a.alsoApplied} />}
+
       {(a.email || a.phone) && (
-        <div className="space-y-1 text-sm">
+        <div className="flex flex-col items-start gap-1 text-sm">
           {a.email && (
-            <a href={`mailto:${a.email}`} className="flex items-center gap-2 hover:underline">
+            <a href={`mailto:${a.email}`} className="flex max-w-full items-center gap-2 hover:underline">
               <IconMail className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{a.email}</span>
             </a>
           )}
           {a.phone && (
-            <a href={`tel:${a.phone}`} className="flex items-center gap-2 hover:underline">
+            <a href={`tel:${a.phone}`} className="flex max-w-full items-center gap-2 hover:underline">
               <IconPhone className="size-4 shrink-0 text-muted-foreground" />
               {a.phone}
             </a>
@@ -362,14 +466,14 @@ export function ExternalApplicationCard({
 
       {/* The same row, in the same order, as a Rabotka applicant's: read, then decide. */}
       <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-1">
-        {(insight || a.answers.length > 0) && (
+        {(insight || a.answers.length > 0 || a.signals) && (
           <button
             type="button"
             aria-expanded={showDetails}
             onClick={() => setShowDetails(!showDetails)}
             className="mr-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-card px-3.5 font-medium text-sm hover:bg-card/70"
           >
-            {detailsLabel(insight, a.answers.length > 0, t)}
+            {insight || a.answers.length > 0 ? detailsLabel(insight, a.answers.length > 0, t) : t("signals.see")}
             <IconChevronDown className={cn("size-4 transition-transform", showDetails && "rotate-180")} />
           </button>
         )}
@@ -438,7 +542,9 @@ export function ExternalApplicationCard({
                 <PointsChip points={answer.points} max={answer.maxPoints} />
               </dt>
               <dd className="font-medium">
-                {answer.fileId ? (
+                {answer.fileId && answer.kind === "VOICE" ? (
+                  <AudioAnswer fileId={answer.fileId} />
+                ) : answer.fileId ? (
                   <AnswerFileLink fileId={answer.fileId} name={answer.value} label={answer.label} />
                 ) : (
                   <DescriptionText text={answer.value === "yes" ? t("yes") : answer.value === "no" ? t("no") : answer.value} />
@@ -448,6 +554,7 @@ export function ExternalApplicationCard({
           ))}
         </dl>
       )}
+      {showDetails && a.signals && <WritingSignals signals={a.signals} />}
       {showDetails && insight && a.analysis && (
         <CandidateInsight
           strengths={a.analysis.strengths ?? []}
@@ -518,6 +625,25 @@ export function ExternalApplicationCard({
 
       {imported && <DeleteImportedDialog ids={[a.id]} name={name} open={deleting} onOpenChange={setDeleting} />}
 
+      {canPropose && (
+        <OfferLetterDialog open={proposing} onOpenChange={setProposing} applicationId={a.id} name={name} jobTitle={a.offer.title} />
+      )}
+      {canTest && (
+        <TestDialog open={testing} onOpenChange={setTesting} applicationId={a.id} offerId={a.offer.id} name={name} jobTitle={a.offer.title} />
+      )}
+      {canReference && (
+        <ReferencesDialog open={referencing} onOpenChange={setReferencing} applicationId={a.id} name={name} jobTitle={a.offer.title} />
+      )}
+      <ActionDialog
+        open={verifying}
+        onOpenChange={setVerifying}
+        title={t("identity.title", { name })}
+        description={t("identity.text", { name })}
+        confirmLabel={t("identity.confirm")}
+        pending={verify.isPending}
+        onConfirm={() => verify.mutate()}
+      />
+
       <ActionDialog
         open={retaining}
         onOpenChange={setRetaining}
@@ -555,5 +681,33 @@ export function ExternalApplicationCard({
         )}
       </ActionDialog>
     </li>
+  );
+}
+
+/**
+ * « A déjà postulé à … »: the same e-mail or number on the business's other
+ * offers, careers page or imported CV. A notice; nothing is merged.
+ */
+function AlsoApplied({ offers }: { offers: NonNullable<ExternalApplication["alsoApplied"]> }) {
+  const t = useTranslations("offers.candidate");
+  const locale = useLocale() as keyof typeof INTL_LOCALE;
+  const when = (iso: string) =>
+    new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { month: "long", year: "numeric" });
+  return (
+    <p className="flex items-start gap-2 rounded-2xl bg-card p-3 text-xs leading-relaxed" title={t("alsoAppliedHint")}>
+      <IconHistory className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <span>
+        {t("alsoApplied")}{" "}
+        {offers.map((o, i) => (
+          <Fragment key={o.offerId}>
+            {i > 0 && ", "}
+            <Link href={`/app/jobs/${o.offerId}`} className="font-medium hover:underline">
+              {o.offerTitle}
+            </Link>{" "}
+            <span className="text-muted-foreground">({when(o.appliedAt)})</span>
+          </Fragment>
+        ))}
+      </span>
+    </p>
   );
 }

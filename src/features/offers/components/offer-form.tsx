@@ -38,9 +38,13 @@ import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFlowsFor } from "../offer-labels";
 import { cleanQuestions, questionProblem } from "../offer-questions";
+import { OfferLanguageProvider } from "../offer-language";
+import { AUTO_REFUSE_DEFAULT_DAYS, AUTO_REFUSE_MESSAGE_MAX, AutoRefuseField } from "./auto-refuse-field";
 import { OfferAiDialog } from "./offer-ai-dialog";
+import { PayBenchmarkLine } from "./pay-benchmark-line";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
+import { validPositions } from "../positions";
 
 /**
  * Mirrors the server (and the client app): a new date only has to be still to
@@ -73,7 +77,8 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
     quantity: z
       .string()
       .trim()
-      .refine((v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 100, t("quantity")),
+      // Empty: the business does not set a number (no limit, open until closed).
+      .refine(validPositions, t("quantity")),
     amount: z.string().trim(),
     currency: z.string(),
     paymentFlow: z.string(),
@@ -81,7 +86,7 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
     note: z.string().trim().max(500, t("note")),
     questions: z.array(
       z.object({
-        kind: z.enum(["YES_NO", "CHOICE", "SHORT_TEXT", "LONG_TEXT", "NUMBER", "DATE", "FILE"]),
+        kind: z.enum(["YES_NO", "CHOICE", "SHORT_TEXT", "LONG_TEXT", "NUMBER", "DATE", "FILE", "VOICE"]),
         label: z.string(),
         options: z.array(z.string()),
         required: z.boolean(),
@@ -89,6 +94,9 @@ const offerSchema = (t: Translator<"offers.form.v">, locale: Locale, rules: Amou
         accepted: z.array(z.string()),
       }),
     ),
+    autoRefuse: z.boolean(),
+    autoRefuseDays: z.number().int(),
+    autoRefuseMessage: z.string().trim().max(AUTO_REFUSE_MESSAGE_MAX),
   })
   .superRefine((d, ctx) => {
     if (!d.scheduledDate && isDatedMission(d.employmentType as EmploymentType)) {
@@ -144,13 +152,16 @@ export function offerFormValues(offer?: Offer, home?: { countryCode?: string | n
     countryCode: offer?.countryCode ?? home?.countryCode ?? "",
     city: offer?.city ?? (offer ? "" : (home?.city ?? "")),
     address: offer?.address ?? "",
-    quantity: String(offer?.quantity ?? 1),
+    quantity: offer?.quantity == null ? "" : String(offer.quantity),
     amount: offer?.amount ? String(offer.amount) : "",
     paymentFlow: offer?.paymentFlow ?? "",
     currency: offer?.currency ?? "",
     categoryId: offer?.categoryId ?? "",
     note: offer?.note ?? "",
     questions: offer?.questions ?? [],
+    autoRefuse: Boolean(offer?.autoRefuse),
+    autoRefuseDays: offer?.autoRefuse?.days ?? AUTO_REFUSE_DEFAULT_DAYS,
+    autoRefuseMessage: offer?.autoRefuse?.message ?? "",
   };
 }
 
@@ -176,13 +187,18 @@ export function toOfferInput(v: OfferFormValues, countryName: string | undefined
     isRemote: v.isRemote,
     ...(v.isRemote ? {} : { countryCode: v.countryCode, countryName, city: v.city }),
     ...(v.address ? { address: v.address } : {}),
-    quantity: Number(v.quantity),
+    quantity: v.quantity ? Number(v.quantity) : null,
     amount: v.amount ? Number(v.amount) : null,
     payment_flow: v.amount ? (v.paymentFlow as PaymentFlow) : null,
     ...(v.currency ? { currency: v.currency } : {}),
     ...(v.note ? { note: v.note } : {}),
     category_id: v.categoryId,
     questions: cleanQuestions(v.questions),
+    // Only a knocked-out candidate is refused: with no éliminatoire question, off.
+    autoRefuse:
+      v.autoRefuse && v.questions.some((q) => q.knockout)
+        ? { days: v.autoRefuseDays, message: v.autoRefuseMessage.trim() || null }
+        : null,
   };
 }
 
@@ -258,6 +274,9 @@ export function OfferForm({
   const title = useWatch({ control: form.control, name: "title" });
   const description = useWatch({ control: form.control, name: "description" });
   const amount = useWatch({ control: form.control, name: "amount" });
+  const questions = useWatch({ control: form.control, name: "questions" });
+  const categoryId = useWatch({ control: form.control, name: "categoryId" });
+  const hasKnockout = questions.some((q) => q.knockout);
   const { data: countries } = useCountries();
   const { data: cities } = useCities(country);
   const { data: categories } = useQuery({ queryKey: ["job-categories"], queryFn: getJobCategories, staleTime: Infinity });
@@ -298,7 +317,7 @@ export function OfferForm({
           <Section title={t("offer")}>
             {draftsOut ? (
               <Link
-                href={draftPackOnSale ? PACKS_HREF : "/espace/abonnement"}
+                href={draftPackOnSale ? PACKS_HREF : "/app/subscription"}
                 className="flex items-center gap-3 rounded-2xl bg-page px-4 py-3 text-muted-foreground text-sm hover:text-foreground"
               >
                 <IconWand className="size-5 shrink-0" />
@@ -323,7 +342,7 @@ export function OfferForm({
               </button>
             ) : (
               <Link
-                href="/espace/abonnement"
+                href="/app/subscription"
                 className="flex items-center gap-3 rounded-2xl bg-page px-4 py-3 text-muted-foreground text-sm hover:text-foreground"
               >
                 <IconWand className="size-5 shrink-0" />
@@ -501,7 +520,16 @@ export function OfferForm({
           </Section>
 
           <Section title={t("positionsAndPay")}>
-            <TextField control={form.control} name="quantity" label={t("quantity")} type="number" min={1} max={100} />
+            <TextField
+              control={form.control}
+              name="quantity"
+              label={t("quantity")}
+              optional
+              hint={t("quantityHint")}
+              type="number"
+              min={1}
+              max={100}
+            />
             {/* The currency, then the pay, side by side: the job country's own
                 currency by default, then dollars, then every one Rabotka supports. */}
             <div className="grid items-start gap-4 sm:grid-cols-[16rem_1fr]">
@@ -540,6 +568,14 @@ export function OfferForm({
                 placeholder={isCfa(currency) ? "15000" : undefined}
               />
             </div>
+            <PayBenchmarkLine
+              category={categoryId}
+              employmentType={type}
+              paymentFlow={paymentFlow as PaymentFlow | ""}
+              currency={currency}
+              country={remote ? "" : country}
+              city={remote ? "" : city}
+            />
             {amount && (
               <Choice
                 control={form.control}
@@ -579,6 +615,11 @@ export function OfferForm({
                 </FormItem>
               )}
             />
+            {hasKnockout && (
+              <OfferLanguageProvider offer={{ title, description }}>
+                <AutoRefuseField control={form.control} />
+              </OfferLanguageProvider>
+            )}
           </Section>
 
           <StepActions onBack={onCancel} continueLabel={submitLabel} pending={pending} />

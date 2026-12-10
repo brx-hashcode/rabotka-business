@@ -31,7 +31,7 @@
     "introPacks": "Ajoutez-en à votre formule sans en changer. Valables 12 mois, ils servent une fois ceux de votre formule utilisés.",
     "intro": "Votre formule Rabotka Business, son utilisation et son renouvellement.",
     "tabs": {
-      "formule": "Formule",
+      "plan": "Formule",
       "packs": "Packs"
     },
     "loadFailed": "Votre abonnement n'a pas pu être chargé.",
@@ -50,6 +50,8 @@
     "offers": "Offres publiées",
     "cv": "CV inclus",
     "drafts": "Rédactions IA",
+    "identityChecks": "Vérifications d'identité",
+    "tests": "Tests pratiques",
     "admins": "Administrateurs",
     "recruiters": "Recruteurs",
     "reviewers": "Évaluateurs",

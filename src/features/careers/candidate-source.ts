@@ -1,7 +1,11 @@
 import type { LabelsT } from "#/i18n/translator";
 
 /** Where an outside candidate came from, in words: a name as written, or labels.source.* . */
-const TRANSLATED = new Set(["agent", "alerte", "carrieres", "direct", "qr", "site"] as const);
+const TRANSLATED = new Set(["agent", "alert", "careers", "referral", "direct", "qr", "site"] as const);
+type Translated = typeof TRANSLATED extends Set<infer K> ? K : never;
+
+/** The French keys stored before 2026-12-09 (the backend migrated them). */
+const LEGACY: Record<string, Translated> = { alerte: "alert", carrieres: "careers", cooptation: "referral" };
 const LABEL: Record<string, string> = {
   rabotka: "Rabotka",
   google: "Google",
@@ -26,7 +30,8 @@ export function sourceLabel(source: string, t: LabelsT): string {
   // A CV the business imported into the offer itself.
   if (source === "import-device") return t("source.importDevice");
   if (source === "import-gmail") return t("source.importGmail");
-  if ((TRANSLATED as Set<string>).has(source)) return t(`source.${source as "agent" | "alerte" | "carrieres" | "direct" | "qr" | "site"}`);
+  const key = LEGACY[source] ?? source;
+  if ((TRANSLATED as Set<string>).has(key)) return t(`source.${key as Translated}`);
   return LABEL[source] ?? source.charAt(0).toUpperCase() + source.slice(1);
 }
 
@@ -58,4 +63,22 @@ export function candidateSource(param: string | null, referrer: string, ownHost:
   }
   if (!host || host === ownHost) return "direct";
   return REFERRERS.find(([re]) => re.test(host))?.[1] ?? "direct";
+}
+
+/**
+ * The source to keep for this page of the visit: a link's own `?source=`
+ * wins; moving on from another page of the site keeps the one the visit
+ * came with (a colleague's cooptation link, LinkedIn…), rather than turning
+ * it into « direct ».
+ */
+export function visitSource(param: string | null, referrer: string, ownHost: string, kept: string | null): string {
+  const fresh = candidateSource(param, referrer, ownHost);
+  if (fresh !== "direct" || !kept) return fresh;
+  let host = "";
+  try {
+    host = new URL(referrer).hostname.toLowerCase();
+  } catch {
+    return fresh;
+  }
+  return host === ownHost ? kept : fresh;
 }

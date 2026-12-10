@@ -49,7 +49,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
                 {role === "REVIEWER" ? t("refused.reviewer") : t("refused.admin")}
               </p>
               <Link
-                href="/espace"
+                href="/app"
                 className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-medium text-sm text-white hover:bg-ink/90"
               >
                 {t("refused.back")}

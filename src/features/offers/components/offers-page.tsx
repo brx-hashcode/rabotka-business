@@ -10,6 +10,7 @@ import { IconBriefcase, IconCalendar, IconMapPin, IconPlus, IconSearch, IconUser
 import { CardGridSkeleton } from "#/components/page-skeletons";
 import { Input } from "#/components/ui/input";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
+import { getOfferApprovalSettings, offerApprovalSettingsKey } from "#/lib/api/offer-approval-controller";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import type { Translator } from "#/i18n/translator";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -26,8 +27,10 @@ const PAGE = 12;
 
 // The same words as the cards' chips: « En ligne » is every offer still taking
 // candidates, « en partie pourvue » included; « Pourvues » those filled.
-const TABS: { key: "all" | "active" | "filled" | "running" | "done" | "expired"; statuses?: OfferStatus[] }[] = [
+// « À valider »: offers waiting for an Administrateur, shown when the organisation asks for approval.
+const TABS: { key: "all" | "pending" | "active" | "filled" | "running" | "done" | "expired"; statuses?: OfferStatus[] }[] = [
   { key: "all" },
+  { key: "pending", statuses: ["PENDING_APPROVAL"] },
   { key: "active", statuses: ["ACTIVE", "PARTIALLY_FILLED"] },
   { key: "filled", statuses: ["FILLED"] },
   { key: "running", statuses: ["IN_PROGRESS"] },
@@ -43,8 +46,8 @@ export function OffersPage() {
   const friendlyError = useFriendlyError();
   const tCommon = useTranslations("common");
   const whyNot = useWhyNot();
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
   const statuses = TABS.find((x) => x.key === tab)?.statuses;
   // In the URL too (?q=); asked of the server a beat after the last keystroke.
   const [q, setQ] = useQueryState("q", parseAsString.withDefault("").withOptions({ limitUrlUpdates: debounce(300) }));
@@ -65,6 +68,9 @@ export function OffersPage() {
   const { data: sub } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   const e = sub?.entitlements;
   const atLimit = !!e && offersFull(e);
+  const { data: approval } = useQuery({ queryKey: offerApprovalSettingsKey, queryFn: getOfferApprovalSettings });
+  // Without approval, nothing waits: no tab for it (unless a link leads there).
+  const tabs = TABS.filter((x) => x.key !== "pending" || approval?.offersNeedApproval || tab === "pending");
 
   return (
     <div className="w-full space-y-6 pt-2">
@@ -88,14 +94,14 @@ export function OffersPage() {
         </div>
         {!hire ? null : atLimit ? (
           <Link
-            href="/espace/abonnement"
+            href="/app/subscription"
             className="inline-flex h-12 items-center gap-2 rounded-full bg-card px-6 font-medium text-[15px] hover:bg-card/70"
           >
             {e?.plan ? t("upgrade") : t("choosePlan")}
           </Link>
         ) : (
           <Link
-            href="/espace/offres/nouvelle"
+            href="/app/jobs/new"
             className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-[15px] text-white hover:bg-ink/90"
           >
             <IconPlus className="size-5" />
@@ -106,7 +112,7 @@ export function OffersPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div role="tablist" aria-label={t("state")} className="flex flex-1 flex-wrap gap-2">
-          {TABS.map((x) => (
+          {tabs.map((x) => (
             <button
               key={x.key}
               type="button"
@@ -147,7 +153,7 @@ export function OffersPage() {
             {term ? t("noMatch", { term }) : tab === "all" ? t("none") : t("noneInState")}
           </p>
           {tab === "all" && !term && !atLimit && (
-            <Link href="/espace/offres/nouvelle" className="font-medium text-sm text-whatsapp-dark hover:underline">
+            <Link href="/app/jobs/new" className="font-medium text-sm text-whatsapp-dark hover:underline">
               {t("publishFirst")}
             </Link>
           )}
@@ -185,7 +191,7 @@ function OfferCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
   const when = offerDate(o.scheduledAt, o.employmentType, tLabels, locale);
   const place = o.isRemote ? tLabels("offer.remote") : [o.city, o.countryName].filter(Boolean).join(", ");
   return (
-    <Link href={`/espace/offres/${o.id}`} className="flex flex-col gap-4 rounded-3xl bg-card p-6 transition-colors hover:bg-card/70">
+    <Link href={`/app/jobs/${o.id}`} className="flex flex-col gap-4 rounded-3xl bg-card p-6 transition-colors hover:bg-card/70">
       <div className="flex items-start justify-between gap-3">
         <span className="rounded-full bg-page px-2.5 py-1 font-medium text-xs">{tLabels(`employmentType.${o.employmentType}`)}</span>
         <span className={cn("rounded-full px-2.5 py-1 font-medium text-xs", status.className)}>{status.label}</span>
@@ -206,7 +212,9 @@ function OfferCard({ offer: o }: Readonly<{ offer: OfferListItem }>) {
         )}
         <li className="flex items-center gap-2">
           <IconUsers className="size-4 shrink-0" />
-          {t("filled", { filled: o.acceptedCount, quantity: o.quantity })}
+          {o.quantity == null
+            ? t("retained", { count: o.acceptedCount })
+            : t("filled", { filled: o.acceptedCount, quantity: o.quantity })}
         </li>
       </ul>
       {o.amount !== null && (

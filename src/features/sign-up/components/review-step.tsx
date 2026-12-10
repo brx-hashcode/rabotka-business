@@ -168,11 +168,11 @@ function Row({ label, children }: Readonly<{ label: string; children: ReactNode 
 /**
  * After the send: what happens next, and the way in. Nothing moves until the
  * person clicks — the session already exists, and refreshing the page here
- * would let the auth gate send them to /espace before they read this.
+ * would let the auth gate send them to /app before they read this.
  *
  * Leaving does not reset the sign-up store: `finish()` already emptied what
  * is kept in the tab, and a reset would flip this screen back to an empty
- * first step for as long as /espace takes to load.
+ * first step for as long as /app takes to load.
  */
 export function SignUpDone({ email, signInRequired }: Readonly<{ email: string; signInRequired: boolean }>) {
   const leaving = useLeaving();
@@ -185,7 +185,7 @@ export function SignUpDone({ email, signInRequired }: Readonly<{ email: string; 
   function enter() {
     leaving.start();
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full load, see above
-    globalThis.location.assign("/espace");
+    globalThis.location.assign("/app");
   }
 
   return (

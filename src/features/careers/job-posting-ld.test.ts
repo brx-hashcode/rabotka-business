@@ -33,7 +33,7 @@ const offer: CareersOffer = {
 
 describe("jobPostingLd", () => {
   it("describes the offer the way Google for Jobs reads it", () => {
-    const ld = jobPostingLd(company, offer, "https://business.rabotka.work/carrieres/kamoa/RBT-1");
+    const ld = jobPostingLd(company, offer, "https://business.rabotka.work/careers/kamoa/RBT-1");
     expect(ld).toMatchObject({
       "@type": "JobPosting",
       title: "Comptable",
@@ -57,6 +57,11 @@ describe("jobPostingLd", () => {
   it("names the country by its code, and the sector", () => {
     const ld = jobPostingLd(company, { ...offer, countryCode: "CG", countryName: "Congo-Brazzaville" }, "u");
     expect(ld).toMatchObject({ jobLocation: { address: { addressCountry: "CG" } }, industry: "Finance" });
+  });
+
+  it("leaves out the number of openings when the offer sets none", () => {
+    expect(jobPostingLd(company, offer, "u").totalJobOpenings).toBe(2);
+    expect(jobPostingLd(company, { ...offer, quantity: null }, "u")).not.toHaveProperty("totalJobOpenings");
   });
 
   it("marks remote work", () => {

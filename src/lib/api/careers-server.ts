@@ -3,21 +3,25 @@ import { headers } from "next/headers";
 
 import type {
   CandidateStatusView,
+  RefereeView,
   CareersCompany,
   CareersOffer,
   CareersOfferSummary,
   CareersPartner,
 } from "./careers-controller";
+import type { CandidateTestView } from "./practical-test-controller";
+import type { PracticeState } from "./interview-practice-controller";
+import type { InterviewInvitation } from "./types";
 
 /** The careers API read from the server, for what search engines get in the HTML. */
-async function getPublic<T>(path: string): Promise<T | null | undefined> {
+async function getPublic<T>(path: string, base = "/api/v1/public/careers"): Promise<T | null | undefined> {
   const backend = process.env.BACKEND_URL;
   if (!backend) return undefined;
   // The visitor's address, so the backend's per-address limit counts them,
   // not this container serving every crawler.
   const xff = (await headers()).get("x-forwarded-for");
   try {
-    const res = await fetch(new URL(`/api/v1/public/careers${path}`, backend), {
+    const res = await fetch(new URL(`${base}${path}`, backend), {
       headers: xff ? { "x-forwarded-for": xff } : {},
       cache: "no-store",
     });
@@ -59,3 +63,29 @@ export const careersSitemapServer = () => getPublic<CareersSitemap>("/sitemap");
 export const candidateStatusServer = cache((token: string) =>
   getPublic<CandidateStatusView>(`/status/${encodeURIComponent(token)}`),
 );
+
+/** A referee's page: null for a link that isn't valid. */
+export const refereeServer = cache((token: string) =>
+  getPublic<RefereeView>(`/${encodeURIComponent(token)}`, "/api/v1/public/references"),
+);
+
+/** A candidate's « Test pratique » page: null for a link that isn't valid, or no test. */
+export const candidateTestServer = cache((token: string) =>
+  getPublic<CandidateTestView>(`/status/${encodeURIComponent(token)}/test`),
+);
+
+/** An interview invitation, read from the server for its pages' language: null for a link that isn't valid. */
+export const interviewInvitationServer = cache((token: string) =>
+  getPublic<InterviewInvitation>(`/${encodeURIComponent(token)}`, "/api/v1/public/interviews"),
+);
+
+/**
+ * The language an invitation's pages speak: the interview's (its offer's).
+ * An older backend's invitation does not say it; its practice does.
+ */
+export const interviewLanguageServer = cache(async (token: string): Promise<string | undefined> => {
+  const invitation = await interviewInvitationServer(token);
+  if (invitation?.language) return invitation.language;
+  if (invitation === null) return undefined;
+  return (await getPublic<PracticeState>(`/${encodeURIComponent(token)}/practice`, "/api/v1/public/interviews"))?.language;
+});

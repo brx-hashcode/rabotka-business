@@ -43,7 +43,7 @@ import type { SiteCopy } from "./copy";
 
 export const SIGN_UP_HREF = "/auth/sign-up";
 export const DEMO_HREF = "/demo";
-export const FEATURES_HREF = "/fonctionnalites";
+export const FEATURES_HREF = "/features";
 export const SIGN_IN_HREF = "/auth/sign-in";
 export const PUBLIC_SITE = "https://www.rabotka.work";
 
@@ -120,7 +120,7 @@ export type MockupKey =
 
 export type Feature = NavLink & {
   id: MockupKey;
-  /** Its page: /fonctionnalites/<slug>. */
+  /** Its page: /features/<slug>. */
   slug: string;
   icon: Icon;
   title: string;
@@ -148,7 +148,7 @@ export function features(copy: SiteCopy): Feature[] {
   return FEATURE_META.map(({ id, slug, icon }) => ({
     id,
     slug,
-    href: `/fonctionnalites/${slug}`,
+    href: `/features/${slug}`,
     icon,
     ...text[id],
   }));
@@ -174,16 +174,16 @@ export function solutionLinks(copy: SiteCopy): NavLink[] {
 }
 
 const RESOURCE_META = [
-  { href: "/ressources", icon: IconBook },
+  { href: "/resources", icon: IconBook },
   { href: "/#faq", icon: IconHelpCircle },
-  { href: "/a-propos#confiance", icon: IconShieldCheck },
+  { href: "/about#trust", icon: IconShieldCheck },
 ];
 
 export function resourceLinks(copy: SiteCopy): NavLink[] {
   return copy.resourceLinks.map((l, i) => ({ ...RESOURCE_META[i], ...l }));
 }
 
-const COMPANY_HREFS = ["/a-propos", "/contact", DEMO_HREF];
+const COMPANY_HREFS = ["/about", "/contact", DEMO_HREF];
 
 export function companyLinks(copy: SiteCopy): NavLink[] {
   return copy.companyLinks.map((l, i) => ({ href: COMPANY_HREFS[i], ...l }));

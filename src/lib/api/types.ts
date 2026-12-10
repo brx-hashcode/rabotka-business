@@ -120,7 +120,7 @@ export type BusinessDocumentVersion = {
 export type MyBusiness = {
   id: string;
   name: string;
-  /** Its public careers page: /carrieres/<publicSlug>. */
+  /** Its public careers page: /careers/<publicSlug>. */
   publicSlug: string | null;
   /** The account's profile picture, used as the logo. */
   logoUrl: string | null;
@@ -266,6 +266,14 @@ export type MySubscription = {
     /** Offers the AI may still write this period (« Rédiger avec l'IA »). Null: unlimited; 0: none. */
     offerDraftsRemaining: number | null;
     offerDraftsQuota: number | null;
+    /** « Vérifier l'identité » requests left this period. Null: unlimited; 0: none. Absent from an older backend. */
+    identityChecksRemaining?: number | null;
+    identityChecksQuota?: number | null;
+    identityChecksUsed?: number;
+    /** « Test pratique » sent to outside candidates this period. Null: unlimited. */
+    testsRemaining?: number | null;
+    testsQuota?: number | null;
+    testsUsed?: number;
     includesPreselection: boolean;
     priorityVisibility: boolean;
     /** « Publier sur LinkedIn » from Rabotka (the share link is open to all). */
@@ -378,7 +386,7 @@ export type BusinessStats = {
     id: string;
     title: string;
     status: OfferStatus;
-    quantity: number;
+    quantity: number | null;
     hired: number;
     applications: number;
     toReview: number;
@@ -387,6 +395,8 @@ export type BusinessStats = {
   categories: { name: string; applications: number }[];
   /** This period's candidates and hires per source; absent from an older backend. */
   sources?: { source: string; received: number; hired: number }[];
+  /** « Cooptation »: the staff who brought the most this period, hires first; absent from an older backend. */
+  referrers?: { name: string; received: number; hired: number }[];
 };
 
 /** `GET business/me/contacts`: a worker whose contact the business unlocked. */
@@ -666,6 +676,8 @@ export type InterviewInvitation = {
   /** Times to choose from; empty for one time, or once chosen. */
   options?: { id: string; startsAt: string }[];
   past: boolean;
+  /** The offer's language: the invitation page and the practice speak it. Absent from an older backend. */
+  language?: "fr" | "en";
 };
 
 /** `POST business/me/offer-drafts`: an offer the AI wrote, for the form. */

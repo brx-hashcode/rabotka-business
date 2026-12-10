@@ -12,8 +12,9 @@ import { getOffer, offersKey, updateOffer, type Offer } from "#/lib/api/offer-co
 import { OfferForm, offerFormValues, scheduledIso, toOfferInput, type OfferFormValues } from "./offer-form";
 
 /**
- * Editing an active offer. Candidates still on it are told when the pay, the
- * date or the place changes (server side).
+ * Editing an active offer, or one waiting for approval (sent back to be put
+ * right). Candidates still on it are told when the pay, the date or the place
+ * changes (server side).
  */
 export function EditOfferPage({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
@@ -28,7 +29,7 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: offersKey });
       toast.success(t("saved"));
-      router.push(`/espace/offres/${id}`);
+      router.push(`/app/jobs/${id}`);
     },
     onError: (err) => toast.error(friendlyError(err, t("failed"))),
   });
@@ -41,14 +42,14 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
         <h1 className="font-semibold text-3xl tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
-      {offer && values && (offer.status === "ACTIVE" || offer.status === "PARTIALLY_FILLED") ? (
+      {offer && values && (offer.status === "ACTIVE" || offer.status === "PARTIALLY_FILLED" || offer.status === "PENDING_APPROVAL") ? (
         <OfferForm
           defaultValues={values}
           keepSchedule={values.scheduledDate ? scheduledIso(values.scheduledDate, values.scheduledTime) : undefined}
           submitLabel={t("submit")}
           pending={save.isPending}
           aside={<OfferFacts offer={offer} />}
-          onCancel={() => router.push(`/espace/offres/${id}`)}
+          onCancel={() => router.push(`/app/jobs/${id}`)}
           onSubmit={(v, country) => save.mutate({ v, country })}
         />
       ) : (
@@ -76,7 +77,7 @@ function OfferFacts({ offer }: Readonly<{ offer: Offer }>) {
       label: t("publishedOn"),
       value: new Date(offer.createdAt).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }),
     },
-    { label: t("hired"), value: `${offer.acceptedCount}/${offer.quantity}` },
+    { label: t("hired"), value: offer.quantity == null ? String(offer.acceptedCount) : `${offer.acceptedCount}/${offer.quantity}` },
   ];
   return (
     <section className="space-y-3 rounded-3xl bg-card p-6">

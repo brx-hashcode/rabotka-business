@@ -334,7 +334,7 @@ export function OfferBoard({
       </DndContext>
 
       {/* The candidate over the board, either kind: the address does not
-          change, so the board stays the board (?vue=tableau) behind it. */}
+          change, so the board stays the board (?view=board) behind it. */}
       <Dialog open={!!opened} onOpenChange={(o) => !o && setOpenedKey(null)}>
         <DialogContent
           showClose={false}

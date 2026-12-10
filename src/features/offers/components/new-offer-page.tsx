@@ -20,12 +20,14 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { createOffer, getJobCategories, offersKey } from "#/lib/api/offer-controller";
 import type { MySubscription } from "#/lib/api/types";
 import { OfferForm, offerFormValues, toOfferInput, type OfferFormValues } from "./offer-form";
+import { HiringManagerSelect } from "./offer-approval";
 import { offersFull, offersUsed } from "#/features/subscription/offers-quota";
 
 /** Publishing an offer. Past the plan's limit the server refuses, with its message. */
 export function NewOfferPage() {
   const router = useRouter();
   const t = useTranslations("offers.new");
+  const tManager = useTranslations("offers.manager");
   const friendlyError = useFriendlyError();
   const queryClient = useQueryClient();
   const subscription = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
@@ -40,14 +42,18 @@ export function NewOfferPage() {
     !!linkedin?.account &&
     !linkedin.account.expired;
   const [alsoLinkedin, setAlsoLinkedin] = useState(true);
+  // « Responsable du recrutement »: none until picked.
+  const [managerId, setManagerId] = useState<string | null>(null);
   const categories = useQuery({ queryKey: ["job-categories"], queryFn: getJobCategories, staleTime: Infinity });
   const create = useMutation({
     mutationFn: async ({ v, country }: { v: OfferFormValues; country: string | undefined }) => {
       const input = toOfferInput(v, country);
-      return { ...(await createOffer(input)), input };
+      return { ...(await createOffer(managerId ? { ...input, hiring_manager_member_id: managerId } : input)), input };
     },
-    onSuccess: ({ id, reference, input }) => {
-      if (canPostOnLinkedin && alsoLinkedin && business?.publicSlug) {
+    onSuccess: ({ id, reference, status, input }) => {
+      // A Recruteur's offer may wait for an Administrateur: hidden until then, nothing to post or share.
+      const waiting = status === "PENDING_APPROVAL";
+      if (!waiting && canPostOnLinkedin && alsoLinkedin && business?.publicSlug) {
         const text = defaultLinkedinText({
           title: input.title,
           companyName: business.name,
@@ -68,9 +74,14 @@ export function NewOfferPage() {
       }
       void queryClient.invalidateQueries({ queryKey: offersKey });
       void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      if (waiting) {
+        toast.success(t("sentForApproval"));
+        router.push(`/app/jobs/${id}`);
+        return;
+      }
       toast.success(t("published"));
       // `publiee`: the offer page opens on « faites-la connaître » (LinkedIn first).
-      router.push(`/espace/offres/${id}?publiee=1`);
+      router.push(`/app/jobs/${id}?published=1`);
     },
     onError: (err) => toast.error(friendlyError(err, t("failed"))),
   });
@@ -91,6 +102,11 @@ export function NewOfferPage() {
         aside={
           <>
             {subscription.data && <PlanCard subscription={subscription.data} />}
+            <section className="space-y-2.5 rounded-3xl bg-card p-5">
+              <p className="font-medium text-sm">{tManager("title")}</p>
+              <HiringManagerSelect value={managerId} onChange={setManagerId} />
+              <p className="text-muted-foreground text-xs">{tManager("hint")}</p>
+            </section>
             {canPostOnLinkedin && (
               <label className="flex cursor-pointer items-start gap-3 rounded-3xl bg-card p-5">
                 <Checkbox checked={alsoLinkedin} onCheckedChange={(c) => setAlsoLinkedin(c === true)} className="mt-0.5" />
@@ -107,7 +123,7 @@ export function NewOfferPage() {
             )}
           </>
         }
-        onCancel={() => router.push("/espace/offres")}
+        onCancel={() => router.push("/app/jobs")}
         onSubmit={(v, country) => create.mutate({ v, country })}
       />
     </div>
@@ -157,7 +173,7 @@ function PlanCard({ subscription }: Readonly<{ subscription: MySubscription }>) 
         <p className="rounded-2xl bg-chip-amber p-3 text-chip-amber-foreground text-sm">
           {t.rich(!e.plan ? "noPlan" : packOnSale ? "fullWithPack" : "full", {
             pack: link(PACKS_HREF),
-            plan: link("/espace/abonnement"),
+            plan: link("/app/subscription"),
           })}
         </p>
       ) : (

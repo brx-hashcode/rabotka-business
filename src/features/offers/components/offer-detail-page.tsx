@@ -38,6 +38,8 @@ import {
   IconX,
   type Icon as TablerIcon,
   IconFileSpreadsheet,
+  IconClipboardCheck,
+  IconUsersGroup,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
@@ -60,6 +62,8 @@ import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { ScheduleInterviewDialog } from "#/features/interviews/components/schedule-interview-dialog";
+import { TestChip, TestDialog } from "#/features/applications/components/test-dialog";
+import { ReferencesChip, ReferencesDialog } from "#/features/applications/components/references-dialog";
 import { CandidateInsight, detailsLabel } from "./candidate-insight";
 import { PointsChip } from "./points-chip";
 import { rulesBars } from "../rules-score";
@@ -118,6 +122,9 @@ import { BulkMessageDialog } from "#/features/messages/components/bulk-message-d
 import { OfferBoard } from "./offer-board";
 import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
+import { AudioAnswer } from "./audio-answer";
+import { HiringManagerCard, OfferApprovalBanner } from "./offer-approval";
+import { getOfferApproval, offerApprovalKey } from "#/lib/api/offer-approval-controller";
 import { OfferDescriptionCard } from "./offer-description-card";
 import { linkedinOffer } from "../linkedin-post";
 import { PublishedShareCard } from "./published-share-card";
@@ -126,12 +133,15 @@ import { Checkbox } from "#/components/ui/checkbox";
 import { AnalysingChip, CRITERIA, CvBlockedNote, ScoreRing, VerdictChip } from "#/features/cv-screening/components/cv-bits";
 import { isAnalysing } from "#/features/applications/analysing";
 import { scheduledIso } from "./offer-form";
+import { OfferTestSheet } from "#/features/offers/components/offer-test-card";
+import { getOfferTest, offerTestKey } from "#/lib/api/practical-test-controller";
 import { canHire } from "#/features/team/member-access";
 import { useMember } from "#/features/team/use-member";
 import { TeamOpinionButton } from "#/features/team/components/team-opinion";
 import { getOfferOpinions, offerOpinionsKey, type Verdict } from "#/lib/api/candidate-notes-controller";
 import { useWhyNot } from "#/lib/use-why-not";
 import { pollEvery } from "#/features/layout/socket-status";
+import { filledCount, filledShare, isFull } from "#/features/offers/positions";
 
 /**
  * One offer: where it stands (applications, positions filled, time left), its
@@ -143,19 +153,22 @@ import { pollEvery } from "#/features/layout/socket-status";
 export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const t = useTranslations("offers.detail");
+  const tTest = useTranslations("offers.test");
   const friendlyError = useFriendlyError();
   const queryClient = useQueryClient();
   const offer = useQuery({ queryKey: [...offersKey, id], queryFn: () => getOffer(id) });
+  // Its approval (« En attente de validation ») and its « Responsable du recrutement ».
+  const approval = useQuery({ queryKey: offerApprovalKey(id), queryFn: () => getOfferApproval(id), retry: false });
   const { data: business } = useQuery({ queryKey: myBusinessKey, queryFn: getMyBusiness });
   const { data: subscription } = useQuery({ queryKey: mySubscriptionKey, queryFn: getMySubscription });
   // An Évaluateur reads the offer; changing it is for those who hire.
   const hire = canHire(useMember().role);
   // Just published (new-offer-page): the moment to share it.
-  const [published, setPublished] = useQueryState("publiee");
+  const [published, setPublished] = useQueryState("published");
   // « Tableau » on the candidates: the page goes one column wide. The same
   // state as ApplicantsCard's (nuqs), so both change in the same render.
-  const [view] = useQueryState("vue", VIEW);
-  const board = view === "tableau";
+  const [view] = useQueryState("view", VIEW);
+  const board = view === "board";
   const noOfferLeft = !!subscription && offersFull(subscription.entitlements);
   const needsDate = !offer.data || isDatedMission(offer.data.employmentType);
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -181,6 +194,9 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [confirmClose, setConfirmClose] = useState(false);
   // « Importer des CV »: from the computer (a dialog), or from the mailbox (its mail sheet).
   const [importing, setImporting] = useState(false);
+  // « Test pratique »: the offer's test in a sheet, from the « ⋯ » menu.
+  const [testOpen, setTestOpen] = useState(false);
+  const offerTest = useQuery({ queryKey: offerTestKey(id), queryFn: () => getOfferTest(id) });
   const mailImport = useMailImport(id);
   const cvRoom = useCvRoom();
   const [newDate, setNewDate] = useState("");
@@ -221,7 +237,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
       queryClient.removeQueries({ queryKey: [...offersKey, id] });
       void refresh();
       toast.success(t("deleted"));
-      router.push("/espace/offres");
+      router.push("/app/jobs");
     },
     onError: (err) => toast.error(friendlyError(err, t("deleteFailed"))),
   });
@@ -237,10 +253,12 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
             ? scheduledIso(newDate, "")
             : null,
       ),
-    onSuccess: async () => {
+    onSuccess: async (res) => {
       await refresh();
       setRepublishing(false);
-      toast.success(t("republished"));
+      // A Recruteur's offer may go back to waiting for approval (item 13).
+      const waiting = (res as { status?: string } | null)?.status === "PENDING_APPROVAL";
+      toast.success(t(waiting ? "republishedForApproval" : "republished"));
     },
     onError: (err) => toast.error(friendlyError(err, t("republishFailed"))),
   });
@@ -250,7 +268,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   return (
     <OfferLanguageProvider offer={o}>
     <div className="w-full space-y-6 pt-2">
-      <BackLink href="/espace/offres" label={t("back")} current={o?.title} />
+      <BackLink href="/app/jobs" label={t("back")} current={o?.title} />
 
       {offer.isLoading ? (
         <>
@@ -270,6 +288,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         <p className="rounded-3xl bg-card p-6 text-muted-foreground">{friendlyError(offer.error, t("notFound"))}</p>
       ) : (
         <>
+          {approval.data?.pending && <OfferApprovalBanner offerId={o.id} approval={approval.data} />}
+
           <OfferHeader
             offer={o}
             category={categories.data?.find((c) => c.id === o.categoryId)?.name}
@@ -280,9 +300,10 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                 {business?.publicSlug && business.verificationStatus === "VERIFIED" && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED") && (
                   <ShareOfferMenu slug={business.publicSlug} offer={linkedinOffer(o, business.name, categories.data?.find((c) => c.id === o.categoryId)?.name)} />
                 )}
-                {hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED") && (
+                {/* Waiting for approval, it can be put right before it goes online. */}
+                {hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED" || o.status === "PENDING_APPROVAL") && (
                   <Link
-                    href={`/espace/offres/${o.id}/modifier`}
+                    href={`/app/jobs/${o.id}/edit`}
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-medium text-sm text-white hover:bg-ink/90"
                   >
                     <IconPencil className="size-4" />
@@ -300,7 +321,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                   </button>
                 )}
                 {/* Expired, or closed by hand with posts still free: it can recruit again. */}
-                {hire && (o.status === "EXPIRED" || (o.status === "FILLED" && !!o.closedAt && o.acceptedCount < o.quantity)) && (
+                {hire && (o.status === "EXPIRED" || (o.status === "FILLED" && !!o.closedAt && !isFull(o.acceptedCount, o.quantity))) && (
                   <button
                     type="button"
                     onClick={() => setRepublishing(true)}
@@ -316,6 +337,18 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                   wide
                   className="bg-page hover:bg-page/70"
                   actions={[
+                    // « Test pratique »: read it, and edit it for those who hire.
+                    ...(hire || offerTest.data?.test
+                      ? [
+                          {
+                            key: "test",
+                            label: tTest("menu"),
+                            icon: IconClipboardCheck,
+                            onSelect: () => setTestOpen(true),
+                            hint: tTest("menuHint", { count: offerTest.data?.test?.questions.length ?? 0 }),
+                          },
+                        ]
+                      : []),
                     // « Exports RH »: Excel of every candidate; without the service, to the plans.
                     {
                       key: "export",
@@ -324,7 +357,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                       hint: subscription?.entitlements.hrExports ? t("exportHint") : t("higherPlans"),
                       onSelect: () => {
                         if (!subscription?.entitlements.hrExports) {
-                          router.push("/espace/abonnement");
+                          router.push("/app/subscription");
                           return;
                         }
                         downloadFile(
@@ -363,7 +396,8 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
             }
           />
 
-          {published && (
+          {/* Waiting for approval, nothing to share yet: the banner above says so. */}
+          {published && o.status !== "PENDING_APPROVAL" && (
             <PublishedShareCard
               slug={business?.publicSlug ?? null}
               offer={linkedinOffer(o, business?.name, categories.data?.find((c) => c.id === o.categoryId)?.name)}
@@ -402,6 +436,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
               )}
             >
               <DetailsCard offer={o} category={categories.data?.find((c) => c.id === o.categoryId)?.name} />
+              {approval.data && <HiringManagerCard offerId={o.id} approval={approval.data} />}
               <QuestionsCard offer={o} />
               <OfferDescriptionCard description={o.description} note={o.note} />
             </div>
@@ -421,6 +456,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
         onConfirm={() => remove.mutate()}
       />
 
+      {o && <OfferTestSheet open={testOpen} onOpenChange={setTestOpen} offerId={o.id} jobTitle={o.title} canEdit={hire} />}
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
       {mailImport.sheet}
 
@@ -503,7 +539,8 @@ function OfferHeader({
   // `acceptedCount` counts ACCEPTED only; a hire that has started or ended still fills its seat.
   const hired =
     list.filter((a) => applicationStage(a.status) === "hired").length + outsiders.filter((a) => a.status === "RETAINED").length;
-  const filled = Math.min(Math.max(o.acceptedCount, hired), o.quantity);
+  const filled = filledCount(Math.max(o.acceptedCount, hired), o.quantity);
+  const share = filledShare(filled, o.quantity);
   const left = o.scheduledAt ? daysUntil(o.scheduledAt) : null;
   const open = o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED";
   const closing = closingTile(o, left, tLabels, locale);
@@ -534,10 +571,16 @@ function OfferHeader({
           value={applicants ? String(toReview) : "—"}
           hint={toReview > 0 ? t("waitingReply") : t("noneWaiting")}
         />
-        <Tile icon={IconUserCheck} label={t("filled")} value={`${filled}/${o.quantity}`}>
-          <div className="h-1.5 overflow-hidden rounded-full bg-card">
-            <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${(filled / o.quantity) * 100}%` }} />
-          </div>
+        <Tile
+          icon={IconUserCheck}
+          label={t("filled")}
+          value={o.quantity == null ? t("retained", { count: filled }) : `${filled}/${o.quantity}`}
+        >
+          {share !== null && (
+            <div className="h-1.5 overflow-hidden rounded-full bg-card">
+              <div className="h-full rounded-full bg-whatsapp-dark" style={{ width: `${share}%` }} />
+            </div>
+          )}
         </Tile>
         <Tile
           icon={IconCalendarEvent}
@@ -574,8 +617,8 @@ function Tile({
   );
 }
 
-/** `?vue=`: the candidates as a list or a board; the page and the card share it. */
-const VIEW = parseAsStringLiteral(["liste", "tableau"] as const).withDefault("liste");
+/** `?view=`: the candidates as a list or a board; the page and the card share it. */
+const VIEW = parseAsStringLiteral(["list", "board"] as const).withDefault("list");
 
 const TABS: { key: "all" | ApplicationStage }[] = [
   { key: "all" },
@@ -612,11 +655,11 @@ function ApplicantsCard({
 }: Readonly<{ offer: Offer; applicants?: OfferApplicant[]; outsiders: ExternalApplication[]; loading: boolean }>) {
   const t = useTranslations("offers.applicants");
   const whyNot = useWhyNot();
-  // The tab lives in the URL (?onglet=), so a reload or a shared link keeps it.
-  const [tab, setTab] = useQueryState("onglet", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
+  // The tab lives in the URL (?tab=), so a reload or a shared link keeps it.
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TABS.map((x) => x.key)).withDefault("all"));
   // The list, or the board (one column per step); in the URL too.
-  const [view, setView] = useQueryState("vue", VIEW);
-  const switchView = (next: "liste" | "tableau") => {
+  const [view, setView] = useQueryState("view", VIEW);
+  const switchView = (next: "list" | "board") => {
     if (next !== view) void setView(next);
   };
   const list = applicants ?? [];
@@ -627,7 +670,7 @@ function ApplicantsCard({
         outsiders.filter((a) => externalStage(a) === k).length;
   // Opened from a notification on one candidature: show every stage, and
   // bring that candidate into view once the lists are in.
-  const focusId = useSearchParams().get("candidature");
+  const focusId = useSearchParams().get("application");
   const loaded = !loading;
   useEffect(() => {
     if (!focusId || !loaded) return;
@@ -650,13 +693,15 @@ function ApplicantsCard({
   const scores = new Map((assessed.data?.assessments ?? []).map((x) => [x.applicationId, x]));
   // The Score Rabotka: from the profile, no AI, there from the start.
   const rules = new Map((assessed.data?.rules ?? []).map((x) => [x.applicationId, x]));
+  // The backend's one score per card: the CV analysis (mixed with the test once graded), else the Score Rabotka.
+  const cards = new Map((assessed.data?.cards ?? []).map((x) => [x.applicationId, x]));
   const pending = assessed.data?.pending ?? 0;
   const waiting = list.filter((a) => a.status === "PENDING" || a.status === "VIEWED");
   const waitingOutsiders = outsiders.filter((a) => a.status === "PENDING");
   const stillWaiting = waiting.length + waitingOutsiders.length;
   const hiredCount =
     list.filter((a) => applicationStage(a.status) === "hired").length + outsiders.filter((a) => a.status === "RETAINED").length;
-  const filled = o.status === "FILLED" || hiredCount >= o.quantity;
+  const filled = o.status === "FILLED" || isFull(hiredCount, o.quantity);
 
   // Every candidate in one list, wherever they applied from, ranked by score.
   const all: Entry[] = [
@@ -666,7 +711,7 @@ function ApplicantsCard({
         key: `r:${a.applicationId}`,
         a,
         // Its CV analysis once in: the same measure as a careers-page CV.
-        score: cvScore(a.analysis) ?? rules.get(a.applicationId)?.score ?? scores.get(a.applicationId)?.score ?? null,
+        score: rabotkaScore(a, cards.get(a.applicationId), rules.get(a.applicationId), scores.get(a.applicationId)),
         missing: (cvScore(a.analysis) !== null ? a.analysis : scores.get(a.applicationId))?.scoring?.missing,
         analysis: a.analysis ?? null,
         refusable: a.status === "PENDING" || a.status === "VIEWED",
@@ -678,8 +723,9 @@ function ApplicantsCard({
         kind: "careers",
         key: `e:${a.id}`,
         a,
-        // Its CV analysis once in; until then, its answers' points.
-        score: a.analysis?.status === "SCORED" ? a.analysis.score : (a.answersScore ?? null),
+        // The backend's one score: its CV analysis (mixed with the test once
+        // graded); until then, its Score Rabotka (answers and test).
+        score: a.score !== undefined ? a.score : a.analysis?.status === "SCORED" ? a.analysis.score : (a.rulesScore ?? a.answersScore ?? null),
         missing: a.analysis?.scoring?.missing,
         analysis: a.analysis,
         refusable: a.status === "PENDING",
@@ -764,8 +810,8 @@ function ApplicantsCard({
           <div role="tablist" aria-label={t("display")} className="flex shrink-0 gap-1 rounded-full bg-page p-1">
             {(
               [
-                { key: "liste", label: t("list"), icon: IconList },
-                { key: "tableau", label: t("board"), icon: IconLayoutKanban },
+                { key: "list", label: t("list"), icon: IconList },
+                { key: "board", label: t("board"), icon: IconLayoutKanban },
               ] as const
             ).map((v) => (
               <button
@@ -799,7 +845,7 @@ function ApplicantsCard({
             {open ? t("noneOpen") : t("noneClosed")}
           </p>
         </div>
-      ) : view === "tableau" ? (
+      ) : view === "board" ? (
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-[0.99] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
         <OfferBoard
           offerId={o.id}
@@ -815,6 +861,7 @@ function ApplicantsCard({
               applicant={a}
               rank={0}
               assessment={scores.get(a.applicationId)}
+              card={cards.get(a.applicationId)}
               rules={rules.get(a.applicationId)}
               waiting={pending > 0}
               asked={asked}
@@ -1014,6 +1061,7 @@ function ApplicantsCard({
                     applicant={e.a}
                     rank={i + 1}
                     assessment={scores.get(e.a.applicationId)}
+                    card={cards.get(e.a.applicationId)}
                     rules={rules.get(e.a.applicationId)}
                     waiting={pending > 0}
                     asked={asked}
@@ -1047,6 +1095,20 @@ const APPLICANT_CRITERIA = ["trade", "experience", "location", "reliability"] as
 /** « Lieu » reads « Proximité » on an applicant's score. */
 const APPLICANT_CRITERION_KEY = { trade: "trade", experience: "experience", location: "proximity", reliability: "reliability" } as const;
 
+/** Where a Rabotka applicant's application still takes a « Test pratique » or references. */
+const ASK_OPEN = ["PENDING", "VIEWED", "WAITING_PAYMENT", "ACCEPTED"];
+
+type CardScore = NonNullable<Awaited<ReturnType<typeof getOfferAssessments>>["cards"]>[number];
+
+/**
+ * A Rabotka applicant's score: the backend's for the card (the CV analysis
+ * mixed with the test once graded); from an older backend, as before.
+ */
+function rabotkaScore(a: OfferApplicant, card?: CardScore, rules?: RulesScore, assessment?: ApplicantAssessment): number | null {
+  if (card) return card.score;
+  return cvScore(a.analysis) ?? rules?.score ?? assessment?.score ?? null;
+}
+
 /** One applicant: rank, score and verdict as in CV analysis, and why on demand. */
 function ApplicantRow({
   offerId,
@@ -1054,6 +1116,7 @@ function ApplicantRow({
   applicant: a,
   rank,
   assessment,
+  card,
   rules,
   waiting,
   asked,
@@ -1069,6 +1132,8 @@ function ApplicantRow({
   applicant: OfferApplicant;
   rank: number;
   assessment?: ApplicantAssessment;
+  /** The backend's score for this card: the CV analysis (with the test), else the Score Rabotka. */
+  card?: CardScore;
   /** Its Score Rabotka: the score shown until a CV analysis speaks for it. */
   rules?: RulesScore;
   waiting: boolean;
@@ -1093,10 +1158,13 @@ function ApplicantRow({
   const locale = useLocale() as Locale;
   const name = `${a.worker.firstName} ${a.worker.lastName}`.trim();
   // What « ⋯ » opens: the CVs, the team's opinions; « Message » goes straight there.
-  const [panel, setPanel] = useState<"own-cv" | "rabotka-cv" | "opinion" | "interview" | "delete-cv" | null>(null);
+  const [panel, setPanel] = useState<"own-cv" | "rabotka-cv" | "opinion" | "interview" | "delete-cv" | "test" | "references" | null>(null);
   const chat = useApplicationChat(a);
   const hire = canHire(useMember().role);
   const shortlist = useConfirmedShortlist(offerId);
+  const canTest = hire && (ASK_OPEN.includes(a.status) || (!!a.test && a.test.status !== "CANCELLED"));
+  // « Demander des références »: same people, or references asked before (to read them).
+  const canReference = hire && (ASK_OPEN.includes(a.status) || !!a.references);
   const more: MoreAction[] = [
     ...(a.cv?.kind === "UPLOADED"
       ? [
@@ -1137,6 +1205,27 @@ function ApplicantRow({
               },
         ]
       : []),
+    // « Test pratique »: told in the app and on WhatsApp; or one sent before, to read it.
+    ...(canTest
+      ? [
+          {
+            key: "test",
+            label: a.test && a.test.status !== "CANCELLED" ? tc("test.view") : tc("test.action"),
+            icon: IconClipboardCheck,
+            onSelect: () => setPanel("test"),
+          },
+        ]
+      : []),
+    ...(canReference
+      ? [
+          {
+            key: "references",
+            label: a.references ? tc("references.view") : tc("references.action"),
+            icon: IconUsersGroup,
+            onSelect: () => setPanel("references"),
+          },
+        ]
+      : []),
     // Invited by e-mail and in the app, as from « Candidatures ».
     ...(hire && recruiting && applicationStage(a.status) !== "closed"
       ? [{ key: "interview", label: tc("schedule"), icon: IconCalendarPlus, onSelect: () => setPanel("interview") }]
@@ -1159,7 +1248,7 @@ function ApplicantRow({
   // The CV analysis, once in, speaks for the candidate as it does for a
   // careers-page CV; the profile score only until then.
   const analysed = cvScore(a.analysis) !== null ? (a.analysis as CvAnalysis) : null;
-  const score = analysed ? analysed.score : (rules?.score ?? assessment?.score ?? null);
+  const score = rabotkaScore(a, card, rules, assessment);
   const insight = analysed
     ? {
         summary: analysed.summary,
@@ -1225,7 +1314,7 @@ function ApplicantRow({
             {waiting ? <Loader className="size-4 animate-spin" /> : "–"}
           </span>
         )}
-        <Link href={`/espace/candidats/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
+        <Link href={`/app/candidates/${a.worker.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <Avatar className="size-10 shrink-0 rounded-xl">
             {a.worker.avatarUrl && <AvatarImage src={a.worker.avatarUrl} alt="" className="object-cover" />}
             <AvatarFallback className="rounded-xl bg-card font-medium">{getInitials(name)}</AvatarFallback>
@@ -1235,6 +1324,16 @@ function ApplicantRow({
               <span className="truncate font-medium group-hover:underline">{name}</span>
               <LinkedinBadge url={a.worker.linkedinUrl} name={name} />
               {score !== null && <VerdictChip score={score} />}
+              {card?.kind === "CV_TEST" && (
+                <span
+                  title={analysed && a.test?.score != null ? tc("cvTestHint", { cv: analysed.score ?? 0, test: a.test.score }) : undefined}
+                  className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs"
+                >
+                  {tc("cvTestScore")}
+                </span>
+              )}
+              {a.test && <TestChip badge={a.test} />}
+              {a.references && <ReferencesChip summary={a.references} />}
               {a.cvRemoved && (
                 <span className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs">
                   {tc("cvRemoved")}
@@ -1305,6 +1404,28 @@ function ApplicantRow({
         open={panel === "delete-cv"}
         onOpenChange={(o) => setPanel(o ? "delete-cv" : null)}
       />
+      {canTest && (
+        <TestDialog
+          open={panel === "test"}
+          onOpenChange={(o) => setPanel(o ? "test" : null)}
+          applicationId={a.applicationId}
+          offerId={offerId}
+          name={name}
+          jobTitle={jobTitle}
+          kind="rabotka"
+        />
+      )}
+      {canReference && (
+        <ReferencesDialog
+          open={panel === "references"}
+          onOpenChange={(o) => setPanel(o ? "references" : null)}
+          applicationId={a.applicationId}
+          name={name}
+          jobTitle={jobTitle}
+          kind="rabotka"
+          offerId={offerId}
+        />
+      )}
       {panel === "interview" && (
         <ScheduleInterviewDialog
           open
@@ -1453,7 +1574,13 @@ function Answers({ answers }: Readonly<{ answers: NonNullable<OfferApplicant["an
                 <PointsChip points={x.points} max={x.maxPoints} />
               </dt>
               <dd className="font-medium">
-                {x.fileId ? <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} /> : <DescriptionText text={x.value} />}
+                {x.fileId && x.kind === "VOICE" ? (
+                  <AudioAnswer fileId={x.fileId} />
+                ) : x.fileId ? (
+                  <AnswerFileLink fileId={x.fileId} name={x.value} label={x.label} />
+                ) : (
+                  <DescriptionText text={x.value} />
+                )}
               </dd>
             </div>
           </div>
@@ -1601,7 +1728,7 @@ function SuggestedCard({
         <div className="flex items-center gap-2">
           <h2 className="font-semibold text-xl">{t("suggested")}</h2>
         </div>
-        <Link href={`/espace/recherche?${more}`} className="font-medium text-sm text-whatsapp-dark hover:underline">
+        <Link href={`/app/search?${more}`} className="font-medium text-sm text-whatsapp-dark hover:underline">
           {t("moreProfiles")}
         </Link>
       </div>
@@ -1635,7 +1762,7 @@ function DetailsCard({ offer: o, category }: Readonly<{ offer: Offer; category?:
         ]
       : []),
     { icon: IconMapPin, label: t("place"), value: place || t("notSet"), hint: o.isRemote ? undefined : (o.address ?? undefined) },
-    { icon: IconUsers, label: t("positions"), value: t("people", { count: o.quantity }) },
+    { icon: IconUsers, label: t("positions"), value: o.quantity == null ? t("notSet") : t("people", { count: o.quantity }) },
     {
       icon: IconCash,
       label: t("pay"),

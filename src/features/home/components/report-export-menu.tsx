@@ -49,7 +49,7 @@ export function ReportExportMenu({ days, onOpenPdf }: Readonly<{ days: StatsPeri
 
   function hrExport(path: string, name: string) {
     if (!hrExports) {
-      router.push("/espace/abonnement");
+      router.push("/app/subscription");
       return;
     }
     void fetchFile(`${appConfig.apiUrl}/business/me/exports/${path}`, name);
