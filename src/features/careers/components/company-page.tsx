@@ -134,7 +134,7 @@ export function CompanyPage({
               <ul className="space-y-3">
                 {page.offers.map((o) => (
                   <li key={o.reference}>
-                    <OfferRow offer={o} company={page.company} href={`/careers/${slug}/${o.reference}`} />
+                    <OfferRow offer={o} href={`/careers/${slug}/${o.reference}`} />
                   </li>
                 ))}
               </ul>
