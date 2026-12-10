@@ -114,8 +114,10 @@ function DesktopMenu({ label, links, wide }: Readonly<{ label: string; links: Na
 }
 
 /**
- * The Fonctionnalités mega-menu, read as the pipeline: four stages of a hire,
- * two tools each; a bar to the overview; and a featured card for the demo.
+ * The Fonctionnalités mega-menu, read as the pipeline: four stages of a hire
+ * side by side, two or three tools each; a bar to the overview; and a
+ * featured card for the demo. One column per stage keeps it short: stacked
+ * two by two, three tools a stage made it taller than the screen.
  */
 function SolutionsPanel() {
   const t = useTranslations("site.header");
@@ -125,33 +127,32 @@ function SolutionsPanel() {
       align="start"
       sideOffset={10}
       onCloseAutoFocus={(e) => e.preventDefault()}
-      className="grid w-[60rem] max-w-[calc(100vw-2rem)] grid-cols-[1fr_16rem] gap-3 rounded-[1.75rem] border-0 bg-card p-3 shadow-soft"
+      className="grid w-[68rem] max-w-[calc(100vw-2rem)] grid-cols-[1fr_14rem] gap-3 rounded-[1.75rem] border-0 bg-card p-3 shadow-soft"
     >
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 p-2">
+        <div className="grid grid-cols-4 gap-x-2 p-1.5">
           {GROUPS.map((group) => (
-            <div key={group.step} className="space-y-1.5">
-              <p className="flex items-center gap-2 px-2.5 pb-1">
-                <span className="flex h-5 min-w-7 items-center justify-center rounded-full bg-brand-lime px-1.5 font-semibold text-[10px] text-brand-lime-foreground tabular-nums">
-                  {group.number}
-                </span>
-                <span className="font-semibold text-xs uppercase tracking-wide">{group.step}</span>
-                <span className="truncate text-muted-foreground text-xs">· {group.text}</span>
-              </p>
+            <div key={group.step} className="min-w-0 space-y-1">
+              <div className="space-y-0.5 px-2 pb-1.5">
+                <p className="flex items-center gap-1.5">
+                  <span className="flex h-5 min-w-7 items-center justify-center rounded-full bg-brand-lime px-1.5 font-semibold text-[10px] text-brand-lime-foreground tabular-nums">
+                    {group.number}
+                  </span>
+                  <span className="truncate font-semibold text-xs uppercase tracking-wide">{group.step}</span>
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground">{group.text}</p>
+              </div>
               {group.features.map((f) => (
                 <DropdownMenuItem
                   key={f.id}
                   asChild
-                  className="group cursor-pointer items-center gap-3.5 rounded-2xl p-2.5 focus:bg-page"
+                  className="group cursor-pointer items-start gap-2.5 rounded-xl p-2 focus:bg-page"
                 >
-                  <Link href={f.href}>
-                    <IconTile icon={f.icon} />
+                  <Link href={f.href} title={f.description}>
+                    <IconTile icon={f.icon} size="sm" />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1 font-medium text-sm">
-                        {f.label}
-                        <IconArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-focus:translate-x-0 group-focus:opacity-100" />
-                      </span>
-                      <span className="block text-muted-foreground text-xs leading-snug">{f.description}</span>
+                      <span className="block font-medium text-[13px] leading-snug">{f.label}</span>
+                      <span className="line-clamp-2 text-[11px] text-muted-foreground leading-snug">{f.description}</span>
                     </span>
                   </Link>
                 </DropdownMenuItem>

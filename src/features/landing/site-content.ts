@@ -48,6 +48,7 @@ type FeaturePageKey = Exclude<MockupKey, "pipeline">;
 /** The photos beside each feature page's steps, in order. */
 const STEP_PHOTOS: Partial<Record<FeaturePageKey, string[]>> = {
   interviews: ["/media/interview-visio-grid.jpg", "/media/interview-visio.jpg", "/media/interview-team-review.jpg"],
+  evaluation: ["/media/compliance-officer.jpg", "/media/manager-office.jpg", "/media/candidates-panel.jpg"],
 };
 
 /** One page per feature, keyed like features(). */

@@ -4,6 +4,10 @@ import {
   IconBriefcase,
   IconCalendarEvent,
   IconCheck,
+  IconClipboardCheck,
+  IconFileCertificate,
+  IconShieldCheck,
+  IconUsersGroup,
   IconFileText,
   IconMapPin,
   IconMessage,
@@ -499,6 +503,138 @@ function ProfilesMockup() {
   );
 }
 
+/** « Évaluation des candidats »: the test, the references and the scorecard on one card. */
+function EvaluationMockup() {
+  const m = useMockupCopy().evaluation;
+  const marks = [5, 4, 4];
+  return (
+    <div className="relative pb-8 md:pr-12">
+      <MockupFrame label={m.label} title={m.title}>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-3 rounded-2xl bg-page p-3">
+            <ScoreRing score={84} size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-sm">Clarisse Kouassi</p>
+              <p className="truncate text-muted-foreground text-xs">{m.candidate}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1 rounded-2xl bg-page p-3">
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <IconClipboardCheck className="size-3.5" />
+                {m.test}
+              </p>
+              <p className="font-semibold text-xl tabular-nums">82/100</p>
+            </div>
+            <div className="space-y-1 rounded-2xl bg-page p-3">
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <IconUsersGroup className="size-3.5" />
+                {m.references}
+              </p>
+              <p className="font-semibold text-sm">{m.referencesValue}</p>
+            </div>
+          </div>
+          <div className="space-y-2 rounded-2xl bg-page p-3">
+            <p className="font-medium text-xs">{m.scorecard}</p>
+            {m.criteria.map((c, i) => (
+              <div key={c} className="flex items-center justify-between gap-3 text-[11px]">
+                <span className="text-muted-foreground">{c}</span>
+                <span className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <span key={n} className={cn("size-2.5 rounded-full", n <= marks[i] ? "bg-whatsapp-dark" : "bg-card")} />
+                  ))}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </MockupFrame>
+      <FloatCard className="right-0 bottom-0 hidden md:block">
+        <p className="text-[11px] text-muted-foreground">{m.average}</p>
+        <p className="font-semibold text-lg tabular-nums">4,3/5</p>
+      </FloatCard>
+    </div>
+  );
+}
+
+/** « S'entraîner à l'entretien »: a question being answered, and the bilan after. */
+function PreparationMockup() {
+  const m = useMockupCopy().preparation;
+  return (
+    <div className="relative pb-10 md:pr-16">
+      <MockupFrame label={m.label} title={m.title}>
+        <div className="flex flex-col items-center gap-4 py-3 text-center">
+          <p className="text-muted-foreground text-xs">{m.counter}</p>
+          <span className="size-24 rounded-full bg-[radial-gradient(circle_at_35%_30%,#d9fbc4,#7fd08a_55%,#3fa463)] shadow-soft" />
+          <p className="font-semibold text-sm">{m.listening}</p>
+          <p className="max-w-xs text-muted-foreground text-xs leading-relaxed">{m.question}</p>
+        </div>
+      </MockupFrame>
+      <FloatCard className="right-0 -bottom-1 left-6 space-y-2 sm:left-auto sm:w-60">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold text-sm">{m.bilan}</span>
+          <ScoreRing score={74} size={34} />
+        </div>
+        <div className="space-y-1 text-[11px]">
+          <p>
+            <span className="font-medium">{m.works}</span> <span className="text-muted-foreground">{m.worksText}</span>
+          </p>
+          <p>
+            <span className="font-medium">{m.improve}</span> <span className="text-muted-foreground">{m.improveText}</span>
+          </p>
+        </div>
+      </FloatCard>
+    </div>
+  );
+}
+
+/** « Recrutement en confiance »: an identity verified, a job offer accepted. */
+function ConfianceMockup() {
+  const m = useMockupCopy().confiance;
+  return (
+    <div className="relative pb-8">
+      <MockupFrame label={m.label} title={m.title}>
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-3 rounded-2xl bg-page p-3">
+            <Initials name="Fortuné Mabiala" className="size-10 bg-card" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-sm">Fortuné Mabiala</p>
+              <p className="truncate text-muted-foreground text-xs">{m.candidate}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-page p-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-chip-green text-chip-green-foreground">
+              <IconShieldCheck className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-medium text-sm">{m.identity}</p>
+              <p className="truncate text-muted-foreground text-xs">{m.identityHint}</p>
+            </div>
+          </div>
+          <div className="space-y-2 rounded-2xl bg-page p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 font-medium text-sm">
+                <IconFileCertificate className="size-4" />
+                {m.offer}
+              </p>
+              <span className="rounded-full bg-chip-green px-2 py-0.5 font-medium text-[11px] text-chip-green-foreground">{m.offerStatus}</span>
+            </div>
+            {m.offerDetails.map((d) => (
+              <p key={d} className="text-muted-foreground text-xs">
+                {d}
+              </p>
+            ))}
+          </div>
+        </div>
+      </MockupFrame>
+      <FloatCard className="right-4 -bottom-1 left-4 flex items-center gap-2 bg-ink text-white sm:left-auto">
+        <IconCheck className="size-4" />
+        <span className="text-xs">{m.retained}</span>
+      </FloatCard>
+    </div>
+  );
+}
+
 const MOCKUPS: Record<MockupKey, () => React.ReactNode> = {
   cv: CvMockup,
   offer: OfferMockup,
@@ -508,6 +644,9 @@ const MOCKUPS: Record<MockupKey, () => React.ReactNode> = {
   tracking: TrackingMockup,
   profiles: ProfilesMockup,
   team: TeamMockup,
+  evaluation: EvaluationMockup,
+  preparation: PreparationMockup,
+  confiance: ConfianceMockup,
   pipeline: PipelineMockup,
 };
 
