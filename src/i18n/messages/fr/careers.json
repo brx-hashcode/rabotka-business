@@ -335,23 +335,8 @@
     "openOffers": "{count, plural, =0 {Aucune offre ouverte pour le moment.} one {# offre ouverte} other {# offres ouvertes}}",
     "alert": "Recevoir les nouvelles offres",
     "notFound": "Cette page n'est plus disponible.",
-    "search": "Rechercher un poste",
-    "filters": "Filtrer les offres",
-    "allContracts": "Tous les contrats",
-    "allPlaces": "Tous les lieux",
-    "noMatch": "Aucune offre ne correspond à votre recherche.",
-    "clear": "Effacer les filtres",
-    "showAll": "{count, plural, other {Voir les # offres}}",
     "new": "Nouveau",
     "closing": "{days, plural, =0 {Dernier jour pour postuler} =1 {Dernier jour pour postuler} other {Clôture dans # jours}}",
-    "posts": "{count, plural, other {# postes}}",
-    "published": "Publiée {ago}",
-    "open": "Voir l'offre",
-    "apply": "Postuler",
-    "viewOffer": "Ouvrir la page de l'offre",
-    "back": "Retour aux offres",
-    "newTab": "(nouvel onglet)",
-    "until": "Candidatures jusqu'au {date}",
-    "clearSearch": "Effacer la recherche"
+    "posts": "{count, plural, other {# postes}}"
   }
 }
