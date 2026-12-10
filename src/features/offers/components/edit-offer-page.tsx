@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { useRouter } from "next/navigation";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { getOffer, offersKey, updateOffer, type Offer } from "#/lib/api/offer-controller";
+import { coverPick, saveOfferCover, type CoverPick } from "../offer-cover";
 import { OfferForm, offerFormValues, scheduledIso, toOfferInput, type OfferFormValues } from "./offer-form";
 
 /**
@@ -22,10 +24,22 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslations("offers.edit");
   const tDetail = useTranslations("offers.detail");
   const friendlyError = useFriendlyError();
+  const tCover = useTranslations("offers.form.cover");
   const { data: offer, isLoading, error } = useQuery({ queryKey: [...offersKey, id], queryFn: () => getOffer(id) });
+  // « Photo de l'offre »: what it has until another is picked or it is removed.
+  const [picked, setPicked] = useState<CoverPick | null>(null);
+  const cover = picked ?? coverPick(offer?.coverUrl ?? null);
   const save = useMutation({
-    mutationFn: ({ v, country }: { v: OfferFormValues; country: string | undefined }) =>
-      updateOffer(id, toOfferInput(v, country)),
+    mutationFn: async ({ v, country }: { v: OfferFormValues; country: string | undefined }) => {
+      await updateOffer(id, toOfferInput(v, country));
+      // The offer is saved either way: a photo that fails is said, not lost silently.
+      try {
+        const coverUrl = await saveOfferCover(id, offer?.coverUrl ?? null, cover);
+        if (coverUrl !== undefined) queryClient.setQueryData<Offer>([...offersKey, id], (o) => o && { ...o, coverUrl });
+      } catch (err) {
+        toast.error(friendlyError(err, tCover("failed")));
+      }
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: offersKey });
       toast.success(t("saved"));
@@ -49,6 +63,7 @@ export function EditOfferPage({ id }: Readonly<{ id: string }>) {
           submitLabel={t("submit")}
           pending={save.isPending}
           aside={<OfferFacts offer={offer} />}
+          cover={{ value: cover, onChange: setPicked }}
           onCancel={() => router.push(`/app/jobs/${id}`)}
           onSubmit={(v, country) => save.mutate({ v, country })}
         />
