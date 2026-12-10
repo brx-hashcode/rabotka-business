@@ -850,6 +850,16 @@
       "range": "For this trade {where}, jobs posted on Rabotka pay between {low} and {high} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
       "about": "For this trade {where}, jobs posted on Rabotka pay about {amount} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
       "median": "Median: {amount} {per}."
+    },
+    "cover": {
+      "title": "Job photo",
+      "hint": "On the job's card, on your careers page and on your website. Without one, your careers page cover.",
+      "add": "Add a photo",
+      "change": "Change",
+      "remove": "Remove the job photo",
+      "format": "Wide format · JPG, PNG or WEBP · 8 MB at most",
+      "tooBig": "This photo is over 8 MB.",
+      "failed": "The job is saved, but its photo could not be. Try again from Edit."
     }
   },
   "ai": {

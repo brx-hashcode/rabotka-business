@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { IconBell, IconBriefcase, IconChevronRight, IconExternalLink } from "@tabler/icons-react";
+import { IconBell, IconBriefcase, IconExternalLink } from "@tabler/icons-react";
 
-import { EMPLOYMENT_LABEL } from "#/features/offers/offer-labels";
 import { getCareersCompany, type CareersCompany, type CareersOfferSummary } from "#/lib/api/careers-controller";
-import { CareersShell, offerPlace } from "./careers-shell";
+import { CareersShell } from "./careers-shell";
 import { CompanyHero, websiteHref } from "./company-hero";
 import { CompanyPageSkeleton } from "./company-page-skeleton";
 import { JobAlertDialog } from "./job-alert-dialog";
+import { OfferRow } from "./offer-row";
 import { PhotoBento } from "./photo-bento";
 
 /** A business and its open offers, for someone who is not on Rabotka. */
@@ -135,20 +134,7 @@ export function CompanyPage({
               <ul className="space-y-3">
                 {page.offers.map((o) => (
                   <li key={o.reference}>
-                    <Link
-                      href={`/careers/${slug}/${o.reference}`}
-                      className="flex items-center gap-3 rounded-3xl bg-card px-6 py-5 transition-colors hover:bg-card/70"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-[17px]">{o.title}</span>
-                        <span className="block truncate text-muted-foreground text-sm">
-                          {[offerPlace(o), EMPLOYMENT_LABEL[o.employmentType]].filter(Boolean).join(" · ")}
-                        </span>
-                      </span>
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-lime text-[#0f2414]">
-                        <IconChevronRight className="size-5" />
-                      </span>
-                    </Link>
+                    <OfferRow offer={o} company={page.company} href={`/careers/${slug}/${o.reference}`} />
                   </li>
                 ))}
               </ul>

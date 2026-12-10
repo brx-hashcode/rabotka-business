@@ -850,6 +850,16 @@
       "range": "Pour ce métier {where}, les offres publiées sur Rabotka paient entre {low} et {high} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
       "about": "Pour ce métier {where}, les offres publiées sur Rabotka paient environ {amount} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
       "median": "Médiane : {amount} {per}."
+    },
+    "cover": {
+      "title": "Photo de l'offre",
+      "hint": "Sur la carte de l'offre, sur votre page carrières et sur votre site. Sans photo, la couverture de votre page carrières.",
+      "add": "Ajouter une photo",
+      "change": "Changer",
+      "remove": "Retirer la photo de l'offre",
+      "format": "Format large · JPG, PNG ou WEBP · 8 Mo au plus",
+      "tooBig": "Cette photo dépasse 8 Mo.",
+      "failed": "L'offre est enregistrée, mais sa photo n'a pas pu l'être. Réessayez depuis « Modifier »."
     }
   },
   "ai": {

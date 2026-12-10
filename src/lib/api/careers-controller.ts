@@ -34,6 +34,21 @@ export type CareersOfferSummary = {
   countryName: string | null;
   /** Null: no number of posts set. */
   quantity: number | null;
+  /** A few lines of its text, for a card. Absent from an older backend. */
+  summary?: string | null;
+  /** Its own photo; null: the company's cover stands in. */
+  coverUrl?: string | null;
+  /** The pay, as the backend gives it; the app only formats it. */
+  amount?: number | null;
+  /** The currency `amount` is in (USD in the DRC, XAF/XOF in the CFA zone). */
+  currency?: string;
+  paymentFlow?: PaymentFlow | null;
+  /** Its métier; `icon` is an emoji. */
+  category?: { name: string; icon: string | null } | null;
+  /** Published within the last 7 days: « Nouveau ». */
+  isNew?: boolean;
+  /** Days left to apply, rounded up; null: no closing date. */
+  closesInDays?: number | null;
 };
 
 export type CareersQuestion = {
@@ -47,7 +62,6 @@ export type CareersQuestion = {
 export type CareersOffer = CareersOfferSummary & {
   description: string;
   amount: number | null;
-  /** The currency `amount` is in (USD in the DRC, XAF/XOF in the CFA zone). */
   currency: string;
   paymentFlow: PaymentFlow | null;
   categoryName: string | null;
