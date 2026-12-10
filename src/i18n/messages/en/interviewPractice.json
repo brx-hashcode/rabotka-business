@@ -64,8 +64,20 @@
     "beginHint": "The microphone opens and the question is read out loud.",
     "pause": "Pause",
     "resume": "Resume",
-    "replay": "Listen to the question again",
-    "restartAnswer": "Start my answer again",
+    "restart": "Start over: the question is read again, then you answer again",
+    "short": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "restart": "Start over",
+      "done": "Done",
+      "close": "Close"
+    },
+    "drop": {
+      "title": "Erase your answer?",
+      "text": "The question is read again, then your answer starts from scratch.",
+      "unsent": "Your answer could not be sent: it will be erased, the question read again, and you will answer again.",
+      "confirm": "Erase and start over"
+    },
     "done": "I'm done",
     "close": "Leave the session (you can resume it)"
   },

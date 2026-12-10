@@ -1,3 +1,5 @@
+import type { ReferenceSummary } from "./careers-controller";
+import type { TestBadge } from "./practical-test-controller";
 import { appConfig } from "#/config";
 import { BusinessBaseController } from "./base-controller";
 import type { CvCriterion, CvScoring } from "./types";
@@ -134,6 +136,10 @@ export type OfferApplicant = {
   cv?: { kind: "RABOTKA" } | { kind: "UPLOADED"; fileName: string; mimeType: string; available: boolean };
   /** « Supprimer le CV »: deleted by the business, the score stays. */
   cvRemoved?: boolean;
+  /** « Test pratique »: where it stands, its score once handed in; absent from an older backend. */
+  test?: TestBadge | null;
+  /** « Références »: asked, named, answered; null when never asked, absent from an older backend. */
+  references?: ReferenceSummary | null;
   /** The candidate added (or replaced) their CV since applying: it can be read again. */
   newerCv?: boolean;
   /**
@@ -280,6 +286,12 @@ class OfferController extends BusinessBaseController {
         answers: Array.isArray(a.answers) ? (a.answers as ApplicantAnswer[]) : [],
         cv: (a.cv as OfferApplicant["cv"]) ?? { kind: "RABOTKA" },
         analysis: (a.analysis as CvAnalysis | null) ?? null,
+        // Deleted by the team; a newer CV the candidate sent since applying.
+        cvRemoved: Boolean(a.cvRemoved),
+        newerCv: Boolean(a.newerCv),
+        // « Test pratique » and « Références »: their chips and dialogs.
+        test: (a.test as OfferApplicant["test"]) ?? null,
+        references: (a.references as OfferApplicant["references"]) ?? null,
         worker: {
           id: String(w.id ?? ""),
           firstName: String(w.first_name ?? ""),
@@ -471,6 +483,12 @@ class AssessmentController extends BusinessBaseController {
     pending: number;
     /** Every application's Score Rabotka; missing from an older API. */
     rules?: RulesScore[];
+    /**
+     * The score each card shows and the offer ranks by: the CV analysis
+     * (mixed with the « Test pratique » once graded), else the Score Rabotka.
+     * Missing from an older API.
+     */
+    cards?: { applicationId: string; score: number | null; kind: "CV_TEST" | "CV" | "RULES" | "ANSWERS" | null }[];
   }> {
     return this.get(`/business/me/offers/${encodeURIComponent(offerId)}/assessments`);
   }

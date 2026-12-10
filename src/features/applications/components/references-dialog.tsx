@@ -9,11 +9,13 @@ import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/components/ui/dialog";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import { offersKey } from "#/lib/api/offer-controller";
 import {
   askReferences,
   externalApplicationsKey,
   getReferences,
   referencesKey,
+  type ReferencesKind,
   type BusinessReference,
   type BusinessReferences,
   type ReferenceSummary,
@@ -38,9 +40,21 @@ export function ReferencesDialog({
   applicationId,
   name,
   jobTitle,
-}: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void; applicationId: string; name: string; jobTitle: string }>) {
+  kind = "careers",
+  offerId,
+}: Readonly<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  applicationId: string;
+  name: string;
+  jobTitle: string;
+  /** A careers-page candidate (told by e-mail), or a Rabotka applicant (in the app and on WhatsApp). */
+  kind?: ReferencesKind;
+  /** A Rabotka applicant's offer: its list is refreshed once asked. */
+  offerId?: string;
+}>) {
   const t = useTranslations("offers.candidate.references");
-  const card = useQuery({ queryKey: referencesKey(applicationId), queryFn: () => getReferences(applicationId), enabled: open });
+  const card = useQuery({ queryKey: referencesKey(applicationId), queryFn: () => getReferences(applicationId, kind), enabled: open });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -56,7 +70,7 @@ export function ReferencesDialog({
             {card.isError ? <p className="text-destructive text-sm">{t("loadFailed")}</p> : <Loader className="size-5 animate-spin text-muted-foreground" />}
           </div>
         ) : (
-          <Content applicationId={applicationId} card={card.data} name={name} onClose={() => onOpenChange(false)} />
+          <Content applicationId={applicationId} kind={kind} offerId={offerId} card={card.data} name={name} onClose={() => onOpenChange(false)} />
         )}
       </DialogContent>
     </Dialog>
@@ -65,10 +79,12 @@ export function ReferencesDialog({
 
 function Content({
   applicationId,
+  kind,
+  offerId,
   card,
   name,
   onClose,
-}: Readonly<{ applicationId: string; card: BusinessReferences; name: string; onClose: () => void }>) {
+}: Readonly<{ applicationId: string; kind: ReferencesKind; offerId?: string; card: BusinessReferences; name: string; onClose: () => void }>) {
   const t = useTranslations("offers.candidate.references");
   const whyNot = useWhyNot();
   const friendlyError = useFriendlyError();
@@ -77,10 +93,11 @@ function Content({
   // Before the first ask: the offer language's defaults, reworded at will.
   const [questions, setQuestions] = useState<string[]>(() => card.request?.questions ?? card.defaultQuestions);
   const ask = useMutation({
-    mutationFn: ({ n, questions }: { n: number; questions?: string[] }) => askReferences(applicationId, n, questions),
+    mutationFn: ({ n, questions }: { n: number; questions?: string[] }) => askReferences(applicationId, n, questions, kind),
     onSuccess: (next) => {
       queryClient.setQueryData(referencesKey(applicationId), next);
-      void queryClient.invalidateQueries({ queryKey: externalApplicationsKey });
+      // The card's chip: the careers-page list, or the offer's applicants.
+      void queryClient.invalidateQueries({ queryKey: kind === "careers" ? externalApplicationsKey : [...offersKey, offerId] });
       toast.success(t("asked", { name }));
     },
     onError: (err) => {
@@ -100,7 +117,7 @@ function Content({
           </p>
         ) : blocked ? null : (
           <>
-            <p className="text-muted-foreground text-sm leading-relaxed">{t("intro", { name })}</p>
+            <p className="text-muted-foreground text-sm leading-relaxed">{t(kind === "careers" ? "intro" : "introRabotka", { name })}</p>
             <div role="radiogroup" aria-label={t("howMany")} className="flex gap-2">
               {[1, 2, 3].map((n) => (
                 <button

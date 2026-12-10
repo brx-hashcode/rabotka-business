@@ -262,6 +262,12 @@ export type BusinessReferences = {
 
 export const referencesKey = (applicationId: string) => ["references", applicationId];
 
+/** Whose references: a careers-page candidate's, or a Rabotka applicant's. */
+export type ReferencesKind = "careers" | "rabotka";
+
+const referencesPath = (id: string, kind: ReferencesKind) =>
+  `/business/me/${kind === "careers" ? "external-applications" : "applications"}/${encodeURIComponent(id)}/references`;
+
 /** On the candidate's status page: who they named and whether it is done, never what was said. */
 export type CandidateReferences = {
   asked: number;
@@ -455,14 +461,15 @@ class CareersController extends BusinessBaseController {
     return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/offer-letter`, input);
   }
 
-  getReferences(id: string): Promise<BusinessReferences> {
-    return this.get(`/business/me/external-applications/${encodeURIComponent(id)}/references`);
+  /** `kind`: a careers-page candidate's (the default), or a Rabotka applicant's. */
+  getReferences(id: string, kind: ReferencesKind = "careers"): Promise<BusinessReferences> {
+    return this.get(referencesPath(id, kind));
   }
 
-  /** « Demander des références »: the candidate is told by e-mail. */
+  /** « Demander des références »: told by e-mail (careers page), or in the app and on WhatsApp (Rabotka). */
   /** `questions` omitted: kept as they are (the defaults on a first ask). */
-  askReferences(id: string, count: number, questions?: string[]): Promise<BusinessReferences> {
-    return this.post(`/business/me/external-applications/${encodeURIComponent(id)}/references`, {
+  askReferences(id: string, count: number, questions?: string[], kind: ReferencesKind = "careers"): Promise<BusinessReferences> {
+    return this.post(referencesPath(id, kind), {
       count,
       ...(questions ? { questions } : {}),
     });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { feedTurn, orbLevel, rmsLevel, startTurn, TURN, voiceThreshold, type TurnEnd, type TurnState } from "./turn-taking";
+import { feedTurn, orbLevel, resumeTurn, rmsLevel, startTurn, TURN, voiceThreshold, type TurnEnd, type TurnState } from "./turn-taking";
 
 const QUIET = 0.004;
 const VOICE = 0.12;
@@ -94,5 +94,26 @@ describe("rmsLevel and orbLevel", () => {
   it("lifts speech levels for the orb, capped at 1", () => {
     expect(orbLevel(0.1)).toBeCloseTo(0.5);
     expect(orbLevel(0.5)).toBe(1);
+  });
+});
+
+describe("resumeTurn", () => {
+  it("takes a pause as neither silence nor length: the answer goes on", () => {
+    // Spoke 3 s, then a minute of « Pause ».
+    let s = startTurn(0);
+    for (let t = 50; t <= 300; t += 50) s = feedTurn(s, QUIET, t).state;
+    for (let t = 350; t <= 3300; t += 50) s = feedTurn(s, VOICE, t).state;
+    // Without it, the minute reads as the end of the answer.
+    expect(feedTurn(s, QUIET, 63_300).end).toBe("spoke");
+    const back = resumeTurn(s, 60_000);
+    const after = feedTurn(back, QUIET, 63_400);
+    expect(after.end).toBeNull();
+    expect(after.state.voicedMs).toBe(s.voicedMs);
+  });
+
+  it("keeps the 20 s with nothing said from counting the pause", () => {
+    let s = startTurn(0);
+    for (let t = 50; t <= 5000; t += 50) s = feedTurn(s, QUIET, t).state;
+    expect(feedTurn(resumeTurn(s, 30_000), QUIET, 35_050).end).toBeNull();
   });
 });

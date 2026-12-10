@@ -189,6 +189,7 @@
       "title": "References",
       "loadFailed": "The references couldn’t be loaded. Try again.",
       "intro": "{name} gets an e-mail and names, from their application page, people who can speak about their work. Each one gets a short form.",
+      "introRabotka": "{name} is told in the Rabotka app and on WhatsApp, and names there people who can speak about their work. Each gets a short questionnaire by e-mail.",
       "howMany": "Number of references",
       "count": "{count, plural, one {# reference} other {# references}}",
       "ask": "Ask",

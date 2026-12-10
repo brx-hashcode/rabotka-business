@@ -70,9 +70,14 @@ export type CandidateTestQuestion =
   | { kind: "CHOICE"; label: string; options: string[] }
   | { kind: "YES_NO" | "NUMBER"; label: string };
 
+/** Whose test: a careers-page candidate's, or a Rabotka applicant's. */
+export type TestKind = "careers" | "rabotka";
+
 /** The test page: the questions only once started. */
 export type CandidateTestView = {
   state: CandidateTestCard["state"];
+  /** careers: with a status page to go back to; rabotka: opened from the app. Absent from an older backend. */
+  kind?: TestKind;
   business: { name: string; logoUrl: string | null };
   jobTitle: string;
   language: "fr" | "en";
@@ -93,6 +98,9 @@ export type CandidateTestView = {
 export const offerTestKey = (offerId: string) => ["offer-test", offerId];
 export const applicationTestKey = (applicationId: string) => ["application-test", applicationId];
 export const candidateTestKey = (token: string) => ["candidate-test", token];
+
+const applicationTestPath = (applicationId: string, kind: TestKind) =>
+  `/business/me/${kind === "careers" ? "external-applications" : "applications"}/${encodeURIComponent(applicationId)}/test`;
 
 const status = (token: string) => `/public/careers/status/${encodeURIComponent(token)}/test`;
 
@@ -127,13 +135,17 @@ class PracticalTestController extends BusinessBaseController {
     });
   }
 
-  forApplication(applicationId: string): Promise<ApplicationTest> {
-    return this.get(`/business/me/external-applications/${encodeURIComponent(applicationId)}/test`);
+  forApplication(applicationId: string, kind: TestKind = "careers"): Promise<ApplicationTest> {
+    return this.get(applicationTestPath(applicationId, kind));
   }
 
   /** `test`: the questions as edited in the dialog, saved as the offer's test before sending. */
-  send(applicationId: string, test?: { questions: TestQuestion[]; timeLimitMinutes: number | null }): Promise<ApplicationTest> {
-    return this.post(`/business/me/external-applications/${encodeURIComponent(applicationId)}/test`, test ?? {});
+  send(
+    applicationId: string,
+    test?: { questions: TestQuestion[]; timeLimitMinutes: number | null },
+    kind: TestKind = "careers",
+  ): Promise<ApplicationTest> {
+    return this.post(applicationTestPath(applicationId, kind), test ?? {});
   }
 
   take(token: string): Promise<CandidateTestView> {
