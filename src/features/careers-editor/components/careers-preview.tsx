@@ -104,7 +104,7 @@ export function CareersPreview({
           </p>
           {shown.map((o) => (
             <div key={o.reference} className="flex items-center gap-3 rounded-2xl bg-card p-2 pr-4">
-              <OfferCover offer={o} company={company} compact className="aspect-[4/3] w-14 shrink-0 rounded-xl" />
+              <OfferCover offer={o} className="aspect-[4/3] w-14 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-sm">{o.title}</span>
                 <span className="block truncate text-muted-foreground text-xs">

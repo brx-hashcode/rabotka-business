@@ -195,9 +195,9 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Nom first, as people here write their name (and as the CV and the ID do). */}
-              <TextField title={t("apply.lastName")} autoComplete="family-name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
-              <TextField title={t("apply.firstName")} autoComplete="given-name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
-              <TextField title={t("apply.email")} type="email" autoComplete="email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} />
+              <TextField title={t("apply.lastName")} placeholder={t("apply.lastNamePlaceholder")} autoComplete="family-name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
+              <TextField title={t("apply.firstName")} placeholder={t("apply.firstNamePlaceholder")} autoComplete="given-name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
+              <TextField title={t("apply.email")} placeholder={t("apply.emailPlaceholder")} type="email" autoComplete="email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} />
               <PhoneField
                 country={phoneCountry}
                 onCountryChange={setPickedCountry}
@@ -340,11 +340,20 @@ function TextField({
   onChange,
   type = "text",
   autoComplete,
-}: Readonly<{ title: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string }>) {
+  placeholder,
+}: Readonly<{ title: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; placeholder?: string }>) {
   return (
     <label className="block space-y-1.5">
       <span className={label}>{title}</span>
-      <Input type={type} autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} required className={field} />
+      <Input
+        type={type}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required
+        className={`${field} placeholder:text-muted-foreground/60`}
+      />
     </label>
   );
 }

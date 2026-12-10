@@ -150,7 +150,7 @@ export function OfferPage({
       <div className="space-y-6 pb-24">
         <article className="space-y-10 overflow-hidden rounded-3xl bg-card p-6 sm:p-10">
           {o.coverUrl && (
-            <OfferCover offer={o} company={company} className="-mx-6 -mt-6 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
+            <OfferCover offer={o} className="-mx-6 -mt-6 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
           )}
           <header className="space-y-5">
             {/* Back, and who recruits, on one line; the title has the whole width. */}
