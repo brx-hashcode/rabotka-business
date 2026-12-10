@@ -91,6 +91,42 @@
         "Notes the candidate never sees, and each application's history",
         "Team Activity, to know who did what"
       ]
+    },
+    "evaluation": {
+      "label": "Candidate evaluation",
+      "description": "Practical test, references and interview scorecard.",
+      "title": "Judge every candidate on facts",
+      "text": "Send a practical test prepared for the job, ask for references, rate the interview criterion by criterion. The results land on the candidate's card, next to their score.",
+      "points": [
+        "A practical test graded automatically, counted in the score",
+        "References who answer “Would you work with… again?”",
+        "The interview scorecard: everyone rates 1 to 5, the team average shows",
+        "For your careers-page candidates and Rabotka candidates alike"
+      ]
+    },
+    "preparation": {
+      "label": "Prepared candidates",
+      "description": "Interview practice, voice answers, application tracking.",
+      "title": "Better prepared, better informed candidates",
+      "text": "Your candidates can practise for the interview, answer your questions out loud and follow their application at every step. They arrive readier, and know where they stand.",
+      "points": [
+        "Interview practice: 5 spoken questions, then a review",
+        "Voice answers: 2 minutes to answer out loud, transcribed for you",
+        "Application tracking: where their application stands, without writing to you",
+        "New jobs from your organisation, by e-mail"
+      ]
+    },
+    "confiance": {
+      "label": "Hiring with confidence",
+      "description": "Verified identity, job offer, protected data.",
+      "title": "Hire with confidence",
+      "text": "Verify a candidate's identity, send them your job offer and get their answer by link. What your team knows about them stays between you.",
+      "points": [
+        "Identity check: a clear answer, never their documents",
+        "The job offer, accepted or declined in one click",
+        "“Already applied to”: the same person spotted on your other jobs",
+        "Notes the candidate never sees, CVs deleted when you decide"
+      ]
     }
   },
   "featureGroups": [
@@ -266,6 +302,18 @@
     {
       "q": "How do I sign in to the business workspace?",
       "a": "With the account's email address: a one-time code is sent each time you sign in. No password to manage."
+    },
+    {
+      "q": "What is a practical test?",
+      "a": "Questions with right answers that you send to a candidate from their card: multiple choice, yes or no, numbers. Rabotka suggests questions from the job, you edit them. The candidate takes it online, their answers are graded out of 100 and the result counts in their score."
+    },
+    {
+      "q": "How do references work?",
+      "a": "You ask for one to three references. The candidate names the people who know their work, and each answers a short questionnaire by e-mail: “Would you work with… again?” and your own questions. The answers are yours alone."
+    },
+    {
+      "q": "What does the candidate see when practising for the interview?",
+      "a": "Invited to an interview, they can practise out loud: 5 questions prepared for your job, then a review with a score, what works and what they can improve. The review is theirs alone: you don't see it."
     }
   ],
   "pipeline": [
@@ -349,7 +397,7 @@
         },
         {
           "title": "Screening questions",
-          "text": "Add your questions to the job, including knock-out questions: the answers arrive with each application."
+          "text": "Add your questions to the job, including knockout questions and voice answers: the answers come with each application."
         },
         {
           "title": "Multi-channel posting",
@@ -358,6 +406,14 @@
         {
           "title": "Candidates kept informed",
           "text": "If the pay, date or place changes, candidates who have already applied are told. An expired job can be republished in one click."
+        },
+        {
+          "title": "Pay benchmark",
+          "text": "While writing the job, see what jobs of the same trade published on Rabotka pay, to offer fair pay."
+        },
+        {
+          "title": "Approved, shared, embedded",
+          "text": "A recruiter's jobs can wait for an administrator's approval. Your colleagues share them with their referral links, and your jobs can be added to your website."
         }
       ]
     },
@@ -406,6 +462,14 @@
         {
           "title": "Exports and reports",
           "text": "A job's candidate list in Excel, and the hiring report as a PDF for your management."
+        },
+        {
+          "title": "Automations",
+          "text": "Automatic refusal, shortlist message, weekly reminder of waiting applications: Rabotka takes care of it if you switch it on."
+        },
+        {
+          "title": "Test and references on the card",
+          "text": "The practical test result and the references' opinion show on each application, next to its score."
         }
       ]
     },
@@ -424,8 +488,8 @@
           "text": "Nothing to install: the candidate joins the call with their link, on a computer or a phone. Meet or Zoom are still possible."
         },
         {
-          "title": "A colleague in the call",
-          "text": "Invite a manager or an expert: they get their own link by email and join under their name, with no account."
+          "title": "A candidate who practises",
+          "text": "Before the interview, the candidate can practise out loud on questions prepared for your job, and arrives better prepared."
         },
         {
           "title": "The interview transcribed",
@@ -545,6 +609,121 @@
         {
           "title": "Activity and history",
           "text": "Who did what, and when: for the team as for each application."
+        },
+        {
+          "title": "A shared interview scorecard",
+          "text": "The same criteria, rated 1 to 5 by everyone, and the team average on the candidate's card."
+        },
+        {
+          "title": "One hiring manager per job",
+          "text": "The hiring manager follows the job and receives its e-mails, with the administrators."
+        }
+      ]
+    },
+    "evaluation": {
+      "metaTitle": "Practical test, references and interview scorecard",
+      "metaDescription": "Send a practical test graded automatically, ask for references and rate every interview as a team: hiring decisions based on facts.",
+      "heading": "Judge every candidate on facts",
+      "intro": "A CV and an interview don't tell everything. Rabotka helps you check what the candidate can do, what the people who worked with them say, and what your team thinks, in one place.",
+      "benefits": [
+        {
+          "title": "A test prepared for the job",
+          "text": "Rabotka suggests questions from the job; you adjust them, or reuse another job's test. Multiple choice, yes or no, numbers."
+        },
+        {
+          "title": "Graded effortlessly",
+          "text": "Answers are graded automatically out of 100 and count in the candidate's score. They never see the right answers."
+        },
+        {
+          "title": "References within days",
+          "text": "The candidate names the people who know their work; each receives a short questionnaire by e-mail, with a reminder."
+        },
+        {
+          "title": "A shared decision",
+          "text": "The interview scorecard sets your criteria: each member rates 1 to 5, and the team average shows on the card."
+        }
+      ],
+      "steps": [
+        {
+          "kicker": "Before the interview",
+          "title": "The practical test",
+          "text": "Send the test from the candidate's card. They take it online, within the time you set, and their answers are saved as they go.",
+          "points": [
+            "Questions suggested from the job, which you edit",
+            "Leaving the page during the test: a warning, then the test ends",
+            "The result out of 100, question by question"
+          ],
+          "alt": "A smiling recruiter holding an open folder, in a bright office."
+        },
+        {
+          "kicker": "After the interview",
+          "title": "References",
+          "text": "Ask for one to three references. The candidate names them, each receives a short questionnaire and answers from their phone.",
+          "points": [
+            "“Would you work with… again?”: Yes, Maybe or No",
+            "Your own questions, on top",
+            "The answers are yours alone: the candidate only sees who answered"
+          ],
+          "alt": "A man on the phone taking notes in a notebook, a laptop and a coffee in front of him."
+        },
+        {
+          "kicker": "When deciding",
+          "title": "The interview scorecard",
+          "text": "Set the criteria that matter for the job. Each team member rates 1 to 5, and the average shows with everyone's opinion.",
+          "points": [
+            "The same criteria for every candidate of a job",
+            "Everyone's opinion: Yes, Maybe or No",
+            "The team's notes, never seen by the candidate"
+          ],
+          "alt": "A team sitting around a meeting table, in the middle of a discussion."
+        }
+      ]
+    },
+    "preparation": {
+      "metaTitle": "Interview practice and candidate experience",
+      "metaDescription": "Your candidates practise for the interview out loud, answer your questions by voice and follow their application: better prepared candidates.",
+      "heading": "Better prepared, better informed candidates",
+      "intro": "Good hiring also happens on the candidate's side. Rabotka helps them prepare, answer the way they speak and know where their application stands.",
+      "benefits": [
+        {
+          "title": "Interview practice",
+          "text": "Invited to an interview, the candidate answers 5 questions prepared for your job out loud, then gets a review: what works, what they can improve. Only they see it."
+        },
+        {
+          "title": "Voice answers",
+          "text": "Add a question to your job that is answered by recording, 2 minutes at most. You listen to it, and its transcription shows."
+        },
+        {
+          "title": "Application tracking",
+          "text": "Each careers-page candidate has their private page: where their application stands, what you ask of them, and the option to withdraw it."
+        },
+        {
+          "title": "New jobs by e-mail",
+          "text": "On your careers page, a candidate leaves their e-mail and receives your next jobs. They unsubscribe in one click."
+        }
+      ]
+    },
+    "confiance": {
+      "metaTitle": "Identity check and job offer",
+      "metaDescription": "Verify a candidate's identity without seeing their documents, send a job offer they accept by link, and keep control of their data.",
+      "heading": "Hire with confidence",
+      "intro": "Before hiring someone, you want to know who they are and make them a clear offer. Rabotka takes care of it, without exposing you to their documents.",
+      "benefits": [
+        {
+          "title": "Identity check",
+          "text": "The candidate confirms their identity with their verified Rabotka account. You get an answer: identity verified, to review or not verified. Never their documents."
+        },
+        {
+          "title": "The job offer",
+          "text": "Position, start date, pay and conditions: the candidate receives your offer, accepts or declines it in one click, and is hired as soon as they accept."
+        },
+        {
+          "title": "Duplicates spotted",
+          "text": "The same e-mail or number on another of your jobs? The card says so, without merging anything."
+        },
+        {
+          "title": "Your data, your rules",
+          "text": "The team's notes are never seen by the candidate, and you delete a CV when you decide."
         }
       ]
     }
@@ -852,6 +1031,47 @@
       },
       "note": "Very comfortable with the till and with customers. To check: availability on Sundays.",
       "gaveOpinion": "Nadège gave her opinion"
+    },
+    "evaluation": {
+      "label": "Preview: a candidate's practical test, references and interview scorecard.",
+      "title": "Evaluation",
+      "candidate": "Accountant · 6 years · Abidjan",
+      "test": "Practical test",
+      "references": "References",
+      "referencesValue": "2 of 2 · Yes",
+      "scorecard": "Interview scorecard",
+      "criteria": [
+        "Accuracy",
+        "Customer care",
+        "Tools"
+      ],
+      "average": "Team average"
+    },
+    "preparation": {
+      "label": "Preview: a candidate practising for the interview, and their review.",
+      "title": "Interview practice",
+      "counter": "Question 2 of 5",
+      "listening": "I'm listening… 0:42",
+      "question": "Tell me about a time you had to calm an unhappy customer.",
+      "bilan": "Review",
+      "works": "What works",
+      "worksText": "Specific examples, a well-built answer.",
+      "improve": "To improve",
+      "improveText": "Put numbers on your results."
+    },
+    "confiance": {
+      "label": "Preview: a verified identity and an accepted job offer.",
+      "title": "Candidate",
+      "candidate": "Cashier · Brazzaville",
+      "identity": "Identity verified",
+      "identityHint": "With their verified Rabotka account",
+      "offer": "Job offer",
+      "offerStatus": "Accepted",
+      "offerDetails": [
+        "Cashier · Permanent",
+        "Starts 5 January"
+      ],
+      "retained": "Application hired"
     }
   },
   "solutions": {

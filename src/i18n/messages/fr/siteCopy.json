@@ -91,6 +91,42 @@
         "Des notes jamais vues du candidat, et l'historique de chaque candidature",
         "L'Activité de l'équipe, pour savoir qui a fait quoi"
       ]
+    },
+    "evaluation": {
+      "label": "Évaluation des candidats",
+      "description": "Test pratique, références et grille d'entretien.",
+      "title": "Évaluez chaque candidat sur des faits",
+      "text": "Envoyez un test pratique préparé pour l'offre, demandez des références, notez l'entretien critère par critère. Les résultats arrivent sur la fiche du candidat, à côté de son score.",
+      "points": [
+        "Un test pratique noté automatiquement, qui compte dans le score",
+        "Des références qui répondent à « Retravailleriez-vous avec… ? »",
+        "La grille d'entretien : chacun note de 1 à 5, la moyenne de l'équipe s'affiche",
+        "Pour les candidats de votre page carrières comme pour les candidats Rabotka"
+      ]
+    },
+    "preparation": {
+      "label": "Candidats préparés",
+      "description": "Entraînement à l'entretien, réponse vocale, suivi de candidature.",
+      "title": "Des candidats mieux préparés, mieux informés",
+      "text": "Vos candidats peuvent s'entraîner à l'entretien, répondre de vive voix à vos questions et suivre leur candidature à chaque étape. Ils arrivent plus prêts, et savent où ils en sont.",
+      "points": [
+        "S'entraîner à l'entretien : 5 questions à l'oral, puis un bilan",
+        "La réponse vocale : 2 minutes pour répondre de vive voix, transcrite pour vous",
+        "Suivre ma candidature : où en est leur candidature, sans avoir à vous écrire",
+        "Recevoir les nouvelles offres de votre organisation par e-mail"
+      ]
+    },
+    "confiance": {
+      "label": "Recrutement en confiance",
+      "description": "Identité vérifiée, proposition d'emploi, données protégées.",
+      "title": "Recrutez en confiance",
+      "text": "Vérifiez l'identité d'un candidat, envoyez-lui votre proposition d'emploi et recevez sa réponse par lien. Ce que votre équipe sait de lui reste entre vous.",
+      "points": [
+        "Vérifier l'identité : une réponse claire, jamais ses documents",
+        "La proposition d'emploi, acceptée ou refusée en un clic",
+        "« A déjà postulé à » : la même personne repérée sur vos autres offres",
+        "Des notes jamais vues du candidat, des CV supprimés quand vous le décidez"
+      ]
     }
   },
   "featureGroups": [
@@ -266,6 +302,18 @@
     {
       "q": "Comment se connecter à l'espace entreprise ?",
       "a": "Avec l'adresse e-mail du compte : un code à usage unique est envoyé à chaque connexion. Aucun mot de passe à gérer."
+    },
+    {
+      "q": "Qu'est-ce qu'un test pratique ?",
+      "a": "Des questions à bonne réponse que vous envoyez à un candidat depuis sa fiche : choix multiples, oui ou non, chiffres. Rabotka propose des questions à partir de l'offre, vous les modifiez. Le candidat le passe en ligne, ses réponses sont notées sur 100 et le résultat compte dans son score."
+    },
+    {
+      "q": "Comment fonctionnent les références ?",
+      "a": "Vous demandez une à trois références. Le candidat indique les personnes qui connaissent son travail, et chacune répond à un court questionnaire par e-mail : « Retravailleriez-vous avec… ? » et vos propres questions. Les réponses sont pour vous seul."
+    },
+    {
+      "q": "Que voit le candidat quand il s'entraîne à l'entretien ?",
+      "a": "Invité à un entretien, il peut s'entraîner à voix haute : 5 questions préparées pour votre poste, puis un bilan avec une note, ce qui marche et ce qu'il peut améliorer. Ce bilan est pour lui seul : vous ne le voyez pas."
     }
   ],
   "pipeline": [
@@ -349,7 +397,7 @@
         },
         {
           "title": "Des questions de présélection",
-          "text": "Ajoutez vos questions à l'offre, dont des questions éliminatoires : les réponses arrivent avec chaque candidature."
+          "text": "Ajoutez vos questions à l'offre, dont des questions éliminatoires et des réponses vocales : les réponses arrivent avec chaque candidature."
         },
         {
           "title": "Multidiffusion",
@@ -358,6 +406,14 @@
         {
           "title": "Des candidats prévenus",
           "text": "Si la rémunération, la date ou le lieu change, les candidats déjà engagés sont prévenus. Une offre expirée se republie en un clic."
+        },
+        {
+          "title": "Les repères de salaire",
+          "text": "En rédigeant l'offre, voyez ce que paient les offres du même métier publiées sur Rabotka, pour proposer une rémunération juste."
+        },
+        {
+          "title": "Validée, partagée, intégrée",
+          "text": "Les offres d'un recruteur peuvent attendre la validation d'un administrateur. Vos collègues les partagent avec leurs liens de cooptation, et vos offres s'intègrent à votre site."
         }
       ]
     },
@@ -406,6 +462,14 @@
         {
           "title": "Exports et rapports",
           "text": "La liste des candidats d'une offre en Excel, et le rapport de recrutement en PDF pour votre direction."
+        },
+        {
+          "title": "Des automatisations",
+          "text": "Refus automatique, message de présélection, rappel hebdomadaire des candidatures en attente : Rabotka s'en charge si vous l'activez."
+        },
+        {
+          "title": "Le test et les références sur la fiche",
+          "text": "Le résultat du test pratique et l'avis des références s'affichent sur chaque candidature, à côté de son score."
         }
       ]
     },
@@ -424,8 +488,8 @@
           "text": "Aucune application à installer : le candidat rejoint l'appel par son lien, sur ordinateur ou sur téléphone. Meet ou Zoom restent possibles."
         },
         {
-          "title": "Un collègue dans l'appel",
-          "text": "Invitez un responsable ou un expert : il reçoit son propre lien par e-mail et entre sous son nom, sans compte."
+          "title": "Un candidat qui s'entraîne",
+          "text": "Avant l'entretien, le candidat peut s'entraîner à voix haute sur des questions préparées pour votre poste, et arrive mieux préparé."
         },
         {
           "title": "L'entretien transcrit",
@@ -545,6 +609,121 @@
         {
           "title": "Activité et historique",
           "text": "Qui a fait quoi, et quand : pour l'équipe comme pour chaque candidature."
+        },
+        {
+          "title": "Une grille d'entretien commune",
+          "text": "Les mêmes critères, notés de 1 à 5 par chacun, et la moyenne de l'équipe sur la fiche du candidat."
+        },
+        {
+          "title": "Un responsable par offre",
+          "text": "Le responsable du recrutement suit l'offre et en reçoit les e-mails, avec les administrateurs."
+        }
+      ]
+    },
+    "evaluation": {
+      "metaTitle": "Test pratique, références et grille d'entretien",
+      "metaDescription": "Envoyez un test pratique noté automatiquement, demandez des références et notez chaque entretien en équipe : des décisions de recrutement fondées sur des faits.",
+      "heading": "Évaluez chaque candidat sur des faits",
+      "intro": "Un CV et un entretien ne disent pas tout. Rabotka vous aide à vérifier ce que le candidat sait faire, ce qu'en disent ceux qui ont travaillé avec lui, et ce qu'en pense votre équipe, au même endroit.",
+      "benefits": [
+        {
+          "title": "Un test préparé pour le poste",
+          "text": "Rabotka propose des questions à partir de l'offre ; vous les ajustez, ou reprenez le test d'une autre offre. Choix multiples, oui ou non, chiffres."
+        },
+        {
+          "title": "Noté sans effort",
+          "text": "Les réponses sont notées automatiquement sur 100 et comptent dans le score du candidat. Il ne voit jamais les bonnes réponses."
+        },
+        {
+          "title": "Des références en quelques jours",
+          "text": "Le candidat indique les personnes qui connaissent son travail ; chacune reçoit un court questionnaire par e-mail, avec une relance."
+        },
+        {
+          "title": "Une décision partagée",
+          "text": "La grille d'entretien fixe vos critères : chaque membre note de 1 à 5, et la moyenne de l'équipe s'affiche sur la fiche."
+        }
+      ],
+      "steps": [
+        {
+          "kicker": "Avant l'entretien",
+          "title": "Le test pratique",
+          "text": "Envoyez le test depuis la fiche du candidat. Il le passe en ligne, dans le temps que vous fixez, et ses réponses sont enregistrées au fur et à mesure.",
+          "points": [
+            "Des questions proposées à partir de l'offre, que vous modifiez",
+            "Quitter la page pendant le test : un avertissement, puis le test se termine",
+            "Le résultat sur 100, question par question"
+          ],
+          "alt": "Une recruteuse souriante, un dossier ouvert entre les mains, dans un bureau lumineux."
+        },
+        {
+          "kicker": "Après l'entretien",
+          "title": "Les références",
+          "text": "Demandez une à trois références. Le candidat les indique, chacune reçoit un court questionnaire et y répond depuis son téléphone.",
+          "points": [
+            "« Retravailleriez-vous avec… ? » : Oui, Peut-être ou Non",
+            "Vos propres questions, en plus",
+            "Les réponses sont pour vous seul : le candidat voit seulement qui a répondu"
+          ],
+          "alt": "Un homme au téléphone prend des notes dans un carnet, un ordinateur portable et un café devant lui."
+        },
+        {
+          "kicker": "Au moment de décider",
+          "title": "La grille d'entretien",
+          "text": "Fixez les critères qui comptent pour le poste. Chaque membre de l'équipe note de 1 à 5, et la moyenne s'affiche avec l'avis de chacun.",
+          "points": [
+            "Les mêmes critères pour tous les candidats d'une offre",
+            "L'avis de chacun : Oui, Peut-être ou Non",
+            "Les notes de l'équipe, jamais vues du candidat"
+          ],
+          "alt": "Une équipe assise autour d'une table de réunion, en pleine discussion."
+        }
+      ]
+    },
+    "preparation": {
+      "metaTitle": "Entraînement à l'entretien et expérience candidat",
+      "metaDescription": "Vos candidats s'entraînent à l'entretien à voix haute, répondent de vive voix à vos questions et suivent leur candidature : des candidats mieux préparés.",
+      "heading": "Des candidats mieux préparés, mieux informés",
+      "intro": "Un bon recrutement se joue aussi du côté du candidat. Rabotka l'aide à se préparer, à répondre comme il parle et à savoir où en est sa candidature.",
+      "benefits": [
+        {
+          "title": "S'entraîner à l'entretien",
+          "text": "Invité à un entretien, le candidat répond à voix haute à 5 questions préparées pour votre poste, puis reçoit un bilan : ce qui marche, ce qu'il peut améliorer. Lui seul le voit."
+        },
+        {
+          "title": "La réponse vocale",
+          "text": "Ajoutez à votre offre une question à laquelle on répond en s'enregistrant, 2 minutes au plus. Vous l'écoutez, et sa transcription s'affiche."
+        },
+        {
+          "title": "Suivre ma candidature",
+          "text": "Chaque candidat de votre page carrières a sa page privée : où en est sa candidature, ce que vous lui demandez, et la possibilité de la retirer."
+        },
+        {
+          "title": "Recevoir les nouvelles offres",
+          "text": "Sur votre page carrières, un candidat laisse son e-mail et reçoit vos prochaines offres. Il se désinscrit en un clic."
+        }
+      ]
+    },
+    "confiance": {
+      "metaTitle": "Vérification d'identité et proposition d'emploi",
+      "metaDescription": "Vérifiez l'identité d'un candidat sans voir ses documents, envoyez une proposition d'emploi qu'il accepte par lien, et gardez la maîtrise de ses données.",
+      "heading": "Recrutez en confiance",
+      "intro": "Avant d'engager quelqu'un, vous voulez savoir qui il est et lui faire une proposition claire. Rabotka s'en charge, sans vous exposer à ses documents.",
+      "benefits": [
+        {
+          "title": "Vérifier l'identité",
+          "text": "Le candidat confirme son identité avec son compte Rabotka vérifié. Vous recevez une réponse : identité vérifiée, à vérifier ou non vérifiée. Jamais ses documents."
+        },
+        {
+          "title": "La proposition d'emploi",
+          "text": "Poste, date de début, salaire et conditions : le candidat reçoit votre proposition, l'accepte ou la refuse en un clic, et il est retenu dès qu'il accepte."
+        },
+        {
+          "title": "Les doublons repérés",
+          "text": "Le même e-mail ou le même numéro sur une autre de vos offres ? La fiche l'indique, sans rien fusionner."
+        },
+        {
+          "title": "Vos données, vos règles",
+          "text": "Les notes de l'équipe ne sont jamais vues du candidat, et vous supprimez un CV quand vous le décidez."
         }
       ]
     }
@@ -852,6 +1031,47 @@
       },
       "note": "Très à l'aise avec la caisse et les clients. À revoir : disponibilité le dimanche.",
       "gaveOpinion": "Nadège a donné son avis"
+    },
+    "evaluation": {
+      "label": "Aperçu : le test pratique, les références et la grille d'entretien d'un candidat.",
+      "title": "Évaluation",
+      "candidate": "Comptable · 6 ans · Abidjan",
+      "test": "Test pratique",
+      "references": "Références",
+      "referencesValue": "2 sur 2 · Oui",
+      "scorecard": "Grille d'entretien",
+      "criteria": [
+        "Rigueur",
+        "Relation client",
+        "Outils"
+      ],
+      "average": "Moyenne de l'équipe"
+    },
+    "preparation": {
+      "label": "Aperçu : l'entraînement d'un candidat à l'entretien, et son bilan.",
+      "title": "S'entraîner à l'entretien",
+      "counter": "Question 2 sur 5",
+      "listening": "Je vous écoute… 0:42",
+      "question": "Parlez d'une situation où vous avez dû apaiser un client mécontent.",
+      "bilan": "Bilan",
+      "works": "Ce qui marche",
+      "worksText": "Des exemples précis, une réponse bien construite.",
+      "improve": "À améliorer",
+      "improveText": "Chiffrez vos résultats."
+    },
+    "confiance": {
+      "label": "Aperçu : une identité vérifiée et une proposition d'emploi acceptée.",
+      "title": "Candidat",
+      "candidate": "Caissière · Brazzaville",
+      "identity": "Identité vérifiée",
+      "identityHint": "Avec son compte Rabotka vérifié",
+      "offer": "Proposition d'emploi",
+      "offerStatus": "Acceptée",
+      "offerDetails": [
+        "Caissière · CDI",
+        "Début le 5 janvier"
+      ],
+      "retained": "Candidature retenue"
     }
   },
   "solutions": {
