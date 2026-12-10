@@ -17,7 +17,7 @@ export function stages(copy: SiteCopy) {
   }));
 }
 
-/** The home page's product overview: four stages, two tools each, each a link to its page. */
+/** The home page's product overview: four stages, two or three tools each, each a link to its page. */
 export function FeatureStages() {
   const t = useTranslations("site.stages");
   const STAGES = stages(useSiteCopy());

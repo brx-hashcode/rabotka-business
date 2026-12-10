@@ -4,12 +4,14 @@ import {
   IconBuildingBank,
   IconBuildingSkyscraper,
   IconCalendarEvent,
+  IconClipboardCheck,
   IconFileCertificate,
   IconFileSearch,
   IconHeartHandshake,
   IconHelpCircle,
   IconLayoutKanban,
   IconLock,
+  IconMicrophone,
   IconMailShare,
   IconSchool,
   IconShieldCheck,
@@ -17,6 +19,7 @@ import {
   IconTrash,
   IconUsers,
   IconUserSearch,
+  IconUserShield,
   IconWriting,
   type Icon,
 } from "@tabler/icons-react";
@@ -35,6 +38,8 @@ import {
  *   candidates-panel 1573497701240, interview-room 1573496130407,
  *   compliance-officer 1653669486816, interview-visio-grid 1588196749597,
  *   interview-visio 1616587894289, interview-team-review 1622675363311.
+ * « Évaluation des candidats » shows compliance-officer, manager-office and
+ * candidates-panel, step by step.
  * Office and recruitment scenes only — no informal-sector photos here.
  * « Entretiens » shows the three interview-* photos, step by step.
  */
@@ -116,6 +121,9 @@ export type MockupKey =
   | "tracking"
   | "profiles"
   | "team"
+  | "evaluation"
+  | "preparation"
+  | "confiance"
   | "pipeline";
 
 export type Feature = NavLink & {
@@ -135,9 +143,12 @@ const FEATURE_META: { id: Exclude<MockupKey, "pipeline">; slug: string; icon: Ic
   { id: "linkedin", slug: "linkedin", icon: IconBrandLinkedin },
   { id: "applicants", slug: "suivi-candidatures", icon: IconLayoutKanban },
   { id: "interviews", slug: "entretiens", icon: IconCalendarEvent },
+  { id: "evaluation", slug: "evaluation-candidats", icon: IconClipboardCheck },
+  { id: "preparation", slug: "preparation-candidats", icon: IconMicrophone },
   { id: "tracking", slug: "missions-et-suivi", icon: IconFileCertificate },
   { id: "profiles", slug: "recherche-de-profils", icon: IconUserSearch },
   { id: "team", slug: "equipe", icon: IconUsers },
+  { id: "confiance", slug: "confiance", icon: IconUserShield },
 ];
 
 /** Every feature's slug (the sitemap's, the same in each language). */
@@ -159,10 +170,12 @@ export function features(copy: SiteCopy): Feature[] {
  * the menu reads as the pipeline itself.
  */
 const FEATURE_GROUP_IDS: MockupKey[][] = [
-  ["offer", "linkedin"],
+  // What candidates find on their side (practice, voice answers, their
+  // status page, new jobs by e-mail) helps attract them.
+  ["offer", "linkedin", "preparation"],
   ["profiles", "cv"],
-  ["applicants", "interviews"],
-  ["team", "tracking"],
+  ["applicants", "interviews", "evaluation"],
+  ["team", "tracking", "confiance"],
 ];
 
 export function featureGroups(copy: SiteCopy): { step: string; text: string; ids: MockupKey[] }[] {
