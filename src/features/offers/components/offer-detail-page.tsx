@@ -39,6 +39,7 @@ import {
   type Icon as TablerIcon,
   IconFileSpreadsheet,
   IconClipboardCheck,
+  IconUsersGroup,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
@@ -61,6 +62,8 @@ import { CvChatSheet } from "#/features/cv-screening/components/cv-chat-sheet";
 import { DeleteCvDialog } from "#/features/cv-screening/components/delete-cv-dialog";
 import { scoringBars } from "#/features/cv-screening/components/score-details";
 import { ScheduleInterviewDialog } from "#/features/interviews/components/schedule-interview-dialog";
+import { TestChip, TestDialog } from "#/features/applications/components/test-dialog";
+import { ReferencesChip, ReferencesDialog } from "#/features/applications/components/references-dialog";
 import { CandidateInsight, detailsLabel } from "./candidate-insight";
 import { PointsChip } from "./points-chip";
 import { rulesBars } from "../rules-score";
@@ -690,6 +693,8 @@ function ApplicantsCard({
   const scores = new Map((assessed.data?.assessments ?? []).map((x) => [x.applicationId, x]));
   // The Score Rabotka: from the profile, no AI, there from the start.
   const rules = new Map((assessed.data?.rules ?? []).map((x) => [x.applicationId, x]));
+  // The backend's one score per card: the CV analysis (mixed with the test once graded), else the Score Rabotka.
+  const cards = new Map((assessed.data?.cards ?? []).map((x) => [x.applicationId, x]));
   const pending = assessed.data?.pending ?? 0;
   const waiting = list.filter((a) => a.status === "PENDING" || a.status === "VIEWED");
   const waitingOutsiders = outsiders.filter((a) => a.status === "PENDING");
@@ -706,7 +711,7 @@ function ApplicantsCard({
         key: `r:${a.applicationId}`,
         a,
         // Its CV analysis once in: the same measure as a careers-page CV.
-        score: cvScore(a.analysis) ?? rules.get(a.applicationId)?.score ?? scores.get(a.applicationId)?.score ?? null,
+        score: rabotkaScore(a, cards.get(a.applicationId), rules.get(a.applicationId), scores.get(a.applicationId)),
         missing: (cvScore(a.analysis) !== null ? a.analysis : scores.get(a.applicationId))?.scoring?.missing,
         analysis: a.analysis ?? null,
         refusable: a.status === "PENDING" || a.status === "VIEWED",
@@ -856,6 +861,7 @@ function ApplicantsCard({
               applicant={a}
               rank={0}
               assessment={scores.get(a.applicationId)}
+              card={cards.get(a.applicationId)}
               rules={rules.get(a.applicationId)}
               waiting={pending > 0}
               asked={asked}
@@ -1055,6 +1061,7 @@ function ApplicantsCard({
                     applicant={e.a}
                     rank={i + 1}
                     assessment={scores.get(e.a.applicationId)}
+                    card={cards.get(e.a.applicationId)}
                     rules={rules.get(e.a.applicationId)}
                     waiting={pending > 0}
                     asked={asked}
@@ -1088,6 +1095,20 @@ const APPLICANT_CRITERIA = ["trade", "experience", "location", "reliability"] as
 /** « Lieu » reads « Proximité » on an applicant's score. */
 const APPLICANT_CRITERION_KEY = { trade: "trade", experience: "experience", location: "proximity", reliability: "reliability" } as const;
 
+/** Where a Rabotka applicant's application still takes a « Test pratique » or references. */
+const ASK_OPEN = ["PENDING", "VIEWED", "WAITING_PAYMENT", "ACCEPTED"];
+
+type CardScore = NonNullable<Awaited<ReturnType<typeof getOfferAssessments>>["cards"]>[number];
+
+/**
+ * A Rabotka applicant's score: the backend's for the card (the CV analysis
+ * mixed with the test once graded); from an older backend, as before.
+ */
+function rabotkaScore(a: OfferApplicant, card?: CardScore, rules?: RulesScore, assessment?: ApplicantAssessment): number | null {
+  if (card) return card.score;
+  return cvScore(a.analysis) ?? rules?.score ?? assessment?.score ?? null;
+}
+
 /** One applicant: rank, score and verdict as in CV analysis, and why on demand. */
 function ApplicantRow({
   offerId,
@@ -1095,6 +1116,7 @@ function ApplicantRow({
   applicant: a,
   rank,
   assessment,
+  card,
   rules,
   waiting,
   asked,
@@ -1110,6 +1132,8 @@ function ApplicantRow({
   applicant: OfferApplicant;
   rank: number;
   assessment?: ApplicantAssessment;
+  /** The backend's score for this card: the CV analysis (with the test), else the Score Rabotka. */
+  card?: CardScore;
   /** Its Score Rabotka: the score shown until a CV analysis speaks for it. */
   rules?: RulesScore;
   waiting: boolean;
@@ -1134,10 +1158,13 @@ function ApplicantRow({
   const locale = useLocale() as Locale;
   const name = `${a.worker.firstName} ${a.worker.lastName}`.trim();
   // What « ⋯ » opens: the CVs, the team's opinions; « Message » goes straight there.
-  const [panel, setPanel] = useState<"own-cv" | "rabotka-cv" | "opinion" | "interview" | "delete-cv" | null>(null);
+  const [panel, setPanel] = useState<"own-cv" | "rabotka-cv" | "opinion" | "interview" | "delete-cv" | "test" | "references" | null>(null);
   const chat = useApplicationChat(a);
   const hire = canHire(useMember().role);
   const shortlist = useConfirmedShortlist(offerId);
+  const canTest = hire && (ASK_OPEN.includes(a.status) || (!!a.test && a.test.status !== "CANCELLED"));
+  // « Demander des références »: same people, or references asked before (to read them).
+  const canReference = hire && (ASK_OPEN.includes(a.status) || !!a.references);
   const more: MoreAction[] = [
     ...(a.cv?.kind === "UPLOADED"
       ? [
@@ -1178,6 +1205,27 @@ function ApplicantRow({
               },
         ]
       : []),
+    // « Test pratique »: told in the app and on WhatsApp; or one sent before, to read it.
+    ...(canTest
+      ? [
+          {
+            key: "test",
+            label: a.test && a.test.status !== "CANCELLED" ? tc("test.view") : tc("test.action"),
+            icon: IconClipboardCheck,
+            onSelect: () => setPanel("test"),
+          },
+        ]
+      : []),
+    ...(canReference
+      ? [
+          {
+            key: "references",
+            label: a.references ? tc("references.view") : tc("references.action"),
+            icon: IconUsersGroup,
+            onSelect: () => setPanel("references"),
+          },
+        ]
+      : []),
     // Invited by e-mail and in the app, as from « Candidatures ».
     ...(hire && recruiting && applicationStage(a.status) !== "closed"
       ? [{ key: "interview", label: tc("schedule"), icon: IconCalendarPlus, onSelect: () => setPanel("interview") }]
@@ -1200,7 +1248,7 @@ function ApplicantRow({
   // The CV analysis, once in, speaks for the candidate as it does for a
   // careers-page CV; the profile score only until then.
   const analysed = cvScore(a.analysis) !== null ? (a.analysis as CvAnalysis) : null;
-  const score = analysed ? analysed.score : (rules?.score ?? assessment?.score ?? null);
+  const score = rabotkaScore(a, card, rules, assessment);
   const insight = analysed
     ? {
         summary: analysed.summary,
@@ -1276,6 +1324,16 @@ function ApplicantRow({
               <span className="truncate font-medium group-hover:underline">{name}</span>
               <LinkedinBadge url={a.worker.linkedinUrl} name={name} />
               {score !== null && <VerdictChip score={score} />}
+              {card?.kind === "CV_TEST" && (
+                <span
+                  title={analysed && a.test?.score != null ? tc("cvTestHint", { cv: analysed.score ?? 0, test: a.test.score }) : undefined}
+                  className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs"
+                >
+                  {tc("cvTestScore")}
+                </span>
+              )}
+              {a.test && <TestChip badge={a.test} />}
+              {a.references && <ReferencesChip summary={a.references} />}
               {a.cvRemoved && (
                 <span className="rounded-full bg-foreground/[0.07] px-2.5 py-1 font-medium text-muted-foreground text-xs">
                   {tc("cvRemoved")}
@@ -1346,6 +1404,28 @@ function ApplicantRow({
         open={panel === "delete-cv"}
         onOpenChange={(o) => setPanel(o ? "delete-cv" : null)}
       />
+      {canTest && (
+        <TestDialog
+          open={panel === "test"}
+          onOpenChange={(o) => setPanel(o ? "test" : null)}
+          applicationId={a.applicationId}
+          offerId={offerId}
+          name={name}
+          jobTitle={jobTitle}
+          kind="rabotka"
+        />
+      )}
+      {canReference && (
+        <ReferencesDialog
+          open={panel === "references"}
+          onOpenChange={(o) => setPanel(o ? "references" : null)}
+          applicationId={a.applicationId}
+          name={name}
+          jobTitle={jobTitle}
+          kind="rabotka"
+          offerId={offerId}
+        />
+      )}
       {panel === "interview" && (
         <ScheduleInterviewDialog
           open

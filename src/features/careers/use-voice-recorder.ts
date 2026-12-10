@@ -24,6 +24,10 @@ type Live = {
   external: boolean;
   /** Thrown away when it stops (cancel()). */
   discard: boolean;
+  /** When it began, moved on by each pause: its length never counts one. */
+  started: number;
+  /** Held by pause() since then; null: recording. */
+  pausedAt: number | null;
 };
 
 /** A microphone already open (and its AudioContext), for several recordings in a row. */
@@ -127,14 +131,14 @@ export function useVoiceRecorder({
       const type = recordingType((x) => MediaRecorder.isTypeSupported(x));
       const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
       const chunks: Blob[] = [];
-      const started = Date.now();
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) chunks.push(e.data);
       };
       // This recording's own entry: a newer one may have started when it stops.
       let entry: Live | null = null;
       recorder.onstop = () => {
-        const length = Math.min(max, (Date.now() - started) / 1000);
+        const at = entry?.pausedAt ?? Date.now();
+        const length = Math.min(max, (at - (entry?.started ?? at)) / 1000);
         if (entry && live.current === entry) {
           release();
           setPhase("idle");
@@ -159,11 +163,13 @@ export function useVoiceRecorder({
         context = open?.context ?? null;
       }
       const timer = window.setInterval(() => {
-        const elapsed = (Date.now() - started) / 1000;
+        // Held: the clock stands still.
+        if (!entry || entry.pausedAt !== null) return;
+        const elapsed = (Date.now() - entry.started) / 1000;
         setSeconds(elapsed);
         if (elapsed >= max) stop();
       }, 250);
-      entry = { recorder, stream, context, timer, external, discard: false };
+      entry = { recorder, stream, context, timer, external, discard: false, started: Date.now(), pausedAt: null };
       live.current = entry;
       setSeconds(0);
       recorder.start(1000);
@@ -208,6 +214,33 @@ export function useVoiceRecorder({
     if (l.recorder.state !== "inactive") l.recorder.stop();
   }, [release]);
 
+  /**
+   * Holds the recording where it is (the practice's « Pause »); true when it
+   * could, false where the browser cannot pause one (then nothing changed).
+   */
+  const pause = useCallback(() => {
+    const l = live.current;
+    if (!l || l.recorder.state !== "recording" || typeof l.recorder.pause !== "function") return false;
+    l.recorder.pause();
+    l.pausedAt = Date.now();
+    return true;
+  }, []);
+
+  /**
+   * Goes on with a held recording, the pause left out of its length; false
+   * when there is none, or its microphone went away meanwhile (a phone may
+   * cut it while the app is in the background).
+   */
+  const resume = useCallback(() => {
+    const l = live.current;
+    if (!l || l.pausedAt === null || l.recorder.state !== "paused") return false;
+    if (!l.stream.getAudioTracks().some((t) => t.readyState === "live")) return false;
+    l.started += Date.now() - l.pausedAt;
+    l.pausedAt = null;
+    l.recorder.resume();
+    return true;
+  }, []);
+
   /** The recording removed. */
   const clear = useCallback(() => show(null, null), [show]);
 
@@ -232,6 +265,8 @@ export function useVoiceRecorder({
     record,
     stop,
     cancel,
+    pause,
+    resume,
     pick,
     clear,
     restart,

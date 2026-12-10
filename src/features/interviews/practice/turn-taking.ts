@@ -59,6 +59,20 @@ export function startTurn(now: number): TurnState {
   return { startedAt: now, lastAt: now, floorSum: 0, floorCount: 0, threshold: null, voicedMs: 0, lastVoiceAt: null };
 }
 
+/**
+ * The same turn after a pause of `pausedMs`: its clock moved on by the
+ * pause, so the pause counts neither as silence (which would end it) nor
+ * towards its 2 minutes. What was heard stays heard.
+ */
+export function resumeTurn(state: TurnState, pausedMs: number): TurnState {
+  return {
+    ...state,
+    startedAt: state.startedAt + pausedMs,
+    lastAt: state.lastAt + pausedMs,
+    lastVoiceAt: state.lastVoiceAt === null ? null : state.lastVoiceAt + pausedMs,
+  };
+}
+
 /** The threshold above the room's noise: `floor` is its mean level. */
 export function voiceThreshold(floor: number, cfg: TurnConfig = TURN): number {
   const f = Math.min(Math.max(0, floor), cfg.maxFloor);

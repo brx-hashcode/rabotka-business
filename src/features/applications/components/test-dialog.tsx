@@ -13,6 +13,7 @@ import { answerText, attemptNotes, rightAnswerText } from "#/features/offers/off
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { externalApplicationsKey } from "#/lib/api/careers-controller";
+import { offersKey } from "#/lib/api/offer-controller";
 import {
   applicationTestKey,
   getApplicationTest,
@@ -23,13 +24,14 @@ import {
   type OfferTestCard,
   type BusinessTestAttempt,
   type TestBadge,
+  type TestKind,
 } from "#/lib/api/practical-test-controller";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { useWhyNot } from "#/lib/use-why-not";
 import { cn } from "#/lib/utils";
 
 /**
- * « Test pratique » of an outside candidate: send the offer's test, then
+ * « Test pratique » of a candidate, from the careers page or Rabotka: send the offer's test, then
  * follow it, and once handed in read each answer against the right one.
  */
 export function TestDialog({
@@ -39,9 +41,23 @@ export function TestDialog({
   offerId,
   name,
   jobTitle,
-}: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void; applicationId: string; offerId: string; name: string; jobTitle: string }>) {
+  kind = "careers",
+}: Readonly<{
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  applicationId: string;
+  offerId: string;
+  name: string;
+  jobTitle: string;
+  /** A careers-page candidate (told by e-mail) or a Rabotka applicant (in the app and on WhatsApp). */
+  kind?: TestKind;
+}>) {
   const t = useTranslations("offers.candidate.test");
-  const card = useQuery({ queryKey: applicationTestKey(applicationId), queryFn: () => getApplicationTest(applicationId), enabled: open });
+  const card = useQuery({
+    queryKey: applicationTestKey(applicationId),
+    queryFn: () => getApplicationTest(applicationId, kind),
+    enabled: open,
+  });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl gap-0 overflow-hidden rounded-3xl border-0 bg-card p-0 shadow-soft">
@@ -56,7 +72,7 @@ export function TestDialog({
             {card.isError ? <p className="text-destructive text-sm">{t("loadFailed")}</p> : <Loader className="size-5 animate-spin text-muted-foreground" />}
           </div>
         ) : (
-          <Content applicationId={applicationId} offerId={offerId} card={card.data} name={name} onClose={() => onOpenChange(false)} />
+          <Content applicationId={applicationId} kind={kind} offerId={offerId} card={card.data} name={name} onClose={() => onOpenChange(false)} />
         )}
       </DialogContent>
     </Dialog>
@@ -65,11 +81,12 @@ export function TestDialog({
 
 function Content({
   applicationId,
+  kind,
   offerId,
   card,
   name,
   onClose,
-}: Readonly<{ applicationId: string; offerId: string; card: ApplicationTest; name: string; onClose: () => void }>) {
+}: Readonly<{ applicationId: string; kind: TestKind; offerId: string; card: ApplicationTest; name: string; onClose: () => void }>) {
   const t = useTranslations("offers.candidate.test");
   const canSend = card.blocked === null;
   // Handed in: its result first; « Renvoyer le test » opens the questions.
@@ -114,7 +131,7 @@ function Content({
       </div>
     );
   }
-  return <SendForm applicationId={applicationId} offerId={offerId} card={card} offer={offer.data} name={name} onClose={onClose} />;
+  return <SendForm applicationId={applicationId} kind={kind} offerId={offerId} card={card} offer={offer.data} name={name} onClose={onClose} />;
 }
 
 /**
@@ -124,12 +141,13 @@ function Content({
  */
 function SendForm({
   applicationId,
+  kind,
   offerId,
   card,
   offer,
   name,
   onClose,
-}: Readonly<{ applicationId: string; offerId: string; card: ApplicationTest; offer: OfferTestCard; name: string; onClose: () => void }>) {
+}: Readonly<{ applicationId: string; kind: TestKind; offerId: string; card: ApplicationTest; offer: OfferTestCard; name: string; onClose: () => void }>) {
   const t = useTranslations("offers.candidate.test");
   const whyNot = useWhyNot();
   const friendlyError = useFriendlyError();
@@ -140,11 +158,12 @@ function SendForm({
   const left = subscription?.entitlements.testsRemaining;
   const usedUp = left === 0;
   const send = useMutation({
-    mutationFn: () => sendTest(applicationId, form.value()),
+    mutationFn: () => sendTest(applicationId, form.value(), kind),
     onSuccess: (next) => {
       queryClient.setQueryData(applicationTestKey(applicationId), next);
       void queryClient.invalidateQueries({ queryKey: offerTestKey(offerId) });
-      void queryClient.invalidateQueries({ queryKey: externalApplicationsKey });
+      // The card's chip: the careers-page list, or the offer's applicants.
+      void queryClient.invalidateQueries({ queryKey: kind === "careers" ? externalApplicationsKey : [...offersKey, offerId] });
       void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
       toast.success(t("sent", { name }));
     },

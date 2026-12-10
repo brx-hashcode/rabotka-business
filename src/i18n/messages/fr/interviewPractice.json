@@ -64,8 +64,20 @@
     "beginHint": "Le micro s'ouvre et la question est lue à voix haute.",
     "pause": "Mettre en pause",
     "resume": "Reprendre",
-    "replay": "Réécouter la question",
-    "restartAnswer": "Recommencer ma réponse",
+    "restart": "Recommencer : la question est relue, puis vous répondez à nouveau",
+    "short": {
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "restart": "Recommencer",
+      "done": "Terminé",
+      "close": "Fermer"
+    },
+    "drop": {
+      "title": "Effacer votre réponse ?",
+      "text": "La question est relue, puis votre réponse recommence à zéro.",
+      "unsent": "Votre réponse n'a pas pu être envoyée : elle sera effacée, la question relue, et vous répondrez à nouveau.",
+      "confirm": "Effacer et recommencer"
+    },
     "done": "J'ai terminé",
     "close": "Quitter la séance (vous pourrez la reprendre)"
   },

@@ -9,11 +9,11 @@ import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
   IconRotate,
-  IconVolume,
   IconX,
 } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 
+import { ActionDialog } from "#/components/action-dialog";
 import { useVoiceRecorder, type VoiceTake } from "#/features/careers/use-voice-recorder";
 import { clock } from "#/features/careers/voice-answer";
 import { httpStatusOf } from "#/lib/api/friendly-error";
@@ -28,7 +28,7 @@ import {
 import { useWhyNot } from "#/lib/use-why-not";
 import { cn } from "#/lib/utils";
 import { levelReader, type Conversation } from "./conversation-audio";
-import { feedTurn, orbLevel, startTurn, TURN, type TurnState } from "./turn-taking";
+import { feedTurn, orbLevel, resumeTurn, startTurn, TURN, type TurnState } from "./turn-taking";
 import { usePracticeError } from "./use-practice-error";
 import { useQuestionVoice, useSpokenAudio } from "./use-question-voice";
 import { VoiceOrb, type OrbMode } from "./voice-orb";
@@ -51,7 +51,7 @@ const ORB: Record<Phase, OrbMode> = {
 /** The browser's voice gives no level: a gentle pulse while it speaks. */
 const pulse = () => 0.3 + 0.2 * Math.sin(performance.now() / 170);
 
-/** The voice controls: round, as in the worker app; their names are said and shown on hover only. */
+/** The voice controls: round, as in the worker app, each with its word under it (a phone shows no tooltip). */
 const ROUND = "flex size-14 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-transform hover:bg-page/70 active:scale-95 disabled:opacity-40 motion-reduce:active:scale-100";
 const ROUND_PRIMARY = "flex size-16 shrink-0 items-center justify-center rounded-full bg-whatsapp text-white transition-transform hover:bg-whatsapp/90 active:scale-95 disabled:opacity-40 motion-reduce:active:scale-100";
 
@@ -97,7 +97,17 @@ export function ConversationTurn({
   const level = useRef<(() => number) | null>(null);
   const turn = useRef<TurnState | null>(null);
   const detector = useRef<number | null>(null);
-  const pausedFrom = useRef<"speaking" | "listening">("speaking");
+  /**
+   * What « Pause » held: the question where it stopped, or the answer being
+   * recorded (since `pausedAt`); « lost »: the answer could not be held (a
+   * browser that cannot pause a recording), « Reprendre » starts it again.
+   */
+  const pausedFrom = useRef<"speaking" | "listening" | "lost">("speaking");
+  // The same, for the screen (a ref is not read while rendering).
+  const [holdingAnswer, setHoldingAnswer] = useState(false);
+  const pausedAt = useRef(0);
+  // « Recommencer » over an answer worth keeping: asked first.
+  const [dropping, setDropping] = useState(false);
   // The recording sent: kept to send again when sending failed.
   const kept = useRef<VoiceTake | null>(null);
   const mic = useMemo(() => levelReader(conv.micLevel), [conv.micLevel]);
@@ -188,20 +198,10 @@ export function ConversationTurn({
     };
   }, [conv.voice, moveOn, reaction, spoken]);
 
-  const listen = useCallback(() => {
-    voice.stop();
+  /** Hears when the answer is over. Without a level to read, only « J'ai terminé » (or the 2 minutes) ends it. */
+  const watch = useCallback(() => {
     stopListening();
-    rec.cancel();
-    kept.current = null;
-    send.reset();
-    if (!conv.mic) return;
-    void conv.context?.resume().catch(() => {});
-    level.current = () => orbLevel(mic());
-    go("listening");
-    void rec.record(conv.mic);
-    // Without a level to read, only « J'ai terminé » (or the 2 minutes) ends the answer.
     if (!conv.micLevel) return;
-    turn.current = startTurn(performance.now());
     detector.current = window.setInterval(() => {
       const state = turn.current;
       if (!state) return;
@@ -215,7 +215,22 @@ export function ConversationTurn({
         go("nothing");
       } else rec.stop();
     }, 50);
-  }, [conv, go, mic, rec, send, stopListening, turnConfig, voice]);
+  }, [conv.micLevel, go, mic, rec, stopListening, turnConfig]);
+
+  const listen = useCallback(() => {
+    voice.stop();
+    stopListening();
+    rec.cancel();
+    kept.current = null;
+    send.reset();
+    if (!conv.mic) return;
+    void conv.context?.resume().catch(() => {});
+    level.current = () => orbLevel(mic());
+    go("listening");
+    void rec.record(conv.mic);
+    turn.current = startTurn(performance.now());
+    watch();
+  }, [conv, go, mic, rec, send, stopListening, voice, watch]);
   useEffect(() => {
     listenRef.current = listen;
   });
@@ -254,20 +269,49 @@ export function ConversationTurn({
   // Leaving (the next question, ×): nothing keeps listening.
   useEffect(() => stopListening, [stopListening]);
 
+  /** « Pause »: the question stops where it is; the answer is held, its clock and its silence watch too. */
   const pause = () => {
     if (phaseRef.current === "speaking") {
       pausedFrom.current = "speaking";
-      voice.stop();
+      voice.pause();
     } else {
-      pausedFrom.current = "listening";
       stopListening();
-      rec.cancel();
+      if (rec.pause()) {
+        pausedFrom.current = "listening";
+        pausedAt.current = performance.now();
+      } else {
+        pausedFrom.current = "lost";
+        rec.cancel();
+      }
     }
     level.current = null;
+    setHoldingAnswer(pausedFrom.current === "listening");
     go("paused");
   };
 
-  /** « J'ai terminé »: sent, unless nothing was heard. */
+  /** « Reprendre »: on from where « Pause » held it; when it cannot, that step starts again. */
+  const resume = () => {
+    setHoldingAnswer(false);
+    if (pausedFrom.current === "speaking") {
+      if (!voice.paused) return void speak();
+      void conv.context?.resume().catch(() => {});
+      level.current = voice.synthetic || !conv.voice ? pulse : () => orbLevel(spoken());
+      go("speaking");
+      voice.resume();
+      return;
+    }
+    if (pausedFrom.current === "listening" && rec.resume()) {
+      if (turn.current) turn.current = resumeTurn(turn.current, performance.now() - pausedAt.current);
+      void conv.context?.resume().catch(() => {});
+      level.current = () => orbLevel(mic());
+      go("listening");
+      watch();
+      return;
+    }
+    listen();
+  };
+
+  /** « J'ai terminé »: sent, unless nothing was heard; a held answer too. */
   const done = () => {
     const heard = !conv.micLevel || (turn.current?.voicedMs ?? 0) >= TURN.heardMs;
     stopListening();
@@ -290,7 +334,13 @@ export function ConversationTurn({
 
   if (!question) return null;
   const sending = phase === "sending" || phase === "reacting";
-  const listening = phase === "listening";
+  // An answer under way: being recorded, or held by « Pause ».
+  const holding = phase === "paused" && holdingAnswer;
+  const answering = phase === "listening" || holding;
+  // Worth not losing by a wrong tap: a few seconds said, or one that could not be sent.
+  const worthKeeping = (answering && rec.seconds >= ANSWER_WORTH_KEEPING_S) || phase === "sendFailed";
+  // One way to start over: the question said again, then a new answer.
+  const startOver = () => (worthKeeping ? setDropping(true) : void speak());
   const sendError =
     phase === "sendFailed"
       ? httpStatusOf(send.error) === 503
@@ -373,57 +423,82 @@ export function ConversationTurn({
         </div>
       )}
 
-      <div className="flex w-full items-center justify-center gap-2 pt-2 sm:gap-3">
+      <div className="flex w-full items-start justify-center gap-2 pt-2 sm:gap-3">
         {phase === "paused" ? (
-          <button type="button" onClick={() => (pausedFrom.current === "speaking" ? void speak() : listen())} aria-label={t("talk.resume")} title={t("talk.resume")} className={ROUND}>
+          <RoundButton title={t("talk.resume")} caption={t("talk.short.resume")} onClick={resume}>
             <IconPlayerPlayFilled className="size-6" />
-          </button>
+          </RoundButton>
         ) : (
-          <button
-            type="button"
+          <RoundButton
+            title={whyNot([phase !== "speaking" && phase !== "listening", "wait"]) ?? t("talk.pause")}
+            caption={t("talk.short.pause")}
             onClick={pause}
             disabled={phase !== "speaking" && phase !== "listening"}
-            aria-label={t("talk.pause")}
-            title={whyNot([phase !== "speaking" && phase !== "listening", "wait"]) ?? t("talk.pause")}
-            className={ROUND}
           >
             <IconPlayerPauseFilled className="size-6" />
-          </button>
+          </RoundButton>
         )}
-        <button
-          type="button"
-          onClick={() => void speak()}
-          disabled={sending || !voice.available}
-          aria-label={t("talk.replay")}
-          title={whyNot([sending, "wait"], [!voice.available, "loading"]) ?? t("talk.replay")}
-          className={ROUND}
-        >
-          <IconVolume className="size-6" />
-        </button>
-        <button
-          type="button"
-          onClick={listen}
-          disabled={sending || phase === "speaking" || phase === "starting"}
-          aria-label={t("talk.restartAnswer")}
-          title={whyNot([sending || phase === "speaking" || phase === "starting", "wait"]) ?? t("talk.restartAnswer")}
-          className={ROUND}
+        <RoundButton
+          title={whyNot([sending || phase === "starting", "wait"]) ?? t("talk.restart")}
+          caption={t("talk.short.restart")}
+          onClick={startOver}
+          disabled={sending || phase === "starting"}
         >
           <IconRotate className="size-6" />
-        </button>
-        <button
-          type="button"
+        </RoundButton>
+        <RoundButton
+          title={whyNot([!answering, "wait"]) ?? t("talk.done")}
+          caption={t("talk.short.done")}
           onClick={done}
-          disabled={!listening}
-          aria-label={t("talk.done")}
-          title={whyNot([!listening, "wait"]) ?? t("talk.done")}
-          className={ROUND_PRIMARY}
+          disabled={!answering}
+          primary
         >
           <IconCheck className="size-7" stroke={3} />
-        </button>
-        <button type="button" onClick={close} aria-label={t("talk.close")} title={t("talk.close")} className={ROUND}>
+        </RoundButton>
+        <RoundButton title={t("talk.close")} caption={t("talk.short.close")} onClick={close}>
           <IconX className="size-6" />
+        </RoundButton>
+      </div>
+
+      <ActionDialog
+        open={dropping}
+        onOpenChange={setDropping}
+        title={t("talk.drop.title")}
+        description={phase === "sendFailed" ? t("talk.drop.unsent") : t("talk.drop.text")}
+        confirmLabel={t("talk.drop.confirm")}
+        tone="warning"
+        onConfirm={() => {
+          setDropping(false);
+          void speak();
+        }}
+      />
+    </div>
+  );
+}
+
+/** Seconds of an answer after which a wrong tap would cost something. */
+const ANSWER_WORTH_KEEPING_S = 3;
+
+/** A round control, its word under it: what a phone shows, with no hover. */
+function RoundButton({
+  title,
+  caption,
+  onClick,
+  disabled = false,
+  primary = false,
+  children,
+}: Readonly<{ title: string; caption: string; onClick: () => void; disabled?: boolean; primary?: boolean; children: React.ReactNode }>) {
+  return (
+    <div className={cn("flex flex-col items-center gap-1.5", primary ? "min-w-16" : "min-w-14")}>
+      {/* As tall as the big one: the words line up. */}
+      <div className="flex h-16 items-center">
+        <button type="button" onClick={onClick} disabled={disabled} aria-label={title} title={title} className={primary ? ROUND_PRIMARY : ROUND}>
+          {children}
         </button>
       </div>
+      <span aria-hidden className={cn("whitespace-nowrap font-medium text-[11px] text-muted-foreground leading-tight", disabled && "opacity-40")}>
+        {caption}
+      </span>
     </div>
   );
 }
