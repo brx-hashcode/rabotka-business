@@ -335,23 +335,8 @@
     "openOffers": "{count, plural, =0 {No open jobs right now.} one {# open job} other {# open jobs}}",
     "alert": "Get new jobs by e-mail",
     "notFound": "This page is no longer available.",
-    "search": "Search for a job",
-    "filters": "Filter the jobs",
-    "allContracts": "All contracts",
-    "allPlaces": "All places",
-    "noMatch": "No job matches your search.",
-    "clear": "Clear the filters",
-    "showAll": "{count, plural, other {See all # jobs}}",
     "new": "New",
     "closing": "{days, plural, =0 {Last day to apply} =1 {Last day to apply} other {Closes in # days}}",
-    "posts": "{count, plural, other {# positions}}",
-    "published": "Posted {ago}",
-    "open": "See the job",
-    "apply": "Apply",
-    "viewOffer": "Open the job's page",
-    "back": "Back to the jobs",
-    "newTab": "(new tab)",
-    "until": "Applications until {date}",
-    "clearSearch": "Clear the search"
+    "posts": "{count, plural, other {# positions}}"
   }
 }

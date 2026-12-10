@@ -10,7 +10,7 @@ import { CareersShell } from "./careers-shell";
 import { CompanyHero, websiteHref } from "./company-hero";
 import { CompanyPageSkeleton } from "./company-page-skeleton";
 import { JobAlertDialog } from "./job-alert-dialog";
-import { OfferRow } from "./offer-tiles";
+import { OfferRow } from "./offer-row";
 import { PhotoBento } from "./photo-bento";
 
 /** A business and its open offers, for someone who is not on Rabotka. */
@@ -134,7 +134,7 @@ export function CompanyPage({
               <ul className="space-y-3">
                 {page.offers.map((o) => (
                   <li key={o.reference}>
-                    <OfferRow offer={o} company={page.company} href={`/careers/${slug}/${o.reference}`} tone="card" />
+                    <OfferRow offer={o} company={page.company} href={`/careers/${slug}/${o.reference}`} />
                   </li>
                 ))}
               </ul>

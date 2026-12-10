@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { offerBadges, offerPay, publishedAgo } from "./offer-facts";
+import { offerBadges, offerPay } from "./offer-facts";
 
 const suffix = (flow: string) => ({ MONTHLY: "/ mois", DAILY: "/ jour" })[flow] ?? flow;
 
@@ -35,22 +35,5 @@ describe("offerPay", () => {
       /^350\s000 FCFA \/ mois$/,
     );
     expect(offerPay({ amount: 50, currency: "USD", paymentFlow: "DAILY" }, "en", suffix)).toBe("$50 / jour");
-  });
-});
-
-describe("publishedAgo", () => {
-  const now = new Date("2026-12-10T12:00:00Z");
-  const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
-
-  it("speaks in days, then weeks, months and years", () => {
-    expect(publishedAgo(ago(0), now, "fr")).toBe("aujourd’hui");
-    expect(publishedAgo(ago(3), now, "fr")).toBe("il y a 3 jours");
-    expect(publishedAgo(ago(15), now, "fr")).toBe("il y a 2 semaines");
-    expect(publishedAgo(ago(65), now, "en")).toBe("2 months ago");
-    expect(publishedAgo(ago(400), now, "en")).toBe("last year");
-  });
-
-  it("never says a date in the future", () => {
-    expect(publishedAgo(ago(-1), now, "fr")).toBe("aujourd’hui");
   });
 });

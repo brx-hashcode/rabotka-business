@@ -3,7 +3,7 @@
 import type { Locale } from "#/i18n/config";
 import { contentLocale, contentMessages } from "#/i18n/content";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -22,7 +22,6 @@ import {
 import { toast } from "sonner";
 
 import { Bone } from "#/components/page-skeletons";
-import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
@@ -39,7 +38,7 @@ import {
   uploadCareersCover,
   type CareersPage,
 } from "#/lib/api/business-controller";
-import { EMBED_HEIGHT_MESSAGE, embedPath, embedSnippet, type EmbedLayout, type EmbedTheme } from "#/features/careers/embed";
+import { embedSnippet } from "#/features/careers/embed";
 import { getCareersCompany } from "#/lib/api/careers-controller";
 import { copyText } from "#/lib/clipboard";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -435,12 +434,8 @@ function DistributeSwitch({
 function EmbedSection({ origin, slug }: Readonly<{ origin: string; slug: string }>) {
   const t = useTranslations("careersEditor.embed");
   const whyNot = useWhyNot();
-  const [layout, setLayout] = useState<EmbedLayout>("grid");
-  const [header, setHeader] = useState(false);
-  const [theme, setTheme] = useState<EmbedTheme>("light");
-  const options = { layout, header, theme };
   // Empty while rendering on the server: the address is the browser's.
-  const code = origin ? embedSnippet(origin, slug, options) : "";
+  const code = origin ? embedSnippet(origin, slug) : "";
   return (
     <Section
       id="integrer"
@@ -462,93 +457,10 @@ function EmbedSection({ origin, slug }: Readonly<{ origin: string; slug: string 
         </button>
       }
     >
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Segmented
-          label={t("layout")}
-          value={layout}
-          onChange={setLayout}
-          options={[
-            { value: "grid", label: t("grid") },
-            { value: "list", label: t("list") },
-          ]}
-        />
-        <Segmented
-          label={t("theme")}
-          value={theme}
-          onChange={setTheme}
-          options={[
-            { value: "light", label: t("light") },
-            { value: "dark", label: t("dark") },
-          ]}
-        />
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox checked={header} onCheckedChange={(c) => setHeader(c === true)} />
-          {t("header")}
-        </label>
-      </div>
       <pre className="overflow-x-auto whitespace-pre rounded-2xl bg-page p-4 font-mono text-xs leading-relaxed">
         <code>{code || " "}</code>
       </pre>
-      <div className="space-y-2">
-        <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">{t("preview")}</p>
-        <EmbedPreview slug={slug} src={embedPath(slug, options)} dark={theme === "dark"} title={t("preview")} />
-      </div>
     </Section>
-  );
-}
-
-/** Two or three choices side by side, one picked. */
-function Segmented<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: Readonly<{ label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }>) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-page p-1">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "rounded-full px-3.5 py-1.5 font-medium text-sm transition-colors",
-            value === o.value ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** The list as the business's site will show it, sized by the height it tells, as embed.js does. */
-function EmbedPreview({ slug, src, dark, title }: Readonly<{ slug: string; src: string; dark: boolean; title: string }>) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = useState(360);
-  useEffect(() => {
-    const listen = (e: MessageEvent) => {
-      if (e.source !== frame.current?.contentWindow || e.data?.type !== EMBED_HEIGHT_MESSAGE || e.data.slug !== slug) return;
-      if (typeof e.data.height === "number") setHeight(Math.max(80, Math.min(Math.ceil(e.data.height), 20000)));
-    };
-    window.addEventListener("message", listen);
-    return () => window.removeEventListener("message", listen);
-  }, [slug]);
-  return (
-    <div className={cn("overflow-hidden rounded-2xl p-3", dark ? "bg-neutral-950" : "bg-white")}>
-      <iframe
-        ref={frame}
-        key={src}
-        src={src}
-        title={title}
-        scrolling="no"
-        style={{ height, colorScheme: dark ? "dark" : "light" }}
-        className="block w-full border-0 bg-transparent"
-      />
-    </div>
   );
 }
 

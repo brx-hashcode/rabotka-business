@@ -1,4 +1,4 @@
-import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import type { Locale } from "#/i18n/config";
 import { formatMoney } from "#/features/money/money";
 import type { CareersOfferSummary } from "#/lib/api/careers-controller";
 
@@ -31,19 +31,4 @@ export function offerPay(
   if (o.amount == null || o.amount <= 0) return null;
   const amount = formatMoney(o.amount, o.currency ?? "XAF", locale);
   return o.paymentFlow ? `${amount} ${suffix(o.paymentFlow)}` : amount;
-}
-
-const DAY = 24 * 60 * 60 * 1000;
-
-/**
- * « il y a 3 jours », « aujourd'hui », « il y a 2 semaines »: how long ago
- * an offer went online, in the visitor's language.
- */
-export function publishedAgo(iso: string, now: Date, locale: Locale): string {
-  const rtf = new Intl.RelativeTimeFormat(INTL_LOCALE[locale], { numeric: "auto" });
-  const days = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / DAY));
-  if (days < 7) return rtf.format(-days, "day");
-  if (days < 30) return rtf.format(-Math.floor(days / 7), "week");
-  if (days < 365) return rtf.format(-Math.floor(days / 30), "month");
-  return rtf.format(-Math.floor(days / 365), "year");
 }
