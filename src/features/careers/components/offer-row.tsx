@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { IconChevronRight, IconClock, IconUsers } from "@tabler/icons-react";
 
 import type { Locale } from "#/i18n/config";
-import type { CareersCompany, CareersOfferSummary } from "#/lib/api/careers-controller";
+import type { CareersOfferSummary } from "#/lib/api/careers-controller";
 import { cn } from "#/lib/utils";
 import { offerBadges, offerPay, type OfferBadge } from "../offer-facts";
 import { offerPlace } from "./careers-shell";
@@ -31,11 +31,7 @@ function Badge({ badge }: Readonly<{ badge: OfferBadge }>) {
 }
 
 /** An offer on the careers page: its picture, title, where, what contract, how much. */
-export function OfferRow({
-  offer: o,
-  company,
-  href,
-}: Readonly<{ offer: CareersOfferSummary; company: Pick<CareersCompany, "name" | "logoUrl" | "coverUrl">; href: string }>) {
+export function OfferRow({ offer: o, href }: Readonly<{ offer: CareersOfferSummary; href: string }>) {
   const t = useTranslations("careers");
   const labels = useTranslations("labels");
   const locale = useLocale() as Locale;
@@ -50,7 +46,7 @@ export function OfferRow({
       href={href}
       className="flex items-center gap-4 rounded-3xl bg-card p-3 pr-4 transition-colors hover:bg-card/80 sm:pr-5"
     >
-      <OfferCover offer={o} company={company} compact className="aspect-[4/3] w-20 shrink-0 rounded-2xl sm:w-28" />
+      <OfferCover offer={o} className="aspect-[4/3] w-20 shrink-0 rounded-2xl sm:w-28" />
       <span className="min-w-0 flex-1 space-y-1">
         <span className="block truncate font-semibold text-[16px]">{o.title}</span>
         <span className="block truncate text-muted-foreground text-sm">{facts.join(" · ")}</span>

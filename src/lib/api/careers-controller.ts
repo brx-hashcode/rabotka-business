@@ -43,8 +43,8 @@ export type CareersOfferSummary = {
   /** The currency `amount` is in (USD in the DRC, XAF/XOF in the CFA zone). */
   currency?: string;
   paymentFlow?: PaymentFlow | null;
-  /** Its métier; `icon` is an emoji. */
-  category?: { name: string; icon: string | null } | null;
+  /** Its métier; `icon` is an emoji, `slug` picks the card's drawing. */
+  category?: { name: string; icon: string | null; slug?: string } | null;
   /** Published within the last 7 days: « Nouveau ». */
   isNew?: boolean;
   /** Days left to apply, rounded up; null: no closing date. */
