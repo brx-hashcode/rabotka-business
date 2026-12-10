@@ -25,6 +25,7 @@ import { formatMoney } from "#/features/money/money";
 import type { Translator } from "#/i18n/translator";
 import { getCareersOffer } from "#/lib/api/careers-controller";
 import { CareersShell, CompanyLogo, offerPlace } from "./careers-shell";
+import { OfferCover } from "./offer-cover";
 
 const longDate = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" });
@@ -147,7 +148,10 @@ export function OfferPage({
   return (
     <CareersShell>
       <div className="space-y-6 pb-24">
-        <article className="space-y-10 rounded-3xl bg-card p-6 sm:p-10">
+        <article className="space-y-10 overflow-hidden rounded-3xl bg-card p-6 sm:p-10">
+          {o.coverUrl && (
+            <OfferCover offer={o} company={company} className="-mx-6 -mt-6 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
+          )}
           <header className="space-y-5">
             {/* Back, and who recruits, on one line; the title has the whole width. */}
             <div className="flex items-center gap-3">

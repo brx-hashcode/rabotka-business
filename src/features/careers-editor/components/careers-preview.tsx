@@ -5,6 +5,7 @@ import { IconBriefcase, IconChevronRight, IconExternalLink } from "@tabler/icons
 
 import { offerPlace } from "#/features/careers/components/careers-shell";
 import { CompanyHero, websiteHref } from "#/features/careers/components/company-hero";
+import { OfferCover } from "#/features/careers/components/offer-cover";
 import { EMPLOYMENT_LABEL } from "#/features/offers/offer-labels";
 import type { CareersOfferSummary } from "#/lib/api/careers-controller";
 
@@ -102,7 +103,8 @@ export function CareersPreview({
                 : `${offers.length} offre${offers.length > 1 ? "s" : ""} ouverte${offers.length > 1 ? "s" : ""}`}
           </p>
           {shown.map((o) => (
-            <div key={o.reference} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3">
+            <div key={o.reference} className="flex items-center gap-3 rounded-2xl bg-card p-2 pr-4">
+              <OfferCover offer={o} company={company} compact className="aspect-[4/3] w-14 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-sm">{o.title}</span>
                 <span className="block truncate text-muted-foreground text-xs">

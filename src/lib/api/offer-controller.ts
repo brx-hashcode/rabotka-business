@@ -77,6 +77,8 @@ export type Offer = OfferListItem & {
   address: string | null;
   countryCode: string | null;
   categoryId: string | null;
+  /** « Photo de l'offre »; null: the careers page's cover stands in. */
+  coverUrl: string | null;
   note: string | null;
   questions: OfferQuestion[];
   /** « Refus automatique » of knocked-out candidates; null: off. Its owner alone reads it. */
@@ -254,6 +256,7 @@ class OfferController extends BusinessBaseController {
       address: str(o.address),
       countryCode: str(o.country_code),
       categoryId: str(o.category_id),
+      coverUrl: str(o.cover_url),
       note: str(o.note),
       // Absent from a backend older than the questions.
       questions: Array.isArray(o.questions)
@@ -269,6 +272,17 @@ class OfferController extends BusinessBaseController {
         : [],
       autoRefuse: toAutoRefuse(o.autoRefuse),
     };
+  }
+
+  /** « Photo de l'offre »: replaced on its own, never with the offer's fields. */
+  uploadCover(id: string, file: File): Promise<{ id: string; coverUrl: string | null }> {
+    const form = new FormData();
+    form.append("image", file);
+    return this.post(`/business/me/job-offers/${encodeURIComponent(id)}/cover`, form);
+  }
+
+  removeCover(id: string): Promise<{ id: string; coverUrl: string | null }> {
+    return this.delete(`/business/me/job-offers/${encodeURIComponent(id)}/cover`);
   }
 
   async applicants(id: string): Promise<OfferApplicant[]> {
@@ -429,6 +443,8 @@ export type PayBenchmark = {
   paymentFlow: PaymentFlow;
 };
 export const updateOffer = controller.update.bind(controller);
+export const uploadOfferCover = controller.uploadCover.bind(controller);
+export const removeOfferCover = controller.removeCover.bind(controller);
 export const deleteOffer = controller.remove.bind(controller);
 export const closeOffer = controller.close.bind(controller);
 export const republishOffer = controller.republish.bind(controller);

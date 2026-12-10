@@ -40,7 +40,9 @@ import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFl
 import { cleanQuestions, questionProblem } from "../offer-questions";
 import { OfferLanguageProvider } from "../offer-language";
 import { AUTO_REFUSE_DEFAULT_DAYS, AUTO_REFUSE_MESSAGE_MAX, AutoRefuseField } from "./auto-refuse-field";
+import type { CoverPick } from "../offer-cover";
 import { OfferAiDialog } from "./offer-ai-dialog";
+import { OfferCoverField } from "./offer-cover-field";
 import { PayBenchmarkLine } from "./pay-benchmark-line";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
@@ -214,6 +216,7 @@ export function OfferForm({
   pending,
   keepSchedule,
   aside,
+  cover,
   onSubmit,
   onCancel,
 }: Readonly<{
@@ -222,6 +225,8 @@ export function OfferForm({
   pending?: boolean;
   keepSchedule?: string;
   aside?: ReactNode;
+  /** « Photo de l'offre »: held by the page, which sends it once the offer is saved. */
+  cover?: { value: CoverPick; onChange: (v: CoverPick) => void };
   onSubmit: (values: OfferFormValues, countryName: string | undefined) => void;
   onCancel?: () => void;
 }>) {
@@ -430,6 +435,7 @@ export function OfferForm({
                 </FormItem>
               )}
             />
+            {cover && <OfferCoverField value={cover.value} onChange={cover.onChange} />}
           </Section>
 
           <Section title={t("typeAndDate")}>

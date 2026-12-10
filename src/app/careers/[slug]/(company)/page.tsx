@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { CompanyEmbed } from "#/features/careers/components/company-embed";
+import { CompanyEmbed } from "#/features/careers/components/embed/company-embed";
 import { CompanyPage } from "#/features/careers/components/company-page";
-import { embedTheme, isEmbed } from "#/features/careers/embed";
+import { embedOptions, isEmbed } from "#/features/careers/embed";
 import { careersCompanyServer } from "#/lib/api/careers-server";
 import { NOINDEX } from "#/lib/seo/indexed-host";
 import { siteOrigin } from "#/lib/seo/site";
 
 type Params = {
   params: Promise<{ slug: string }>;
-  /** `embed=1` (+ `theme`): the list inside the business's own site; `alertes=1`: the sign-up open. */
+  /** `embed=1` (+ `theme`, `layout`, `header`, `limit`): the list inside the business's own site; `alerts=1`: the sign-up open. */
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
@@ -46,7 +46,7 @@ export default async function Page({ params, searchParams }: Params) {
   const query = await searchParams;
   const page = await careersCompanyServer(slug);
   // In another site's frame: a short line rather than a 404 page.
-  if (isEmbed(query.embed)) return <CompanyEmbed slug={slug} initial={page ?? undefined} theme={embedTheme(query.theme)} />;
+  if (isEmbed(query.embed)) return <CompanyEmbed slug={slug} initial={page ?? undefined} options={embedOptions(query)} />;
   if (page === null) notFound();
   // An address from before the business was renamed: on to the current one
   // (a real 308: the page no longer streams before it is decided).
