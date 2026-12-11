@@ -21,7 +21,7 @@ export function TestCard({ token, business, test }: Readonly<{ token: string; bu
     const done = test.state === "DONE";
     const Icon = done ? IconCircleCheck : IconClockX;
     return (
-      <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
+      <section className="flex items-start gap-3 rounded-3xl bg-card p-5 sm:p-7">
         <span
           className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${done ? "bg-chip-green text-chip-green-foreground" : "bg-page text-muted-foreground"}`}
         >
@@ -36,7 +36,7 @@ export function TestCard({ token, business, test }: Readonly<{ token: string; bu
   }
 
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-lime text-[#0f2414]">
           <IconClipboardCheck className="size-5" />

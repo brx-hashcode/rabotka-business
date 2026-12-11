@@ -10,7 +10,7 @@ import { getInitials } from "#/lib/utils";
 export function CareersShell({ children }: Readonly<{ children: ReactNode }>) {
   const t = useTranslations("careers.shell");
   return (
-    <main className="min-h-svh bg-page px-4 py-8 sm:py-14">
+    <main className="min-h-svh bg-page px-2 py-8 sm:px-4 sm:py-14">
       <div className="mx-auto w-full max-w-2xl space-y-6">
         <div className="flex justify-center">
           <BusinessLockup />

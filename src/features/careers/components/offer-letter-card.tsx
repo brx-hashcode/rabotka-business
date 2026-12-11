@@ -53,7 +53,7 @@ export function OfferLetterCard({ token, business, letter }: Readonly<{ token: s
     }[letter.status];
     const Icon = look.icon;
     return (
-      <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
+      <section className="flex items-start gap-3 rounded-3xl bg-card p-5 sm:p-7">
         <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${look.tone}`}>
           <Icon className="size-5" />
         </span>
@@ -79,7 +79,7 @@ export function OfferLetterCard({ token, business, letter }: Readonly<{ token: s
   ];
 
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-lime text-[#0f2414]">
           <IconFileCertificate className="size-5" />

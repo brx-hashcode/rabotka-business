@@ -59,7 +59,7 @@ export function TestPage({ token, initial }: Readonly<{ token: string; initial: 
           <BusinessLockup compact />
         </div>
         {initial === null || (query.isError && !view) ? (
-          <section className="space-y-2 rounded-3xl bg-card p-6 sm:p-8">
+          <section className="space-y-2 rounded-3xl bg-card p-5 sm:p-8">
             <h1 className="font-semibold text-xl">{t("invalidTitle")}</h1>
             <p className="text-muted-foreground text-sm leading-relaxed">{initial === null ? t("invalid") : t("unavailable")}</p>
           </section>
@@ -128,7 +128,7 @@ function Intro({ token, view }: Readonly<{ token: string; view: CandidateTestVie
     t("rules.once"),
   ];
   return (
-    <section className="space-y-5 rounded-3xl bg-card p-6 sm:p-8">
+    <section className="space-y-5 rounded-3xl bg-card p-5 sm:p-8">
       <div className="space-y-2">
         <h1 className="font-semibold text-xl leading-tight">{t("title", { business: view.business.name })}</h1>
         <p className="text-muted-foreground text-sm leading-relaxed">{t("until", { date: day })}</p>
@@ -382,7 +382,7 @@ function Ended({ view }: Readonly<{ view: CandidateTestView }>) {
   const leftPage = view.endedBy === "LEFT_PAGE";
   const Icon = leftPage ? IconAlertTriangle : done ? IconCircleCheck : IconClockX;
   return (
-    <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="flex items-start gap-3 rounded-3xl bg-card p-5 sm:p-7">
       <span
         className={cn(
           "flex size-11 shrink-0 items-center justify-center rounded-2xl",

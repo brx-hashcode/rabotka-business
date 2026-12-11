@@ -39,7 +39,14 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** A « Fichier » answer: a document or a photo of it. */
 const FILE_ACCEPT = `${ACCEPT},image/jpeg,image/png,image/webp`;
-const field = "h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none md:text-[15px]";
+// `dark:bg-page`: the shared Input lightens itself in dark mode, which left
+// these fields a different shade from the phone and the CV.
+// The focus mark is drawn INSIDE the field: the shared Input's 3px ring grew
+// outwards on focus, and the field looked as if it moved.
+const focusMark = "transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60";
+const field = `h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none md:text-[15px] dark:bg-page ${focusMark}`;
+/** Enough to catch a typo; the server checks it properly. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const label = "font-medium text-sm";
 
 /** The tab's storage is only written by this page: nothing to listen to. */
@@ -90,7 +97,21 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
   const offerCountry = page?.offer.countryCode?.toUpperCase();
   const phoneCountry = pickedCountry ?? (offerCountry && offered.includes(offerCountry) ? offerCountry : "CG");
   const phone = applicantPhone(phoneCountry, details.phone, offered);
-  const ready = !!cv && consent && !missing && !!phone && Object.values(details).every((v) => v.trim());
+  // Shown once they have pressed « Envoyer »: in French, under each field,
+  // rather than the browser's own bubble (in the browser's language).
+  const [tried, setTried] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const required = t("apply.required");
+  const errors = {
+    lastName: details.lastName.trim() ? "" : required,
+    firstName: details.firstName.trim() ? "" : required,
+    email: !details.email.trim() ? required : EMAIL.test(details.email.trim()) ? "" : t("apply.emailInvalid"),
+    cv: cv ? "" : t("apply.cvMissing"),
+    consent: consent ? "" : t("apply.consentMissing"),
+  };
+  const answerError = (q: CareersQuestion) => (q.required && !answers[q.id]?.trim() ? t("apply.answerMissing") : "");
+  const ready = !!cv && consent && !missing && !!phone && Object.values(errors).every((e) => !e);
+  const shown = (error: string) => (tried ? error : "");
 
   // « Candidature envoyée » for this tab only (sent-here.ts): a refresh or
   // « back » shows it again, a link passed on never does.
@@ -133,12 +154,22 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (ready) send.mutate();
+    if (ready) {
+      send.mutate();
+      return;
+    }
+    setTried(true);
+    // To the first thing missing, once the errors are on screen.
+    requestAnimationFrame(() => {
+      const first = document.querySelector<HTMLElement>("[data-invalid='true']");
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      first?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+    });
   }
 
   return (
     <CareersShell>
-      <section className="space-y-7 rounded-3xl bg-card p-6 sm:p-10">
+      <section className="space-y-7 rounded-3xl bg-card p-5 sm:p-10">
         {query.isLoading ? (
           <div className="space-y-4">
             <Bone className="h-6 w-2/3" />
@@ -166,7 +197,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
             </Link>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-6">
+          <form onSubmit={submit} noValidate className="space-y-6">
             {/* As on the offer: back, and who recruits, on one line; the heading below. */}
             <div className="flex items-center gap-3">
               <Link
@@ -193,21 +224,22 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               <p className="text-muted-foreground">{page.offer.title}</p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               {/* Nom first, as people here write their name (and as the CV and the ID do). */}
-              <TextField title={t("apply.lastName")} placeholder={t("apply.lastNamePlaceholder")} autoComplete="family-name" value={details.lastName} onChange={(v) => setDetails({ ...details, lastName: v })} />
-              <TextField title={t("apply.firstName")} placeholder={t("apply.firstNamePlaceholder")} autoComplete="given-name" value={details.firstName} onChange={(v) => setDetails({ ...details, firstName: v })} />
-              <TextField title={t("apply.email")} placeholder={t("apply.emailPlaceholder")} type="email" autoComplete="email" value={details.email} onChange={(v) => setDetails({ ...details, email: v })} />
+              <TextField title={t("apply.lastName")} placeholder={t("apply.lastNamePlaceholder")} autoComplete="family-name" value={details.lastName} error={shown(errors.lastName)} onChange={(v) => setDetails({ ...details, lastName: v })} />
+              <TextField title={t("apply.firstName")} placeholder={t("apply.firstNamePlaceholder")} autoComplete="given-name" value={details.firstName} error={shown(errors.firstName)} onChange={(v) => setDetails({ ...details, firstName: v })} />
+              <TextField title={t("apply.email")} placeholder={t("apply.emailPlaceholder")} type="email" autoComplete="email" value={details.email} error={shown(errors.email)} onChange={(v) => setDetails({ ...details, email: v })} />
               <PhoneField
                 country={phoneCountry}
                 onCountryChange={setPickedCountry}
                 value={details.phone}
                 onChange={(v) => setDetails({ ...details, phone: v })}
                 offered={offered}
+                showErrors={tried}
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" data-invalid={!!shown(errors.cv) || undefined}>
               <p className={label}>{t("apply.cv")}</p>
               <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
               {cv ? (
@@ -232,14 +264,29 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
                 <button
                   type="button"
                   onClick={() => input.current?.click()}
-                  className="flex w-full flex-col items-center gap-1.5 rounded-xl bg-page px-4 py-7 text-center transition-colors hover:bg-page/70"
+                  // A file dropped from the desktop, as well as picked.
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    pick(e.dataTransfer.files?.[0]);
+                  }}
+                  className={cn(
+                    "flex w-full flex-col items-center gap-1.5 rounded-xl bg-page px-4 py-7 text-center transition-colors hover:bg-page/70",
+                    dragging && "bg-brand-lime/20 ring-2 ring-brand-lime",
+                    shown(errors.cv) && "ring-2 ring-destructive/60 ring-inset",
+                  )}
                 >
                   <IconUpload className="size-6" />
-                  <span className="font-medium">{t("apply.addCv")}</span>
+                  <span className="font-medium">{dragging ? t("apply.dropCv") : t("apply.addCv")}</span>
                   <span className="text-foreground/60 text-xs">{t("apply.cvHint")}</span>
                 </button>
               )}
-              {cvError && <p className="text-destructive text-sm">{cvError}</p>}
+              {(cvError || shown(errors.cv)) && <p className="text-destructive text-sm">{cvError || shown(errors.cv)}</p>}
             </div>
 
             {aiSignals && (
@@ -259,21 +306,28 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
                 });
                 setAnswers((prev) => ({ ...prev, [q.id]: file?.name ?? "" }));
               };
-              return q.kind === "FILE" ? (
-                <FileQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
-              ) : q.kind === "VOICE" ? (
-                <VoiceQuestionField key={q.id} question={q} file={files[q.id] ?? null} onChange={attach} />
-              ) : (
-                <QuestionField
-                  key={q.id}
-                  question={q}
-                  value={answers[q.id] ?? ""}
-                  onChange={(v) => {
-                    setAnswers({ ...answers, [q.id]: v });
-                    pasted.changed(q.id, v);
-                  }}
-                  pasteHandlers={pasted.handlers(q.id)}
-                />
+              const error = shown(answerError(q));
+              const fieldFor =
+                q.kind === "FILE" ? (
+                  <FileQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
+                ) : q.kind === "VOICE" ? (
+                  <VoiceQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
+                ) : (
+                  <QuestionField
+                    question={q}
+                    value={answers[q.id] ?? ""}
+                    onChange={(v) => {
+                      setAnswers({ ...answers, [q.id]: v });
+                      pasted.changed(q.id, v);
+                    }}
+                    pasteHandlers={pasted.handlers(q.id)}
+                  />
+                );
+              return (
+                <div key={q.id} className="space-y-1.5" data-invalid={!!error || undefined}>
+                  {fieldFor}
+                  {error && <p className="text-destructive text-sm">{error}</p>}
+                </div>
               );
             })}
 
@@ -296,15 +350,23 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
               className="absolute -left-[9999px] size-px opacity-0"
             />
 
-            <label className="flex items-start gap-3 text-sm">
-              <Checkbox checked={consent} onCheckedChange={(c) => setConsent(c === true)} className="mt-0.5" />
-              <span>
-                {t("apply.consent", { company: page.company.name })}{" "}
-                <a href="https://www.rabotka.work/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                  {t("apply.privacy")}
-                </a>
-              </span>
-            </label>
+            <div className="space-y-1.5" data-invalid={!!shown(errors.consent) || undefined}>
+              <label className="flex items-start gap-3 text-sm">
+                <Checkbox
+                  checked={consent}
+                  onCheckedChange={(c) => setConsent(c === true)}
+                  aria-invalid={!!shown(errors.consent) || undefined}
+                  className="mt-0.5"
+                />
+                <span>
+                  {t("apply.consent", { company: page.company.name })}{" "}
+                  <a href="https://www.rabotka.work/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    {t("apply.privacy")}
+                  </a>
+                </span>
+              </label>
+              {shown(errors.consent) && <p className="pl-7 text-destructive text-sm">{errors.consent}</p>}
+            </div>
 
             <label className="flex items-start gap-3 text-sm">
               <Checkbox checked={keep} onCheckedChange={(c) => setKeep(c === true)} className="mt-0.5" />
@@ -320,9 +382,10 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
             <button
               type="submit"
-              disabled={!ready || send.isPending}
-              title={whyNot([send.isPending, "wait"], [details.phone.trim() && !phone, { say: t("apply.phoneCheck") }], [!ready, "complete"])}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white disabled:opacity-50"
+              // Never greyed out for something missing: pressing it says what.
+              disabled={send.isPending}
+              title={whyNot([send.isPending, "wait"])}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {send.isPending && <Loader className="size-5 animate-spin" />}
               {t("apply.submit")}
@@ -341,9 +404,10 @@ function TextField({
   type = "text",
   autoComplete,
   placeholder,
-}: Readonly<{ title: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; placeholder?: string }>) {
+  error,
+}: Readonly<{ title: string; value: string; onChange: (v: string) => void; type?: string; autoComplete?: string; placeholder?: string; error?: string }>) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block space-y-1.5" data-invalid={!!error || undefined}>
       <span className={label}>{title}</span>
       <Input
         type={type}
@@ -352,8 +416,10 @@ function TextField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
-        className={`${field} placeholder:text-muted-foreground/60`}
+        aria-invalid={!!error || undefined}
+        className={cn(field, "placeholder:text-muted-foreground/60", error && "ring-2 ring-destructive/60 ring-inset")}
       />
+      {error && <span className="block text-destructive text-sm">{error}</span>}
     </label>
   );
 }
@@ -514,7 +580,7 @@ function QuestionField({
           rows={7}
           onChange={(e) => onChange(e.target.value)}
           aria-label={q.label}
-          className="min-h-40 rounded-2xl border-0 bg-page px-4 py-3 text-base shadow-none md:text-[15px]"
+          className={cn("min-h-40 rounded-2xl border-0 bg-page px-4 py-3 text-base shadow-none md:text-[15px] dark:bg-page", focusMark)}
         />
         <p className="text-right text-muted-foreground text-xs tabular-nums">{t("charCount", { count: value.length, max: (3000).toLocaleString(INTL_LOCALE[locale]) })}</p>
       </div>

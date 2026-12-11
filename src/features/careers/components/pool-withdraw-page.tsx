@@ -22,7 +22,7 @@ export function PoolWithdrawPage({ token }: Readonly<{ token: string }>) {
         <div className="flex justify-center">
           <BusinessLockup />
         </div>
-        <section className="space-y-5 rounded-3xl bg-card p-6 sm:p-8">
+        <section className="space-y-5 rounded-3xl bg-card p-5 sm:p-8">
           {withdraw.isSuccess ? (
             <div className="flex items-start gap-3 rounded-2xl bg-chip-green p-4 text-chip-green-foreground">
               <IconCheck className="mt-0.5 size-5 shrink-0" />

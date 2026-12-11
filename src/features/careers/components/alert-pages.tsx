@@ -24,7 +24,7 @@ function Frame({ children }: Readonly<{ children: ReactNode }>) {
         <div className="flex justify-center">
           <BusinessLockup />
         </div>
-        <section className="space-y-5 rounded-3xl bg-card p-6 sm:p-8">{children}</section>
+        <section className="space-y-5 rounded-3xl bg-card p-5 sm:p-8">{children}</section>
         <p className="text-center text-muted-foreground text-xs">{t("poweredBy")}</p>
       </div>
     </main>
