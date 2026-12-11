@@ -94,6 +94,13 @@
     "refuseNote": "Un mot pour la personne (facultatif)",
     "compareAria": "Comparer {name}",
     "imported": "CV importé",
+    "importedSheet": "Importé d'un fichier",
+    "noCv": "Sans CV",
+    "addCv": "Ajouter un CV",
+    "addCvSending": "Envoi du CV…",
+    "addCvDone": "CV ajouté",
+    "addCvRead": "CV ajouté : son analyse commence",
+    "addCvFailed": "Le CV n'a pas pu être ajouté.",
     "noEmail": "Aucune adresse e-mail trouvée sur ce CV : contactez la personne directement.",
     "decided": "Décision enregistrée.",
     "retainTextNoEmail": "Elle compte dans vos postes pourvus. Aucune adresse e-mail sur son CV : prévenez-la vous-même.",
@@ -435,6 +442,8 @@
     "importDeviceHint": "Analysés et classés avec les candidats",
     "importMail": "Importer des CV depuis votre messagerie",
     "importMailHint": "Les CV reçus par e-mail, classés avec les candidats",
+    "importSheet": "Importer un fichier Excel",
+    "importSheetHint": "Des candidats que vous avez déjà, sans CV",
     "republishDeadline": "Date limite de candidature (facultatif)"
   },
   "applicants": {

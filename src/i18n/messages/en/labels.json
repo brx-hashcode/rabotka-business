@@ -66,7 +66,8 @@
     "alert": "Job alert",
     "site": "Your website",
     "importDevice": "Import (computer)",
-    "importGmail": "Import (mailbox)"
+    "importGmail": "Import (mailbox)",
+    "importSheet": "Import (spreadsheet)"
   },
   "offer": {
     "dayAt": "{day} at {time}",

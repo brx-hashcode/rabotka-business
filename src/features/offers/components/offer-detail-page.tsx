@@ -19,6 +19,7 @@ import {
   IconCircleX,
   IconFileCv,
   IconFileUpload,
+  IconTableImport,
   IconMail,
   IconFileSearch,
   IconFileText,
@@ -120,6 +121,7 @@ import { useConfirmedShortlist } from "../use-shortlist";
 import { BulkRefuseDialog } from "./bulk-refuse-dialog";
 import { BulkMessageDialog } from "#/features/messages/components/bulk-message-dialog";
 import { OfferBoard } from "./offer-board";
+import { ImportCandidatesDialog } from "#/features/imports/components/import-candidates-dialog";
 import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
 import { AudioAnswer } from "./audio-answer";
@@ -194,6 +196,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [confirmClose, setConfirmClose] = useState(false);
   // « Importer des CV »: from the computer (a dialog), or from the mailbox (its mail sheet).
   const [importing, setImporting] = useState(false);
+  const [importingSheet, setImportingSheet] = useState(false);
   // « Test pratique »: the offer's test in a sheet, from the « ⋯ » menu.
   const [testOpen, setTestOpen] = useState(false);
   const offerTest = useQuery({ queryKey: offerTestKey(id), queryFn: () => getOfferTest(id) });
@@ -372,6 +375,13 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                     ...(hire && (o.status === "ACTIVE" || o.status === "PARTIALLY_FILLED")
                       ? [
                           { key: "import", label: t("importDevice"), icon: IconFileUpload, onSelect: () => setImporting(true), hint: t("importDeviceHint") },
+                          {
+                            key: "import-sheet",
+                            label: t("importSheet"),
+                            icon: IconTableImport,
+                            onSelect: () => setImportingSheet(true),
+                            hint: t("importSheetHint"),
+                          },
                           ...(mailImport.available
                             ? [
                                 {
@@ -458,6 +468,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
 
       {o && <OfferTestSheet open={testOpen} onOpenChange={setTestOpen} offerId={o.id} jobTitle={o.title} canEdit={hire} />}
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
+      {o && <ImportCandidatesDialog offerId={o.id} offerTitle={o.title} open={importingSheet} onOpenChange={setImportingSheet} />}
       {mailImport.sheet}
 
       <ActionDialog
