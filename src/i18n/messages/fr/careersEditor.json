@@ -89,5 +89,15 @@
     "copied": "Code copié.",
     "copyFailed": "Le code n'a pas pu être copié."
   },
+  "feed": {
+    "title": "Vos offres pour un intégrateur",
+    "hint": "Un lien à donner à votre prestataire : vos offres ouvertes, à jour, en JSON, YAML ou CSV.",
+    "format": "Format",
+    "copy": "Copier le lien",
+    "copied": "Lien copié.",
+    "copyFailed": "Le lien n'a pas pu être copié.",
+    "open": "Ouvrir",
+    "fresh": "Les mêmes offres que votre page carrières, mises à jour toutes les 15 minutes au plus."
+  },
   "alertSubscribers": "{count, plural, =0 {Personne ne reçoit encore vos nouvelles offres par e-mail.} one {# personne reçoit vos nouvelles offres par e-mail.} other {# personnes reçoivent vos nouvelles offres par e-mail.}}"
 }

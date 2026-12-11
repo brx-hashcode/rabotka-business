@@ -89,5 +89,15 @@
     "copied": "Code copied.",
     "copyFailed": "The code could not be copied."
   },
+  "feed": {
+    "title": "Your jobs for an integrator",
+    "hint": "A link to give your provider: your open jobs, up to date, as JSON, YAML or CSV.",
+    "format": "Format",
+    "copy": "Copy the link",
+    "copied": "Link copied.",
+    "copyFailed": "The link could not be copied.",
+    "open": "Open",
+    "fresh": "The same jobs as your careers page, refreshed at most every 15 minutes."
+  },
   "alertSubscribers": "{count, plural, =0 {Nobody gets your new jobs by e-mail yet.} one {# person gets your new jobs by e-mail.} other {# people get your new jobs by e-mail.}}"
 }
