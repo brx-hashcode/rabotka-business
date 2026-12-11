@@ -440,6 +440,7 @@
       "share": "Share with the team",
       "shareHint": "Administrators and recruiters will be able to pick CVs from it. Otherwise, nobody but you sees them.",
       "requirements": "You need the WhatsApp Business app (not personal WhatsApp), up to date, on the number's phone. A Meta window opens: pick your account and number, then scan the code shown with the app.",
+      "switchHint": "Using personal WhatsApp? Install WhatsApp Business with the same number: your chats are kept.",
       "errors": {
         "WHATSAPP_SIGNUP_FAILED": "Connecting to WhatsApp did not go through. Start again from the beginning.",
         "WHATSAPP_NUMBER_MISMATCH": "This number is not part of the WhatsApp Business account picked.",

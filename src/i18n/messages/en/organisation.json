@@ -64,6 +64,17 @@
     "failed": "The document could not be sent. Try again.",
     "sending": "Sending"
   },
+  "connections": {
+    "title": "Connections",
+    "text": "Your mailboxes, WhatsApp numbers and LinkedIn: to import CVs and publish your jobs.",
+    "mail": "Mailboxes",
+    "whatsapp": "WhatsApp Business",
+    "linkedin": "LinkedIn",
+    "mailCount": "{count, plural, =0 {None connected} one {# connected} other {# connected}}",
+    "whatsappCount": "{count, plural, =0 {No number connected} one {# number connected} other {# numbers connected}}",
+    "notConnected": "Not connected",
+    "reconnect": "Needs reconnecting"
+  },
   "mailboxes": {
     "connected": "{email} is connected.",
     "disconnectFailed": "The mailbox could not be disconnected.",
