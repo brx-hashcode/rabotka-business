@@ -178,17 +178,20 @@ export function OfferPage({
                 {o.categoryName ? ` · ${o.categoryName}` : ""}
               </p>
             </div>
-            <ul className="flex flex-wrap gap-2">
+            {/* Labelled, so « À discuter » says what is to be discussed. */}
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
               {rows.map((r) => (
-                <li key={r.label} className="inline-flex items-center gap-2 rounded-full bg-page py-1.5 pr-3.5 pl-2 text-sm">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-brand-lime text-[#0f2414]">
-                    <r.icon className="size-4" />
-                  </span>
-                  <span className="sr-only">{t("offer.facts.labelled", { label: r.label })}</span>
-                  {r.text}
-                </li>
+                <div key={r.label} className="space-y-2 rounded-2xl bg-page p-4">
+                  <dt className="flex items-center gap-2 text-muted-foreground text-xs">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-lime text-[#0f2414]">
+                      <r.icon className="size-3.5" />
+                    </span>
+                    {r.label}
+                  </dt>
+                  <dd className="font-semibold text-sm leading-snug">{r.text}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           </header>
 
           <section className="space-y-3">
