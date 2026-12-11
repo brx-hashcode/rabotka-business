@@ -235,10 +235,7 @@ export function SearchPage() {
 
           {!asking && (suggested.isLoading || (suggested.data?.length ?? 0) > 0) && (
             <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-6">
-              <div className="flex items-baseline gap-2">
-                <h2 className="font-semibold text-xl">{t("suggested")}</h2>
-                <span className="text-muted-foreground text-sm">{t("fromOffers")}</span>
-              </div>
+              <h2 className="font-semibold text-xl">{t("suggested")}</h2>
               {suggested.isLoading ? (
                 <CardGridSkeleton kind="profile" count={3} />
               ) : (
