@@ -1,9 +1,30 @@
 import type { CvMailAttachment, MailAttachmentRef } from "#/lib/api/mailbox-controller";
+import type { WhatsappCvFile } from "#/lib/api/whatsapp-numbers-controller";
 
 /** A CV ticked in a mail: its reference, plus what the file list shows. */
-export type MailPick = MailAttachmentRef & { name: string; size: number; fromName: string };
+export type MailFilePick = MailAttachmentRef & { source?: "mail"; name: string; size: number; fromName: string };
 
-export const pickKey = (p: MailAttachmentRef) => `${p.mailboxId}:${p.messageId}:${p.attachmentId}`;
+/** A CV ticked among the files a WhatsApp number received (its size is not known before it is read). */
+export type WhatsappPick = { source: "whatsapp"; numberId: string; fileId: string; name: string; size: number; fromName: string };
+
+/** A CV picked from a connected source, mailbox or WhatsApp, to send with the analysis. */
+export type MailPick = MailFilePick | WhatsappPick;
+
+export const isWhatsappPick = (p: MailPick): p is WhatsappPick => p.source === "whatsapp";
+
+export function pickKey(p: MailPick | MailAttachmentRef): string {
+  if ("source" in p && p.source === "whatsapp") return `wa:${p.fileId}`;
+  const { mailboxId, messageId, attachmentId } = p as MailAttachmentRef;
+  return `${mailboxId}:${messageId}:${attachmentId}`;
+}
+
+/** Whether a pick came from that mailbox. */
+export const fromMailbox = (p: MailPick, mailboxId: string) => !isWhatsappPick(p) && p.mailboxId === mailboxId;
+
+/** A file a WhatsApp number received, as a pick. */
+export function toWhatsappPick(numberId: string, f: WhatsappCvFile): WhatsappPick {
+  return { source: "whatsapp", numberId, fileId: f.id, name: f.name, size: 0, fromName: f.fromName ?? "" };
+}
 
 /** A file's kind from its name, as the drop zone tiles show it. */
 export function kindFromName(name: string): "pdf" | "docx" | "image" {
@@ -24,7 +45,7 @@ export function togglePick(
 }
 
 /** The attachment as a pick, from the mail it belongs to. */
-export function toPick(mailboxId: string, mail: { id: string; fromName: string }, a: CvMailAttachment): MailPick {
+export function toPick(mailboxId: string, mail: { id: string; fromName: string }, a: CvMailAttachment): MailFilePick {
   return { mailboxId, messageId: mail.id, attachmentId: a.id, name: a.name, size: a.size, fromName: mail.fromName };
 }
 

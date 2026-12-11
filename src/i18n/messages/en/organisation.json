@@ -114,5 +114,26 @@
     "save": "Save",
     "saved": "Automations saved.",
     "saveFailed": "The automations could not be saved."
+  },
+  "whatsapp": {
+    "title": "Connected WhatsApp numbers",
+    "text": "The CVs received on your WhatsApp Business, to analyse without downloading them. You keep the app and your conversations.",
+    "connected": "{phone} is connected",
+    "connect": "Connect WhatsApp Business",
+    "connectHint": "The CVs candidates send you on WhatsApp",
+    "connectedByShared": "Connected by {name}, shared with the team",
+    "connectedByPrivate": "Connected by {name}",
+    "expired": "To reconnect",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "disconnectFailed": "The number could not be disconnected. Try again in a moment.",
+    "share": "Share with the team",
+    "shareHint": "Administrators and recruiters will be able to pick CVs from it.",
+    "sharedOn": "Number shared with the team",
+    "sharedOff": "Number kept to yourself",
+    "shareFailed": "Sharing could not be changed. Try again in a moment.",
+    "confirmTitle": "Disconnect this number?",
+    "confirmText": "Rabotka will no longer receive the CVs sent to this number, and the list of files received is erased. Your WhatsApp Business app and conversations do not change.",
+    "cancel": "Cancel"
   }
 }

@@ -67,7 +67,8 @@
     "site": "Your website",
     "importDevice": "Import (computer)",
     "importGmail": "Import (mailbox)",
-    "importSheet": "Import (spreadsheet)"
+    "importSheet": "Import (spreadsheet)",
+    "importWhatsapp": "Import (WhatsApp)"
   },
   "offer": {
     "dayAt": "{day} at {time}",

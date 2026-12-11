@@ -12,14 +12,16 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/compone
 import { CvLocked, CvUsedUp } from "#/features/cv-screening/components/cv-bits";
 import { CvPicker } from "#/features/cv-screening/components/cv-picker";
 import { canAddMailbox, MailCvSheet, readableMailboxes, useConnectMailbox } from "#/features/cv-screening/components/mail-import";
+import { canAddNumber, readableNumbers, useConnectWhatsapp, WhatsappCvSheet } from "#/features/cv-screening/components/whatsapp-import";
 import type { MailPick } from "#/features/cv-screening/mail-picks";
-import { CHUNK_MAX_FILES, chunkCvBatch, mailRefs, sendRest } from "#/features/cv-screening/send-cv-batch";
+import { CHUNK_MAX_FILES, chunkCvBatch, mailRefs, sendRest, whatsappRefs } from "#/features/cv-screening/send-cv-batch";
 import { cvOutOfReach } from "#/features/subscription/packs";
 import { trialLocks } from "#/features/subscription/trial-lock";
 import { usePackOnSale } from "#/features/subscription/use-packs";
 import { getMySubscription, mySubscriptionKey } from "#/lib/api/business-controller";
 import { deleteImportedCvs, externalApplicationsKey, importOfferCvs } from "#/lib/api/careers-controller";
 import { listMailboxes, mailboxesKey } from "#/lib/api/mailbox-controller";
+import { listWhatsappNumbers, whatsappNumbersKey } from "#/lib/api/whatsapp-numbers-controller";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { useWhyNot } from "#/lib/use-why-not";
 
@@ -66,7 +68,7 @@ function useImportCvs(offerId: string, onDone: () => void) {
       const count = files.length + mails.length;
       const failed = await sendRest(
         chunkCvBatch(files, mails),
-        (c) => importOfferCvs(offerId, c.files, mailRefs(c.mails)),
+        (c) => importOfferCvs(offerId, c.files, mailRefs(c.mails), whatsappRefs(c.mails)),
         (n) => setSent((s) => s + n),
       );
       const lost = failed.reduce((n, c) => n + c.files.length + c.mails.length, 0);
@@ -218,6 +220,61 @@ export function useMailImport(offerId: string) {
               connect(mailbox.email);
             }}
             canAdd={!!boxes.data && canAddMailbox(boxes.data)}
+            action={{
+              label: (count) =>
+                send.isPending
+                  ? count > CHUNK_MAX_FILES
+                    ? t("sendingCount", { sent: send.sent, count })
+                    : t("sending")
+                  : t("start", { count: count ? String(count) : "none" }),
+              pending: send.isPending,
+            }}
+          />
+        )}
+      </>
+    ),
+  };
+}
+
+/**
+ * From the organisation's WhatsApp number: the same sheet as « Analyse de CV »
+ * (the CVs it received). `start` opens it, or the connect dialog first.
+ */
+export function useWhatsappImport(offerId: string) {
+  const t = useTranslations("offers.importCvs");
+  const query = useQuery({ queryKey: whatsappNumbersKey, queryFn: listWhatsappNumbers, staleTime: 60_000 });
+  const { room } = useCvRoom();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const { connect, dialog } = useConnectWhatsapp((n) => setOpenId(n.id));
+  const send = useImportCvs(offerId, () => setOpenId(null));
+  const mine = query.data ? readableNumbers(query.data) : [];
+  const number = mine.find((n) => n.id === openId);
+
+  return {
+    /** A number to open, or one can be connected: the menu shows it. */
+    available: !!query.data?.available && query.data.limit !== 0 && (mine.length > 0 || canAddNumber(query.data)),
+    start: () => {
+      const n = mine.find((x) => !x.expired);
+      if (n) setOpenId(n.id);
+      else connect(mine.some((x) => x.expired));
+    },
+    sheet: (
+      <>
+        {dialog}
+        {number && (
+          <WhatsappCvSheet
+            key={number.id}
+            number={number}
+            numbers={mine.filter((n) => !n.expired)}
+            open={openId !== null}
+            onOpenChange={(next) => !next && !send.isPending && setOpenId(null)}
+            picks={[]}
+            room={room}
+            onDone={(mails) => mails.length > 0 && send.mutate({ files: [], mails })}
+            onReconnect={() => {
+              setOpenId(null);
+              connect(true);
+            }}
             action={{
               label: (count) =>
                 send.isPending
