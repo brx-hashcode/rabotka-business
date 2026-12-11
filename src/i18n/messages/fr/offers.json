@@ -444,7 +444,9 @@
     "importMailHint": "Les CV reçus par e-mail, classés avec les candidats",
     "importSheet": "Importer un fichier Excel",
     "importSheetHint": "Des candidats que vous avez déjà, sans CV",
-    "republishDeadline": "Date limite de candidature (facultatif)"
+    "republishDeadline": "Date limite de candidature (facultatif)",
+    "importWhatsapp": "Importer des CV depuis WhatsApp",
+    "importWhatsappHint": "Les CV reçus sur WhatsApp, classés avec les candidats"
   },
   "applicants": {
     "tabs": {

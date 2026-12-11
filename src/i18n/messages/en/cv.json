@@ -284,7 +284,8 @@
     "fold": "Collapse the list",
     "more": "{count, plural, one {Show the # other} other {Show the # others}}",
     "add": "Add CVs",
-    "room": "{count} more possible · {hint}"
+    "room": "{count} more possible · {hint}",
+    "fromWhatsapp": "From WhatsApp"
   },
   "mail": {
     "orFromMail": "or from your mailbox",
@@ -403,5 +404,49 @@
     "confirm": "Delete the CV",
     "done": "{name}'s CV deleted.",
     "failed": "The CV could not be deleted."
+  },
+  "whatsapp": {
+    "orFromWhatsapp": "or from WhatsApp",
+    "connectNumber": "Connect WhatsApp Business",
+    "connectHint": "The CVs candidates send you on WhatsApp",
+    "toReconnect": "To reconnect",
+    "picked": "{count, plural, one {# CV picked} other {# CVs picked}}",
+    "sharedBy": "Shared by {name}",
+    "title": "Import from WhatsApp",
+    "numbers": "Your WhatsApp numbers",
+    "refreshLabel": "Refresh the files received",
+    "expired": "WhatsApp no longer gives access to this number: connect it again to see the CVs received.",
+    "reconnect": "Reconnect WhatsApp",
+    "expiredShared": "This number can no longer be read: only {name} can reconnect it.",
+    "readFailed": "The files received could not be shown. Try again in a moment.",
+    "empty": "No CV received in the last 30 days",
+    "emptyText": "PDFs, Word files and photos this number receives once connected show here for 30 days.",
+    "unknownSender": "Unknown sender",
+    "imported": "Already imported",
+    "privacy": "Rabotka does not read your conversations and sends nothing from your number: only the files you pick are fetched.",
+    "unavailable": "This file could not be shown.",
+    "connect": {
+      "title": "Connect WhatsApp Business",
+      "reconnectTitle": "Reconnect WhatsApp Business",
+      "text": "The CVs candidates send you on WhatsApp arrive in Rabotka, ready to be analysed.",
+      "confirm": "Continue with WhatsApp",
+      "waiting": "Connecting…",
+      "failed": "WhatsApp could not be connected. Try again in a moment.",
+      "points": {
+        "keep": "You keep the WhatsApp Business app and all your conversations, as before.",
+        "files": "Rabotka lists the PDFs, Word files and photos received from now on, for 30 days.",
+        "never": "Rabotka does not read your messages, never replies and sends nothing from your number."
+      },
+      "share": "Share with the team",
+      "shareHint": "Administrators and recruiters will be able to pick CVs from it. Otherwise, nobody but you sees them.",
+      "requirements": "You need the WhatsApp Business app (not personal WhatsApp), up to date, on the number's phone. A Meta window opens: pick your account and number, then scan the code shown with the app.",
+      "errors": {
+        "WHATSAPP_SIGNUP_FAILED": "Connecting to WhatsApp did not go through. Start again from the beginning.",
+        "WHATSAPP_NUMBER_MISMATCH": "This number is not part of the WhatsApp Business account picked.",
+        "WHATSAPP_LIMIT": "Your plan allows no other WhatsApp number: disconnect one or change plans.",
+        "WHATSAPP_NOT_INCLUDED": "Your plan does not include importing CVs from WhatsApp.",
+        "WHATSAPP_TAKEN": "This number is already connected to Rabotka by someone else or another company."
+      }
+    }
   }
 }

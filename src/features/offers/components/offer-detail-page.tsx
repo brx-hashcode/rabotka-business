@@ -21,6 +21,7 @@ import {
   IconFileUpload,
   IconTableImport,
   IconMail,
+  IconBrandWhatsapp,
   IconFileSearch,
   IconFileText,
   IconInbox,
@@ -122,7 +123,7 @@ import { BulkRefuseDialog } from "./bulk-refuse-dialog";
 import { BulkMessageDialog } from "#/features/messages/components/bulk-message-dialog";
 import { OfferBoard } from "./offer-board";
 import { ImportCandidatesDialog } from "#/features/imports/components/import-candidates-dialog";
-import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport } from "./import-cvs";
+import { DeleteImportedDialog, ImportCvsDialog, useCvBlock, useCvRoom, useMailImport, useWhatsappImport } from "./import-cvs";
 import { AnswerFileLink } from "./answer-file-link";
 import { AudioAnswer } from "./audio-answer";
 import { HiringManagerCard, OfferApprovalBanner } from "./offer-approval";
@@ -201,6 +202,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
   const [testOpen, setTestOpen] = useState(false);
   const offerTest = useQuery({ queryKey: offerTestKey(id), queryFn: () => getOfferTest(id) });
   const mailImport = useMailImport(id);
+  const whatsappImport = useWhatsappImport(id);
   const cvRoom = useCvRoom();
   const [newDate, setNewDate] = useState("");
 
@@ -394,6 +396,17 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
                                 },
                               ]
                             : []),
+                          ...(whatsappImport.available
+                            ? [
+                                {
+                                  key: "import-whatsapp",
+                                  label: t("importWhatsapp"),
+                                  icon: IconBrandWhatsapp,
+                                  onSelect: () => (cvRoom.room === 0 ? setImporting(true) : whatsappImport.start()),
+                                  hint: t("importWhatsappHint"),
+                                },
+                              ]
+                            : []),
                           { key: "close", label: t("close"), icon: IconCircleX, onSelect: () => setConfirmClose(true), hint: t("closeHint") },
                         ]
                       : []),
@@ -470,6 +483,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
       {o && <ImportCvsDialog offerId={o.id} offerTitle={o.title} open={importing} onOpenChange={setImporting} />}
       {o && <ImportCandidatesDialog offerId={o.id} offerTitle={o.title} open={importingSheet} onOpenChange={setImportingSheet} />}
       {mailImport.sheet}
+      {whatsappImport.sheet}
 
       <ActionDialog
         open={confirmClose}

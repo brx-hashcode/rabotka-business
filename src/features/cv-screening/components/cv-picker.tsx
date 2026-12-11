@@ -2,15 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { IconAlertTriangle, IconFilePlus, IconFileTypeDocx, IconFileTypePdf, IconMail, IconPhoto, IconUpload, IconX } from "@tabler/icons-react";
+import { IconAlertTriangle, IconBrandWhatsapp, IconFilePlus, IconFileTypeDocx, IconFileTypePdf, IconMail, IconPhoto, IconUpload, IconX } from "@tabler/icons-react";
 
 import type { Locale } from "#/i18n/config";
 import { CV_ACCEPT } from "#/lib/api/cv-screening-controller";
 import { cn } from "#/lib/utils";
-import { kindFromName, pickKey, type MailPick } from "../mail-picks";
+import { isWhatsappPick, kindFromName, pickKey, type MailPick } from "../mail-picks";
 import { refusedLines, type RefusedFile } from "../refused-files";
 import { fileSize } from "./cv-bits";
 import { MailImport } from "./mail-import";
+import { WhatsappImport } from "./whatsapp-import";
 
 const TYPES: Record<string, "pdf" | "docx" | "image"> = {
   "application/pdf": "pdf",
@@ -26,7 +27,8 @@ export function kindOf(file: File): "pdf" | "docx" | "image" | null {
 }
 
 /** One CV in the list: a file from the device, or one ticked in a mail. */
-type CvItem = { key: string; name: string; size: number; kind: "pdf" | "docx" | "image"; from?: string };
+/** `via`: picked in a mailbox or among a WhatsApp number's files (size unknown until read: 0). */
+type CvItem = { key: string; name: string; size: number; kind: "pdf" | "docx" | "image"; from?: string; via?: "mail" | "whatsapp" };
 
 const KIND = {
   pdf: { icon: IconFileTypePdf, label: "PDF", tile: "bg-destructive/10 text-destructive" },
@@ -68,7 +70,14 @@ export function CvPicker({
   const input = useRef<HTMLInputElement>(null);
   const items: CvItem[] = [
     ...files.map((f) => ({ key: `f:${f.name}:${f.size}`, name: f.name, size: f.size, kind: kindOf(f) ?? "pdf" })),
-    ...mails.map((m) => ({ key: `m:${pickKey(m)}`, name: m.name, size: m.size, kind: kindFromName(m.name), from: m.fromName })),
+    ...mails.map((m) => ({
+      key: `m:${pickKey(m)}`,
+      name: m.name,
+      size: m.size,
+      kind: kindFromName(m.name),
+      from: m.fromName,
+      via: isWhatsappPick(m) ? ("whatsapp" as const) : ("mail" as const),
+    })),
   ];
 
   function add(list: FileList | File[]) {
@@ -108,6 +117,7 @@ export function CvPicker({
         }}
       />
       {withMail && <MailImport picks={mails} room={Math.max(0, room - files.length)} disabled={disabled} onChange={onMails} />}
+      {withMail && <WhatsappImport picks={mails} room={Math.max(0, room - files.length)} disabled={disabled} onChange={onMails} />}
       <input
         ref={input}
         type="file"
@@ -266,8 +276,13 @@ function CvDrop({
                   {file.name}
                 </span>
                 <span className="flex items-center gap-1 truncate text-muted-foreground text-xs">
-                  {file.from !== undefined && <IconMail className="size-3.5 shrink-0" aria-label={t("fromMail")} />}
-                  {kindLabel(k.label)} · {fileSize(file.size, tc, locale)}
+                  {file.via === "whatsapp" ? (
+                    <IconBrandWhatsapp className="size-3.5 shrink-0" aria-label={t("fromWhatsapp")} />
+                  ) : (
+                    file.from !== undefined && <IconMail className="size-3.5 shrink-0" aria-label={t("fromMail")} />
+                  )}
+                  {kindLabel(k.label)}
+                  {file.size > 0 ? ` · ${fileSize(file.size, tc, locale)}` : ""}
                   {file.from ? ` · ${file.from}` : ""}
                 </span>
               </span>

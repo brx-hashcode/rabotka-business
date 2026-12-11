@@ -22,7 +22,7 @@ import {
   type Mailboxes,
 } from "#/lib/api/mailbox-controller";
 import { cn } from "#/lib/utils";
-import { initials, kindFromName, looksLikeCv, pickKey, togglePick, toPick, type MailPick } from "../mail-picks";
+import { fromMailbox, initials, kindFromName, looksLikeCv, pickKey, togglePick, toPick, type MailFilePick, type MailPick } from "../mail-picks";
 import { mailboxService, serviceLabel } from "../mail-services";
 import { ConnectMailboxDialog } from "./connect-mailbox-dialog";
 import { fileSize } from "./cv-bits";
@@ -139,7 +139,7 @@ export function MailImport({
       ) : (
         <div className="space-y-2">
           {mine.map((box) => {
-            const count = picks.filter((p) => p.mailboxId === box.id).length;
+            const count = picks.filter((p) => fromMailbox(p, box.id)).length;
             return (
               <button
                 key={box.id}
@@ -263,7 +263,7 @@ export function MailCvSheet({
   const [q, setQ] = useState("");
   const search = useDebounced(q.trim());
   const [chosen, setChosen] = useState<MailPick[]>(picks);
-  const [preview, setPreview] = useState<{ pick: MailPick; kind: PreviewKind; from: string } | null>(null);
+  const [preview, setPreview] = useState<{ pick: MailFilePick; kind: PreviewKind; from: string } | null>(null);
   // For the picks of every mailbox together.
   const total = room;
 
@@ -324,7 +324,7 @@ export function MailCvSheet({
               <div role="tablist" aria-label={t("mailboxes")} className="flex min-w-0 gap-2">
                 {tabList.map((b) => {
                   const on = b.id === mailbox.id;
-                  const count = chosen.filter((p) => p.mailboxId === b.id).length;
+                  const count = chosen.filter((p) => fromMailbox(p, b.id)).length;
                   return (
                     <button
                       key={b.id}

@@ -9,6 +9,7 @@ import { firstReason } from "./use-why-not";
 const PASS_ON = new Set([
   "CodeInput",
   "MailImport",
+  "WhatsappImport",
   "ImagePicker",
   "StepActions",
   "Intro",

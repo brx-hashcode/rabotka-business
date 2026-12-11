@@ -444,7 +444,9 @@
     "importMailHint": "CVs you received by email, ranked with the candidates",
     "importSheet": "Import an Excel file",
     "importSheetHint": "Candidates you already have, without a CV",
-    "republishDeadline": "Application deadline (optional)"
+    "republishDeadline": "Application deadline (optional)",
+    "importWhatsapp": "Import CVs from WhatsApp",
+    "importWhatsappHint": "The CVs received on WhatsApp, ranked with the candidates"
   },
   "applicants": {
     "tabs": {

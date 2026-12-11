@@ -23,7 +23,7 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { listOffers, offersKey } from "#/lib/api/offer-controller";
 import { cn } from "#/lib/utils";
 import type { MailPick } from "../mail-picks";
-import { CHUNK_MAX_FILES, chunkCvBatch, mailRefs, sendRest } from "../send-cv-batch";
+import { CHUNK_MAX_FILES, chunkCvBatch, mailRefs, sendRest, whatsappRefs } from "../send-cv-batch";
 import { CvLocked, CvUsedUp } from "./cv-bits";
 import { CvPicker } from "./cv-picker";
 
@@ -67,11 +67,12 @@ export function NewCvScreeningPage() {
         first.files,
         source === "offer" ? { offerId } : { jobTitle: jobTitle.trim(), jobText: jobText.trim() },
         mailRefs(first.mails),
+        whatsappRefs(first.mails),
       );
       setSent(first.files.length + first.mails.length);
       const failed = await sendRest(
         rest,
-        (c) => addCvScreeningFiles(screening.id, c.files, mailRefs(c.mails)),
+        (c) => addCvScreeningFiles(screening.id, c.files, mailRefs(c.mails), whatsappRefs(c.mails)),
         (n) => setSent((s) => s + n),
       );
       return { screening, failed: failed.reduce((n, c) => n + c.files.length + c.mails.length, 0) };
