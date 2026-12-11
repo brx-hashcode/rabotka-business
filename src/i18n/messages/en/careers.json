@@ -23,10 +23,9 @@
     "apply": "Apply for this job",
     "facts": {
       "place": "Location",
-      "type": "Type",
+      "type": "Contract",
       "pay": "Pay",
-      "applications": "Applications",
-      "labelled": "{label}: "
+      "applications": "Applications"
     },
     "type": "{type} · {quantity, plural, one {# position} other {# positions}}",
     "toDiscuss": "To be discussed",

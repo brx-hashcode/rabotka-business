@@ -23,10 +23,9 @@
     "apply": "Postuler à cette offre",
     "facts": {
       "place": "Lieu",
-      "type": "Type",
+      "type": "Contrat",
       "pay": "Rémunération",
-      "applications": "Candidatures",
-      "labelled": "{label} : "
+      "applications": "Candidatures"
     },
     "type": "{type} · {quantity, plural, one {# poste} other {# postes}}",
     "toDiscuss": "À discuter",
