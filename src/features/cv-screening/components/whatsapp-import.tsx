@@ -131,6 +131,7 @@ function ConnectWhatsappDialog({
         if (!next) setError(null);
         onOpenChange(next);
       }}
+      wide
       icon={<IconBrandWhatsapp className="size-5" />}
       title={reconnect ? t("reconnectTitle") : t("title")}
       description={t("text")}
@@ -162,7 +163,10 @@ function ConnectWhatsappDialog({
             {error}
           </p>
         )}
-        <p className="px-1 text-muted-foreground text-xs">{t("requirements")}</p>
+        <div className="space-y-1.5 px-1 text-xs">
+          <p className="text-muted-foreground">{t("requirements")}</p>
+          <p>{t("switchHint")}</p>
+        </div>
       </div>
     </ActionDialog>
   );

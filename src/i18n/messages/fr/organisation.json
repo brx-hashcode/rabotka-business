@@ -64,6 +64,17 @@
     "failed": "Le document n'a pas pu être envoyé. Réessayez.",
     "sending": "Envoi"
   },
+  "connections": {
+    "title": "Connexions",
+    "text": "Vos messageries, numéros WhatsApp et LinkedIn : pour importer des CV et publier vos offres.",
+    "mail": "Messageries",
+    "whatsapp": "WhatsApp Business",
+    "linkedin": "LinkedIn",
+    "mailCount": "{count, plural, =0 {Aucune connectée} one {# connectée} other {# connectées}}",
+    "whatsappCount": "{count, plural, =0 {Aucun numéro connecté} one {# numéro connecté} other {# numéros connectés}}",
+    "notConnected": "Non connecté",
+    "reconnect": "À reconnecter"
+  },
   "mailboxes": {
     "connected": "{email} est connectée.",
     "disconnectFailed": "La messagerie n'a pas pu être déconnectée.",

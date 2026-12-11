@@ -440,6 +440,7 @@
       "share": "Partager avec l'équipe",
       "shareHint": "Les administrateurs et les recruteurs pourront y choisir des CV. Sinon, personne d'autre que vous ne les voit.",
       "requirements": "Il faut l'application WhatsApp Business (pas WhatsApp personnel), à jour, sur le téléphone du numéro. Une fenêtre de Meta s'ouvre : choisissez votre compte et votre numéro, puis scannez le code affiché avec l'application.",
+      "switchHint": "Vous utilisez WhatsApp personnel ? Installez WhatsApp Business avec le même numéro : vos conversations sont conservées.",
       "errors": {
         "WHATSAPP_SIGNUP_FAILED": "La connexion avec WhatsApp n'a pas abouti. Recommencez depuis le début.",
         "WHATSAPP_NUMBER_MISMATCH": "Ce numéro ne fait pas partie du compte WhatsApp Business choisi.",
