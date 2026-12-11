@@ -87,7 +87,7 @@ export function CompanyPage({
           />
 
           {(page.company.description || !!page.company.benefits?.length) && (
-            <section className="space-y-5 rounded-3xl bg-card p-6 sm:p-8">
+            <section className="space-y-5 rounded-3xl bg-card p-5 sm:p-8">
               {page.company.description && (
                 <div className="space-y-2">
                   <h2 className="font-semibold text-lg">À propos</h2>
@@ -142,7 +142,7 @@ export function CompanyPage({
           </section>
 
           {!!page.company.photos?.length && (
-            <section className="space-y-3 rounded-3xl bg-card p-6 sm:p-8">
+            <section className="space-y-3 rounded-3xl bg-card p-5 sm:p-8">
               <h2 className="font-semibold text-lg">La vie chez {page.company.name}</h2>
               <PhotoBento photos={page.company.photos} title={`La vie chez ${page.company.name}`} />
             </section>

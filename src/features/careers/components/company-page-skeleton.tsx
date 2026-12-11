@@ -25,7 +25,7 @@ export function CompanyPageSkeleton() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-3xl bg-card p-6 sm:p-8">
+      <section className="space-y-3 rounded-3xl bg-card p-5 sm:p-8">
         <Bone className="mb-4 h-6 w-28" />
         {["w-full", "w-full", "w-11/12", "w-3/5"].map((w, i) => (
           <Bone key={i} className={cn("h-3.5", w)} />

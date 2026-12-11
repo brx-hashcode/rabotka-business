@@ -23,10 +23,9 @@
     "apply": "Postuler à cette offre",
     "facts": {
       "place": "Lieu",
-      "type": "Type",
+      "type": "Contrat",
       "pay": "Rémunération",
-      "applications": "Candidatures",
-      "labelled": "{label} : "
+      "applications": "Candidatures"
     },
     "type": "{type} · {quantity, plural, one {# poste} other {# postes}}",
     "toDiscuss": "À discuter",
@@ -46,7 +45,12 @@
     "phone": "Téléphone",
     "phoneCountry": "Pays du numéro",
     "phoneInvalid": "Ce numéro n'est pas valide pour ce pays ({country}). Exemple : {example}",
-    "phoneCheck": "Vérifiez le numéro de téléphone.",
+    "required": "Ce champ est obligatoire.",
+    "emailInvalid": "Vérifiez l'adresse e-mail.",
+    "cvMissing": "Ajoutez votre CV.",
+    "dropCv": "Déposez votre CV ici",
+    "consentMissing": "Cochez cette case pour envoyer votre candidature.",
+    "answerMissing": "Répondez à cette question.",
     "cv": "CV",
     "removeCv": "Retirer ce CV",
     "addCv": "Ajouter votre CV",

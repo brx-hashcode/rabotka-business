@@ -38,7 +38,7 @@ export function ReferencesCard({ token, business, references }: Readonly<{ token
   const shownRows = rows.slice(0, references.room);
 
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-lime text-[#0f2414]">
           <IconUsersGroup className="size-5" />
