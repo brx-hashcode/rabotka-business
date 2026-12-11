@@ -88,7 +88,7 @@ export function CandidateStatusPage({
           <BusinessLockup compact />
         </div>
         {initial === null || (query.isError && !query.data) ? (
-          <section className="space-y-2 rounded-3xl bg-card p-6 sm:p-8">
+          <section className="space-y-2 rounded-3xl bg-card p-5 sm:p-8">
             <h1 className="font-semibold text-xl">{initial === null ? t("invalidTitle") : t("eyebrow")}</h1>
             <p className="text-muted-foreground text-sm leading-relaxed">{initial === null ? t("invalid") : t("unavailable")}</p>
           </section>
@@ -128,7 +128,7 @@ function StatusView({ token, view }: Readonly<{ token: string; view: CandidateSt
   return (
     <>
       {/* One card: who it is with, the offer, and where it stands. */}
-      <section className="space-y-6 rounded-3xl bg-card p-6 sm:p-8">
+      <section className="space-y-6 rounded-3xl bg-card p-5 sm:p-8">
         <div className="flex items-center gap-3">
           <Avatar className="size-11 shrink-0 rounded-xl">
             {view.business.logoUrl && <AvatarImage src={view.business.logoUrl} alt="" className="bg-card object-contain" />}
@@ -219,7 +219,7 @@ function Interviews({ view }: Readonly<{ view: CandidateStatusView }>) {
   const locale = useLocale() as Locale;
   const list = sortInterviews(view.interviews);
   return (
-    <section className="space-y-3 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-3 rounded-3xl bg-card p-5 sm:p-7">
       <p className="flex items-center gap-2 font-semibold">
         <IconCalendarEvent className="size-5" />
         {t("interviews")}
@@ -290,7 +290,7 @@ function Withdraw({ token, business }: Readonly<{ token: string; business: strin
     );
   }
   return (
-    <section className="space-y-3 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-3 rounded-3xl bg-card p-5 sm:p-7">
       <p className="font-semibold">{t("title")}</p>
       <p className="text-muted-foreground text-sm leading-relaxed">{t("body", { business })}</p>
       <div className="flex flex-wrap gap-2 pt-1">

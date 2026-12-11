@@ -33,14 +33,14 @@ export function RefereePage({ token, initial }: Readonly<{ token: string; initia
           <BusinessLockup compact />
         </div>
         {!view ? (
-          <section className="space-y-2 rounded-3xl bg-card p-6 sm:p-8">
+          <section className="space-y-2 rounded-3xl bg-card p-5 sm:p-8">
             <h1 className="font-semibold text-xl">{view === null ? t("invalidTitle") : t("eyebrow")}</h1>
             <p className="text-muted-foreground text-sm leading-relaxed">{view === null ? t("invalid") : t("unavailable")}</p>
           </section>
         ) : view.state === "OPEN" ? (
           <Form token={token} view={view} onDone={setView} />
         ) : (
-          <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
+          <section className="flex items-start gap-3 rounded-3xl bg-card p-5 sm:p-7">
             <span
               className={cn(
                 "flex size-11 shrink-0 items-center justify-center rounded-2xl",
@@ -84,7 +84,7 @@ function Form({ token, view, onDone }: Readonly<{ token: string; view: RefereeVi
   const busy = send.isPending || decline.isPending;
 
   return (
-    <section className="space-y-6 rounded-3xl bg-card p-6 sm:p-8">
+    <section className="space-y-6 rounded-3xl bg-card p-5 sm:p-8">
       <div className="flex items-center gap-3">
         <Avatar className="size-11 shrink-0 rounded-xl">
           {business.logoUrl && <AvatarImage src={business.logoUrl} alt="" className="bg-card object-contain" />}

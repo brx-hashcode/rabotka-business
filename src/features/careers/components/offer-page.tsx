@@ -120,7 +120,7 @@ export function OfferPage({
   if (query.isLoading) {
     return (
       <CareersShell>
-        <div className="space-y-4 rounded-3xl bg-card p-6 sm:p-10">
+        <div className="space-y-4 rounded-3xl bg-card p-5 sm:p-10">
           <Bone className="h-32 w-full rounded-2xl" />
           <Bone className="h-8 w-2/3" />
           <Bone className="h-40 w-full rounded-2xl" />
@@ -147,10 +147,10 @@ export function OfferPage({
 
   return (
     <CareersShell>
-      <div className="space-y-6 pb-24">
-        <article className="space-y-10 overflow-hidden rounded-3xl bg-card p-6 sm:p-10">
+      <div className="space-y-6 pb-28">
+        <article className="space-y-10 overflow-hidden rounded-3xl bg-card p-5 sm:p-10">
           {o.coverUrl && (
-            <OfferCover offer={o} className="-mx-6 -mt-6 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
+            <OfferCover offer={o} className="-mx-5 -mt-5 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
           )}
           <header className="space-y-5">
             {/* Back, and who recruits, on one line; the title has the whole width. */}
@@ -202,8 +202,11 @@ export function OfferPage({
         </article>
       </div>
 
-      {/* « Postuler » at the bottom of the screen, never over the text's last lines. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-page via-page/95 to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* « Postuler » at the bottom of the screen, never over the text's last lines.
+          Solid behind the buttons (a gradient let the text show between them),
+          a short fade above, and the same colour carried on below the screen's
+          edge: iPhone draws the page under its toolbar and home bar. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-page px-2 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-page before:to-transparent after:absolute after:inset-x-0 after:top-full after:h-[50vh] after:bg-page sm:px-4">
         <div className="mx-auto flex max-w-2xl gap-2">
           <button
             type="button"

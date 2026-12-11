@@ -36,7 +36,7 @@ export function IdentityRequest({ token, business, identity }: Readonly<{ token:
 
   if (identity.status === "ANSWERED") {
     return (
-      <section className="flex items-start gap-3 rounded-3xl bg-card p-6 sm:p-7">
+      <section className="flex items-start gap-3 rounded-3xl bg-card p-5 sm:p-7">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-chip-green text-chip-green-foreground">
           <IconCircleCheck className="size-5" />
         </span>
@@ -52,7 +52,7 @@ export function IdentityRequest({ token, business, identity }: Readonly<{ token:
   const sentAt = identity.lastSentAt ? new Date(identity.lastSentAt) : null;
   const noneLeft = identity.sendsLeftToday <= 0;
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-6 sm:p-7">
+    <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-chip-amber text-chip-amber-foreground">
           <IconShieldCheck className="size-5" />

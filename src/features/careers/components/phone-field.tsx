@@ -22,12 +22,15 @@ export function PhoneField({
   value,
   onChange,
   offered,
+  showErrors = false,
 }: Readonly<{
   country: string;
   onCountryChange: (code: string) => void;
   value: string;
   onChange: (typed: string) => void;
   offered: readonly string[];
+  /** After « Envoyer »: an empty number is an error too. */
+  showErrors?: boolean;
 }>) {
   const t = useTranslations("careers.apply");
   const locale = useLocale();
@@ -35,14 +38,15 @@ export function PhoneField({
   const names = useMemo(() => new Intl.DisplayNames([locale], { type: "region" }), [locale]);
   const sorted = useMemo(() => [...offered].sort((a, b) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale)), [offered, names, locale]);
   const example = exampleNumber(country);
-  const invalid = touched && value.trim() !== "" && !applicantPhone(country, value, offered);
+  const invalid = (touched || showErrors) && value.trim() !== "" && !applicantPhone(country, value, offered);
+  const empty = showErrors && value.trim() === "";
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-invalid={invalid || empty || undefined}>
       <label htmlFor="apply-phone" className="font-medium text-sm">
         {t("phone")}
       </label>
-      <div className={cn("flex h-12 items-center rounded-xl bg-page focus-within:ring-2 focus-within:ring-ring", invalid && "ring-2 ring-destructive/60")}>
+      <div className={cn("flex h-12 items-center rounded-xl bg-page focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring/60", (invalid || empty) && "ring-2 ring-destructive/60 ring-inset")}>
         <Select value={country} onValueChange={onCountryChange}>
           <SelectTrigger
             aria-label={t("phoneCountry")}
@@ -78,8 +82,8 @@ export function PhoneField({
           required
           value={value}
           placeholder={example}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? "apply-phone-error" : undefined}
+          aria-invalid={invalid || empty || undefined}
+          aria-describedby={invalid || empty ? "apply-phone-error" : undefined}
           onBlur={() => setTouched(true)}
           onChange={(e) => {
             const typed = e.target.value;
@@ -91,9 +95,9 @@ export function PhoneField({
           className="h-full min-w-0 flex-1 rounded-r-xl bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground/60 md:text-[15px]"
         />
       </div>
-      {invalid && (
-        <p id="apply-phone-error" className="text-destructive text-xs">
-          {t("phoneInvalid", { country: names.of(country) ?? country, example })}
+      {(invalid || empty) && (
+        <p id="apply-phone-error" className="text-destructive text-sm">
+          {empty ? t("required") : t("phoneInvalid", { country: names.of(country) ?? country, example })}
         </p>
       )}
     </div>
