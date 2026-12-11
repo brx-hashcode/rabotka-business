@@ -30,6 +30,7 @@ export function sourceLabel(source: string, t: LabelsT): string {
   // A CV the business imported into the offer itself.
   if (source === "import-device") return t("source.importDevice");
   if (source === "import-gmail") return t("source.importGmail");
+  if (source === "import-sheet") return t("source.importSheet");
   const key = LEGACY[source] ?? source;
   if ((TRANSLATED as Set<string>).has(key)) return t(`source.${key as Translated}`);
   return LABEL[source] ?? source.charAt(0).toUpperCase() + source.slice(1);

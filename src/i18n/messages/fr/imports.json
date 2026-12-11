@@ -1,0 +1,83 @@
+{
+  "candidates": {
+    "title": "Importer des candidats depuis Excel",
+    "description": "Les personnes de votre fichier deviennent candidats de « {title} », sans CV. Personne n'est prévenu.",
+    "doneText": "Ils sont sur l'offre, sans CV : ajoutez le leur depuis leur fiche pour l'analyser.",
+    "needs": "Il faut au moins un nom, et un e-mail ou un téléphone.",
+    "keepOthers": "Garder les autres colonnes sur la fiche du candidat",
+    "start": "{count, plural, =0 {Rien à importer} one {Importer # candidat} other {Importer # candidats}}",
+    "done": "{count, plural, =0 {Aucun candidat importé} one {# candidat importé} other {# candidats importés}}",
+    "file": "candidats",
+    "columnMain": "Candidat",
+    "columnSub": "Coordonnées"
+  },
+  "pick": "Déposez votre fichier ici ou cliquez pour le choisir",
+  "pickHint": "Excel (.xlsx) ou CSV, 2 000 lignes au plus",
+  "steps": {
+    "file": "Fichier",
+    "columns": "Colonnes",
+    "done": "Import"
+  },
+  "template": "Pas de fichier prêt ? Partez de notre modèle.",
+  "templateXlsx": "Excel",
+  "templateCsv": "CSV",
+  "templateFailed": "Le modèle n'a pas pu être téléchargé.",
+  "reading": "Lecture du fichier…",
+  "fileSummary": "{rows, plural, one {# ligne} other {# lignes}} · {columns, plural, one {# colonne} other {# colonnes}}",
+  "change": "Changer",
+  "columns": "Colonnes de votre fichier",
+  "columnsHint": "Rabotka a reconnu vos colonnes : vérifiez-les, changez-en une si besoin.",
+  "notImported": "Ne pas importer",
+  "sample": "Exemple : {value}",
+  "group": {
+    "name": "Nom du candidat"
+  },
+  "either": {
+    "split": "Prénom et nom",
+    "full": "Nom complet"
+  },
+  "counts": {
+    "ok": "{count, plural, =0 {Aucune ligne à importer} one {# ligne à importer} other {# lignes à importer}}",
+    "duplicate": "{count, plural, one {# déjà là} other {# déjà là}}",
+    "error": "{count, plural, one {# ligne à corriger} other {# lignes à corriger}}"
+  },
+  "preview": "Aperçu",
+  "table": {
+    "line": "Ligne",
+    "status": "État"
+  },
+  "previewOf": "Les {shown} premières lignes sur {total}",
+  "line": "Ligne {line}",
+  "extras": "{count, plural, one {+ # colonne} other {+ # colonnes}}",
+  "status": {
+    "ok": "Prête",
+    "duplicate": "Déjà là",
+    "error": "À corriger"
+  },
+  "issue": {
+    "needName": "Nom manquant",
+    "needContact": "Ni e-mail ni téléphone",
+    "invalidEmail": "E-mail non valide",
+    "invalidPhone": "Téléphone non valide",
+    "alreadyCandidate": "Déjà candidat à cette offre",
+    "repeatedInFile": "En double dans le fichier",
+    "other": "Ligne non valide"
+  },
+  "nothing": "Aucune ligne de ce fichier ne peut être importée.",
+  "previewFailed": "Ce fichier n'a pas pu être lu.",
+  "failed": "L'import n'a pas abouti. Réessayez.",
+  "importing": "Import en cours…",
+  "leftOut": "{count, plural, one {# ligne n'a pas été importée} other {# lignes n'ont pas été importées}}",
+  "downloadRejected": "Télécharger les lignes non importées",
+  "rejectedFile": "{name}-non-importees.csv",
+  "reasonHeader": "Motif",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "field": {
+    "fullName": "Nom complet",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "E-mail",
+    "phone": "Téléphone"
+  }
+}

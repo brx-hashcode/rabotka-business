@@ -114,6 +114,8 @@
       "interviewCancelled": "a annulé un entretien",
       "cvCompared": "a comparé des CV",
       "cvScreeningStarted": "a lancé une analyse de CV",
+      "candidatesImported": "a importé des candidats depuis un fichier",
+      "cvAdded": "a ajouté le CV d'un candidat",
       "cvScreeningDeleted": "a supprimé une analyse de CV",
       "talentKept": "a ajouté un profil à Mes profils",
       "talentRemoved": "a retiré un profil de Mes profils",

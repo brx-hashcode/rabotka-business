@@ -94,6 +94,13 @@
     "refuseNote": "A word for the person (optional)",
     "compareAria": "Compare {name}",
     "imported": "Imported CV",
+    "importedSheet": "Imported from a file",
+    "noCv": "No CV",
+    "addCv": "Add a CV",
+    "addCvSending": "Sending the CV…",
+    "addCvDone": "CV added",
+    "addCvRead": "CV added: its analysis is starting",
+    "addCvFailed": "The CV could not be added.",
     "noEmail": "No email address found on this CV: contact the person directly.",
     "decided": "Decision saved.",
     "retainTextNoEmail": "They count towards your filled positions. There is no email address on their CV: let them know yourself.",
@@ -435,6 +442,8 @@
     "importDeviceHint": "Analysed and ranked with the candidates",
     "importMail": "Import CVs from your mailbox",
     "importMailHint": "CVs you received by email, ranked with the candidates",
+    "importSheet": "Import an Excel file",
+    "importSheetHint": "Candidates you already have, without a CV",
     "republishDeadline": "Application deadline (optional)"
   },
   "applicants": {
