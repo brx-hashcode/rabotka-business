@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconHistory, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconClipboardCheck, IconUsers, IconUsersGroup } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowBackUp, IconCalendarPlus, IconChevronDown, IconDownload, IconFileCertificate, IconFileOff, IconFileText, IconFileUpload, IconHistory, IconMail, IconPhone, IconRefresh, IconShieldCheck, IconStar, IconStarOff, IconTrash, IconClipboardCheck, IconUsers, IconUsersGroup } from "@tabler/icons-react";
 import { UserRoundCheck, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -43,7 +43,9 @@ import { ReferencesChip, ReferencesDialog } from "#/features/applications/compon
 import { TestChip, TestDialog } from "#/features/applications/components/test-dialog";
 import { WritingSignals, WritingSignalsChip } from "#/features/applications/components/writing-signals";
 import { sourceLabel } from "#/features/careers/candidate-source";
-import { showExternalStatus } from "#/features/offers/application-cache";
+import { showExternalChange, showExternalStatus } from "#/features/offers/application-cache";
+import { attachExternalCv } from "#/lib/api/imports-controller";
+import { CV_ACCEPT } from "#/lib/api/cv-screening-controller";
 import { useConfirmedShortlist } from "#/features/offers/use-shortlist";
 import { applicationStatusLabel, statusClass, type ApplicationStage } from "#/features/offers/offer-labels";
 import { DescriptionText } from "#/features/careers/components/description-text";
@@ -112,6 +114,8 @@ export function ExternalApplicationCard({
   const name = `${a.firstName} ${a.lastName}`.trim();
   // A CV the business imported: no one applied, so it says so rather than « Page carrières ».
   const imported = a.origin === "IMPORT";
+  // From a spreadsheet, without a CV yet: « Ajouter un CV ».
+  const noCvYet = imported && a.cvFileName === null;
   // Told of a decision only with an address: an imported CV may have none.
   const told = (key: "notified" | "unretained") => (a.email ? t(key, { name }) : t("decided"));
   // Deciding is for those who hire; an Évaluateur reads and gives its opinion.
@@ -344,9 +348,22 @@ export function ExternalApplicationCard({
     onError: failed(t("unretainFailed")),
   });
 
+  const cvInput = useRef<HTMLInputElement>(null);
+  const addCv = useMutation({
+    mutationFn: (file: File) => attachExternalCv(a.id, file),
+    onSuccess: (patch) => {
+      // The card turns at once: its CV, then « Analyse du CV en cours… ».
+      showExternalChange(queryClient, a.id, patch);
+      refreshList();
+      if (patch.analysisQueued) void queryClient.invalidateQueries({ queryKey: mySubscriptionKey });
+      toast.success(patch.analysisQueued ? t("addCvRead") : t("addCvDone"));
+    },
+    onError: (err) => toast.error(friendlyError(err, t("addCvFailed"))),
+  });
+
   async function saveCv() {
     try {
-      await downloadFile(cvUrl, a.cvFileName);
+      await downloadFile(cvUrl, a.cvFileName ?? "cv");
       refreshList();
     } catch (err) {
       toast.error(friendlyError(err, t("openFailed")));
@@ -404,11 +421,12 @@ export function ExternalApplicationCard({
             {a.signals && <WritingSignalsChip onOpen={() => setShowDetails(true)} />}
             {a.cvRemoved && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("cvRemoved")}</span>}
             <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">
-              {imported ? t("imported") : t("careersPage")}
+              {a.source === "import-sheet" ? t("importedSheet") : imported ? t("imported") : t("careersPage")}
             </span>
+            {noCvYet && <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("noCv")}</span>}
             {a.referrer ? (
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px]">{t("referredBy", { name: a.referrer })}</span>
-            ) : a.source && a.source !== "direct" && a.source !== "import-device" && (
+            ) : a.source && a.source !== "direct" && a.source !== "import-device" && a.source !== "import-sheet" && (
               <span className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground">{t("via", { source: sourceLabel(a.source, tLabels) })}</span>
             )}
           </p>
@@ -476,6 +494,31 @@ export function ExternalApplicationCard({
             {insight || a.answers.length > 0 ? detailsLabel(insight, a.answers.length > 0, t) : t("signals.see")}
             <IconChevronDown className={cn("size-4 transition-transform", showDetails && "rotate-180")} />
           </button>
+        )}
+        {hire && noCvYet && (
+          <>
+            <button
+              type="button"
+              disabled={addCv.isPending}
+              title={whyNot([addCv.isPending, "wait"])}
+              onClick={() => cvInput.current?.click()}
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 font-medium text-sm hover:bg-card/70 disabled:opacity-60"
+            >
+              <IconFileUpload className="size-4" />
+              {addCv.isPending ? t("addCvSending") : t("addCv")}
+            </button>
+            <input
+              ref={cvInput}
+              type="file"
+              accept={CV_ACCEPT}
+              className="hidden"
+              onChange={(ev) => {
+                const file = ev.target.files?.[0];
+                if (file) addCv.mutate(file);
+                ev.target.value = "";
+              }}
+            />
+          </>
         )}
         {canAnalyse && !blocked && (
           <button
@@ -584,7 +627,7 @@ export function ExternalApplicationCard({
         subtitle={a.offer.title}
         src={cvUrl}
         kind={previewKind ?? "pdf"}
-        fileName={a.cvFileName}
+        fileName={a.cvFileName ?? undefined}
         unavailable={t("cvGone")}
       />
 

@@ -66,7 +66,9 @@
     "alert": "Alerte e-mail",
     "site": "Votre site web",
     "importDevice": "Import (ordinateur)",
-    "importGmail": "Import (messagerie)"
+    "importGmail": "Import (messagerie)",
+    "importSheet": "Import (fichier Excel)",
+    "importWhatsapp": "Import (WhatsApp)"
   },
   "offer": {
     "dayAt": "{day} à {time}",

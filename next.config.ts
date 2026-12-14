@@ -29,8 +29,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_BUILT_AT: new Date().toISOString(),
   },
   // Dev only: lets a phone on the local network load the dev server
-  // (http://192.168.x.x:3000) with hot reload.
-  allowedDevOrigins: ["192.168.*.*"],
+  // (http://192.168.x.x:3000) with hot reload, and an https tunnel
+  // (cloudflared) for what needs one: Meta's Embedded Signup popup.
+  allowedDevOrigins: ["192.168.*.*", "*.trycloudflare.com"],
   experimental: {
     // src/proxy.ts sees every /api call, and Next cuts a body it proxies at
     // 10MB by default: an « Analyse de CV » sends all its files in one request.

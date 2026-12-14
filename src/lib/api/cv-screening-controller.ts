@@ -2,6 +2,7 @@ import { appConfig } from "#/config";
 import { refreshSession, SessionError } from "#/lib/auth/session-client";
 import { BusinessBaseController } from "./base-controller";
 import type { MailAttachmentRef } from "./mailbox-controller";
+import type { WhatsappFileRef } from "./whatsapp-numbers-controller";
 import { parseSse } from "./sse";
 import type { CvChat, CvComparison, CvScreening, CvScreeningSummary } from "./types";
 
@@ -22,25 +23,34 @@ class CvScreeningController extends BusinessBaseController {
 
   /**
    * The files and the job, in one multipart request: an offer, or a title and a
-   * description. CVs ticked in a connected mailbox go as references; the server reads them.
+   * description. CVs ticked in a connected mailbox or WhatsApp number go as
+   * references; the server reads them.
    */
   create(
     files: File[],
     job: { offerId: string } | { jobTitle: string; jobText: string },
     mailAttachments: MailAttachmentRef[] = [],
+    whatsappFiles: WhatsappFileRef[] = [],
   ): Promise<CvScreening> {
     const form = new FormData();
     for (const [key, value] of Object.entries(job)) form.append(key, value);
     for (const file of files) form.append("files", file);
     if (mailAttachments.length) form.append("mailAttachments", JSON.stringify(mailAttachments));
+    if (whatsappFiles.length) form.append("whatsappFiles", JSON.stringify(whatsappFiles));
     return this.post("/business/me/cv-screenings", form);
   }
 
   /** More CVs for a screening already opened (a large batch sent in several requests). */
-  addFiles(id: string, files: File[], mailAttachments: MailAttachmentRef[] = []): Promise<CvScreening> {
+  addFiles(
+    id: string,
+    files: File[],
+    mailAttachments: MailAttachmentRef[] = [],
+    whatsappFiles: WhatsappFileRef[] = [],
+  ): Promise<CvScreening> {
     const form = new FormData();
     for (const file of files) form.append("files", file);
     if (mailAttachments.length) form.append("mailAttachments", JSON.stringify(mailAttachments));
+    if (whatsappFiles.length) form.append("whatsappFiles", JSON.stringify(whatsappFiles));
     return this.post(`/business/me/cv-screenings/${encodeURIComponent(id)}/files`, form);
   }
 

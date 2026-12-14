@@ -25,6 +25,8 @@ describe("activity labels", () => {
     ["PATCH /business/me", "a modifié l'organisation"],
     ["POST /business/me/team", "a invité un membre"],
     ["AUTO /refuse", "a refusé un candidat éliminé (refus automatique)"],
+    ["POST /business/me/imports/candidates/:offerId", "a importé des candidats depuis un fichier"],
+    ["POST /business/me/external-applications/:id/cv", "a ajouté le CV d'un candidat"],
   ])("%s → %s", (action, label) => {
     expect(activityLabel(action, t)).toBe(label);
   });
@@ -44,6 +46,7 @@ describe("activity labels", () => {
 
   it("links a line to its offer only when it is about one", () => {
     expect(activityOfferId("POST /job-offers/:id/close", "o-1")).toBe("o-1");
+    expect(activityOfferId("POST /business/me/imports/candidates/:offerId", "o-2")).toBe("o-2");
     expect(activityOfferId("POST /profile/applications/:id/accept", "a-1")).toBeNull();
     expect(activityOfferId("POST /job-offers", null)).toBeNull();
   });

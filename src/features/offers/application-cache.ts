@@ -61,3 +61,37 @@ function showStatus(queryClient: QueryClient, queryKey: QueryKey, id: string, st
     for (const [queryKey, data] of before) queryClient.setQueryData(queryKey, data);
   };
 }
+
+/**
+ * Fields the server sent back for one careers-page candidate (« Ajouter un
+ * CV »…), on every cached list that holds it.
+ */
+export function showExternalChange(queryClient: QueryClient, id: string, patch: Record<string, unknown>): void {
+  queryClient.setQueriesData({ queryKey: ["external-applications"] }, (data: unknown) => withRowPatch(data, id, patch));
+}
+
+/** One row of a cached list (an array, `{ items }` or `{ pages }`) with `patch` on it. */
+export function withRowPatch<T>(data: T, id: string, patch: Record<string, unknown>): T {
+  if (Array.isArray(data)) {
+    let changed = false;
+    const next = data.map((row: unknown) => {
+      if (row && typeof row === "object" && (row as { id?: unknown }).id === id) {
+        changed = true;
+        return { ...row, ...patch };
+      }
+      return row;
+    });
+    return (changed ? next : data) as T;
+  }
+  if (data && typeof data === "object") {
+    for (const holder of ["items", "pages"] as const) {
+      const inner = (data as Record<string, unknown>)[holder];
+      if (Array.isArray(inner)) {
+        const next = holder === "pages" ? inner.map((p) => withRowPatch(p, id, patch)) : withRowPatch(inner, id, patch);
+        const same = holder === "pages" ? (next as unknown[]).every((p, i) => p === inner[i]) : next === inner;
+        return same ? data : ({ ...data, [holder]: next } as T);
+      }
+    }
+  }
+  return data;
+}

@@ -23,6 +23,8 @@ const RULES = [
   [/^POST \/business\/me\/offers\/:\w+\/applications\/refuse$/, "candidatesRefused"],
   [/^POST \/business\/me\/external-applications\/:\w+\/references$/, "referencesAsked"],
   [/^POST \/business\/me\/external-applications\/:\w+\/test$/, "testSent"],
+  [/^POST \/business\/me\/imports\/candidates\/:\w+$/, "candidatesImported"],
+  [/^POST \/business\/me\/external-applications\/:\w+\/cv$/, "cvAdded"],
   // An offer's « Refus automatique », by nobody (the backend's AUTO_REFUSE_ACTION).
   [/^AUTO \/refuse$/, "candidateAutoRefused"],
   [/^POST \/profile\/applications\/:\w+\/rate$/, "candidateRated"],
@@ -78,5 +80,5 @@ export function activityLabel(action: string, t: Translator<"team.activity">): s
 /** The offer a line is about, to link to it; null when it is about something else. */
 export function activityOfferId(action: string, targetId: string | null): string | null {
   if (!targetId) return null;
-  return /^\w+ \/(job-offers|profile\/job-offers|business\/me\/offers)\/:\w+/.test(action) ? targetId : null;
+  return /^\w+ \/(job-offers|profile\/job-offers|business\/me\/offers|business\/me\/imports\/candidates)\/:\w+/.test(action) ? targetId : null;
 }

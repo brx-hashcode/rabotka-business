@@ -1,5 +1,6 @@
 import type { MailAttachmentRef } from "#/lib/api/mailbox-controller";
-import type { MailPick } from "./mail-picks";
+import type { WhatsappFileRef } from "#/lib/api/whatsapp-numbers-controller";
+import { isWhatsappPick, type MailPick } from "./mail-picks";
 
 /**
  * A batch of CVs sent in several requests: the business site takes 50 MB a
@@ -11,7 +12,7 @@ import type { MailPick } from "./mail-picks";
 /** At most this many CVs, and this many bytes, per request. */
 export const CHUNK_MAX_FILES = 8;
 export const CHUNK_MAX_BYTES = 40 * 1024 * 1024;
-/** Mailbox CVs per request: the backend reads at most 5 from the mailbox at once. */
+/** Mailbox and WhatsApp CVs per request: the backend reads at most 5 of them at once. */
 export const CHUNK_MAX_MAILS = 5;
 
 export type CvChunk = { files: File[]; mails: MailPick[] };
@@ -50,7 +51,10 @@ export function chunkCvBatch(
 }
 
 export const mailRefs = (mails: MailPick[]): MailAttachmentRef[] =>
-  mails.map(({ mailboxId, messageId, attachmentId }) => ({ mailboxId, messageId, attachmentId }));
+  mails.flatMap((p) => (isWhatsappPick(p) ? [] : [{ mailboxId: p.mailboxId, messageId: p.messageId, attachmentId: p.attachmentId }]));
+
+export const whatsappRefs = (mails: MailPick[]): WhatsappFileRef[] =>
+  mails.flatMap((p) => (isWhatsappPick(p) ? [{ fileId: p.fileId }] : []));
 
 /**
  * Runs `send` on each chunk after the first, two at a time, each tried twice;

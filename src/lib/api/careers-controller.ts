@@ -1,5 +1,6 @@
 import { BusinessBaseController } from "./base-controller";
 import type { MailAttachmentRef } from "./mailbox-controller";
+import type { WhatsappFileRef } from "./whatsapp-numbers-controller";
 import type { CvAnalysis, EmploymentType, PaymentFlow, QuestionKind } from "./offer-controller";
 import type { CandidateTestCard, TestBadge } from "./practical-test-controller";
 
@@ -95,7 +96,7 @@ export type ExternalApplication = {
   /** Null for an imported CV until its analysis finds them (or if that address already applied). */
   email: string | null;
   phone: string | null;
-  /** Applied on the careers page, or a CV the business imported (source import-device / import-gmail). */
+  /** Applied on the careers page, or imported by the business (source import-device / import-gmail / import-sheet). */
   origin?: "CAREERS" | "IMPORT";
   /** WITHDRAWN: the candidate withdrew it from their status page. */
   status: "PENDING" | "RETAINED" | "REFUSED" | "WITHDRAWN";
@@ -131,8 +132,9 @@ export type ExternalApplication = {
   hasCv: boolean;
   /** « Supprimer le CV »: deleted by the business, the score stays. */
   cvRemoved?: boolean;
-  cvFileName: string;
-  cvMimeType: string;
+  /** Null for a candidate imported from a spreadsheet, until « Ajouter un CV ». */
+  cvFileName: string | null;
+  cvMimeType: string | null;
   createdAt: string;
   viewedAt: string | null;
   /** « Présélectionnée », while waiting: the business's own step. */
@@ -506,11 +508,17 @@ class CareersController extends BusinessBaseController {
    * CVs the business has (its computer, its mailbox) made candidates of an
    * offer: read and ranked with the others. Each uses one « CV inclus ».
    */
-  importCvs(offerId: string, files: File[], mailAttachments: MailAttachmentRef[] = []): Promise<{ imported: number }> {
+  importCvs(
+    offerId: string,
+    files: File[],
+    mailAttachments: MailAttachmentRef[] = [],
+    whatsappFiles: WhatsappFileRef[] = [],
+  ): Promise<{ imported: number }> {
     const form = new FormData();
     form.append("offerId", offerId);
     for (const file of files) form.append("files", file);
     if (mailAttachments.length) form.append("mailAttachments", JSON.stringify(mailAttachments));
+    if (whatsappFiles.length) form.append("whatsappFiles", JSON.stringify(whatsappFiles));
     return this.post("/business/me/external-applications/import", form);
   }
 

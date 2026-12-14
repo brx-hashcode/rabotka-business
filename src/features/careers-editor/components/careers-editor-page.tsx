@@ -39,6 +39,7 @@ import {
   type CareersPage,
 } from "#/lib/api/business-controller";
 import { embedSnippet } from "#/features/careers/embed";
+import { JOBS_FEED_FORMATS, jobsFeedUrl, type JobsFeedFormat } from "#/features/careers/jobs-feed";
 import { getCareersCompany } from "#/lib/api/careers-controller";
 import { copyText } from "#/lib/clipboard";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
@@ -253,6 +254,8 @@ function Editor({ business, slug }: Readonly<{ business: MyBusiness; slug: strin
 
           <EmbedSection origin={origin} slug={slug} />
 
+          <JobsFeedSection origin={origin} slug={slug} />
+
           <CoverSection
             coverUrl={data.coverUrl}
             busy={busy}
@@ -460,6 +463,75 @@ function EmbedSection({ origin, slug }: Readonly<{ origin: string; slug: string 
       <pre className="overflow-x-auto whitespace-pre rounded-2xl bg-page p-4 font-mono text-xs leading-relaxed">
         <code>{code || " "}</code>
       </pre>
+    </Section>
+  );
+}
+
+/**
+ * « Vos offres pour un intégrateur »: a link to the same open offers, as
+ * JSON, YAML or CSV, for a provider who builds them into another system.
+ */
+function JobsFeedSection({ origin, slug }: Readonly<{ origin: string; slug: string }>) {
+  const t = useTranslations("careersEditor.feed");
+  const whyNot = useWhyNot();
+  const [format, setFormat] = useState<JobsFeedFormat>("json");
+  // Empty while rendering on the server: the address is the browser's.
+  const url = origin ? jobsFeedUrl(origin, slug, format) : "";
+  return (
+    <Section
+      id="integrateur"
+      title={t("title")}
+      hint={t("hint")}
+      aside={
+        <button
+          type="button"
+          disabled={!url}
+          title={whyNot([!url, "loading"])}
+          onClick={async () => {
+            if (await copyText(url)) toast.success(t("copied"));
+            else toast.error(t("copyFailed"));
+          }}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 font-medium text-sm text-white disabled:opacity-40"
+        >
+          <IconCopy className="size-4" />
+          {t("copy")}
+        </button>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="radiogroup" aria-label={t("format")} className="inline-flex rounded-xl bg-page p-1">
+          {JOBS_FEED_FORMATS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={format === f}
+              onClick={() => setFormat(f)}
+              className={cn(
+                "h-8 rounded-lg px-3 font-medium text-sm uppercase transition-colors",
+                format === f ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        {url && (
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 font-medium text-sm hover:bg-page"
+          >
+            <IconExternalLink className="size-4" />
+            {t("open")}
+          </a>
+        )}
+      </div>
+      <pre className="overflow-x-auto whitespace-pre rounded-2xl bg-page p-4 font-mono text-xs leading-relaxed">
+        <code>{url || " "}</code>
+      </pre>
+      <p className="px-1 text-muted-foreground text-xs">{t("fresh")}</p>
     </Section>
   );
 }
