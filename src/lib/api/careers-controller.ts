@@ -213,6 +213,13 @@ export type OfferLetter = {
   currency: string;
   paymentFlow: PaymentFlow | null;
   conditions: string | null;
+  /** The terms an offer letter usually states; null: not stated. Absent from an older backend. */
+  hours?: string | null;
+  probation?: string | null;
+  paidLeave?: string | null;
+  benefits?: string | null;
+  /** Who signed it for the business. */
+  signerName?: string | null;
   /** The candidate's word with their answer; the business's eyes only. */
   message: string | null;
 };
@@ -239,6 +246,10 @@ export type OfferLetterInput = {
   amount?: number | null;
   paymentFlow?: PaymentFlow | null;
   conditions?: string | null;
+  hours?: string | null;
+  probation?: string | null;
+  paidLeave?: string | null;
+  benefits?: string | null;
   expiresInDays?: number;
 };
 
