@@ -39,6 +39,24 @@ export type CandidateCv = {
   available: boolean;
 };
 
+/**
+ * A page of « Trouver des profils ». Ranked by the backend: profiles with
+ * every word of the search first (`match: "exact"`), then close ones (some of
+ * the words, or near in meaning). `match`, `closeOnly` and `widen` are absent
+ * when the backend searched without its search engine: everything is exact.
+ */
+export type CandidateSearchResult = {
+  items: (Candidate & { match?: "exact" | "close" })[];
+  total: number;
+  /** Profiles, but none with every word. */
+  closeOnly?: boolean;
+  /** When nothing has every word: how many would, searched wider. */
+  widen?: {
+    otherCountries: number;
+    words: { q: string; count: number }[];
+  } | null;
+};
+
 export type CandidateFilters = {
   q?: string;
   categoryId?: string;
@@ -89,7 +107,7 @@ class CandidateController extends BusinessBaseController {
   }
 
   /** The search with its filters (all optional), a page at a time. */
-  find(filters: CandidateFilters, page = 0, pageSize = 24): Promise<{ items: Candidate[]; total: number }> {
+  find(filters: CandidateFilters, page = 0, pageSize = 24): Promise<CandidateSearchResult> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filters.q?.trim()) params.set("q", filters.q.trim());
     if (filters.categoryId) params.set("categoryId", filters.categoryId);
