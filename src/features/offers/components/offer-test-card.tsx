@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconCheck, IconCircleCheck, IconCopy, IconHash, IconListCheck, IconPlus, IconTrash, IconBulb, IconChevronDown, IconClock, IconX } from "@tabler/icons-react";
+import { IconArrowUp, IconCheck, IconCircleCheck, IconCopy, IconHash, IconListCheck, IconPlus, IconTrash, IconBulb, IconChevronDown, IconClock, IconX } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import { useWhyNot } from "#/lib/use-why-not";
 import { cn } from "#/lib/utils";
 
 import {
+  askedCount,
   blankDraft,
   draftProblem,
   fromDraft,
@@ -261,7 +262,10 @@ export function TestQuestionsEditor({
   const { drafts, setDrafts, limit, setLimit } = form;
   const [copyFrom, setCopyFrom] = useState("");
   const [instructions, setInstructions] = useState("");
-  const plan = suggestionPlan(drafts);
+  const instructionsId = useId();
+  const plan = suggestionPlan(drafts, instructions);
+  // Asked for more than fits: said under the field rather than silently cut.
+  const capped = (askedCount(instructions) ?? 0) > plan.count && plan.count > 0;
 
   // New questions in place of those not written or changed here; the AI is
   // told every current one, so the new ones are different.
@@ -339,22 +343,41 @@ export function TestQuestionsEditor({
         </div>
       </div>
 
-      {/* The recruiter's own words to the AI, used by « Suggérer… ». */}
-      <label className="block space-y-1.5">
-        <span className="font-medium text-sm">{t("instructionsLabel")}</span>
-        <textarea
-          value={instructions}
-          onChange={(e) => setInstructions(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !suggest.isPending && plan.count > 0) suggest.mutate();
-          }}
-          maxLength={SUGGEST_INSTRUCTIONS_MAX}
-          rows={2}
-          placeholder={t("instructionsPlaceholder")}
-          className="w-full resize-y rounded-2xl bg-page px-4 py-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
-        />
-        {drafts.some((d) => !isBlankDraft(d)) && <span className="block text-muted-foreground text-xs">{t("replaceHint")}</span>}
-      </label>
+      {/* The recruiter's own words to the AI, sent from the field itself or by « Suggérer… ». */}
+      <div className="space-y-1.5">
+        <label htmlFor={instructionsId} className="block font-medium text-sm">
+          {t("instructionsLabel")}
+        </label>
+        <div className="relative">
+          <textarea
+            id={instructionsId}
+            value={instructions}
+            onChange={(e) => setInstructions(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !suggest.isPending && plan.count > 0) suggest.mutate();
+            }}
+            maxLength={SUGGEST_INSTRUCTIONS_MAX}
+            rows={2}
+            placeholder={t("instructionsPlaceholder")}
+            className="block w-full resize-y rounded-2xl bg-page py-3 pr-14 pl-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+          />
+          <button
+            type="button"
+            onClick={() => suggest.mutate()}
+            disabled={suggest.isPending || plan.count === 0 || !instructions.trim()}
+            aria-label={t("instructionsSend")}
+            title={t("instructionsSend")}
+            className="absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+          >
+            {suggest.isPending ? <Loader className="size-4 animate-spin" /> : <IconArrowUp className="size-4" />}
+          </button>
+        </div>
+        {capped ? (
+          <span className="block text-muted-foreground text-xs">{t("askedCapped", { max: plan.count })}</span>
+        ) : (
+          drafts.some((d) => !isBlankDraft(d)) && <span className="block text-muted-foreground text-xs">{t("replaceHint")}</span>
+        )}
+      </div>
 
       {/* How long, once started: a row of its own, the reason beneath. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-page p-4">

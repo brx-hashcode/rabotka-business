@@ -53,15 +53,65 @@ export const SUGGEST_MAX = 10;
 /** The recruiter's own words to the AI (the backend's limit). */
 export const SUGGEST_INSTRUCTIONS_MAX = 500;
 
+const NUMBER_WORDS: Record<string, number> = {
+  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
+  onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, "dix sept": 17, "dix huit": 18,
+  "dix neuf": 19, vingt: 20,
+  one: 1, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11,
+  twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+  nineteen: 19, twenty: 20,
+};
+// Longest first, so « dix huit » is not read as « dix ».
+const WORD = Object.keys(NUMBER_WORDS)
+  .sort((a, b) => b.length - a.length)
+  .join("|");
+const NUMBER = `(\\d{1,2}|${WORD})`;
+const QUESTIONS = "(?:questions?|qcm)";
+const VERB =
+  "(?:genere[rz]?|generate|propose[rz]?|suggest|fai[st]|faites|faire|donne[rz]?|give|cree[rz]?|create|ecri[st]|ecrire|ecrivez|write|veux|voudrais|souhaite|want|need|make)";
+/** After « N questions », what makes them part of the test, not all of it: « deux questions de calcul ». */
+const QUALIFIER = "(?:de|d|du|des|sur|en|avec|pour|dont|about|on|of|with|for|in)";
+
+const readCount = (raw: string): number | null => {
+  const n = /^\d+$/.test(raw) ? Number(raw) : NUMBER_WORDS[raw];
+  return n && n > 0 ? n : null;
+};
+
+/**
+ * How many questions the recruiter's words ask for, or null when they do not
+ * say: « generate 10 questions », « dix questions », « génère 8 questions sur
+ * Excel », « 8 ». A number of questions with a subject and no verb before it
+ * is part of the test, not its size: « deux questions de calcul ».
+ */
+export function askedCount(instructions: string): number | null {
+  const text = instructions
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[-'’]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return null;
+  const alone = new RegExp(`^${NUMBER}(?: ${QUESTIONS})?[ .!]*$`).exec(text);
+  if (alone) return readCount(alone[1]);
+  // After a verb: a figure alone will do (« generate 8 »), a word needs « questions » (« propose une liste »).
+  const verb = new RegExp(`\\b${VERB} (?:moi |nous |me |us |en )?(?:(\\d{1,2})\\b|${NUMBER} ${QUESTIONS}\\b)`).exec(text);
+  if (verb) return readCount(verb[1] ?? verb[2]);
+  const said = new RegExp(`\\b${NUMBER} ${QUESTIONS}\\b(?! ${QUALIFIER}\\b)`).exec(text);
+  return said ? readCount(said[1]) : null;
+}
+
 /**
  * « Suggérer d'autres questions »: the questions it will replace (the ones
- * not written or changed here), and how many to ask for in their place.
+ * not written or changed here), and how many to ask for in their place: as
+ * many as the recruiter's words ask for, if they say, within what fits.
  */
-export function suggestionPlan(drafts: TestDraft[]): { kept: TestDraft[]; count: number } {
+export function suggestionPlan(drafts: TestDraft[], instructions = ""): { kept: TestDraft[]; count: number } {
   const kept = drafts.filter((d) => d.edited && !isBlankDraft(d));
   const replaced = drafts.filter((d) => !d.edited && !isBlankDraft(d)).length;
   const room = TEST_QUESTIONS_MAX - kept.length;
-  return { kept, count: Math.max(0, Math.min(room, SUGGEST_MAX, Math.max(SUGGEST_MIN, replaced))) };
+  const wanted = askedCount(instructions) ?? Math.max(SUGGEST_MIN, replaced);
+  return { kept, count: Math.max(0, Math.min(room, SUGGEST_MAX, wanted)) };
 }
 
 /** The recruiter's own questions first, then the new suggestions. */
