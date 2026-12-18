@@ -154,7 +154,17 @@
       "amount": "Pay ({currency})",
       "paymentFlow": "Period",
       "pay": "Pay",
+      "hours": "Working hours",
+      "benefits": "Benefits",
+      "paidLeave": "Paid leave",
+      "probation": "Probation period",
       "conditions": "Conditions",
+      "termsTitle": "Other terms",
+      "termsNote": "Optional: what is left empty does not appear in the letter.",
+      "hoursPlaceholder": "Monday to Friday, 8am-5pm",
+      "probationPlaceholder": "3 months, renewable once",
+      "paidLeavePlaceholder": "2.5 days per month worked",
+      "benefitsPlaceholder": "Transport, meals, health insurance…",
       "conditionsPlaceholder": "Probation period, benefits, hours…",
       "days": "Days to answer",
       "daysInvalid": "Between 1 and 30 days.",
@@ -861,16 +871,6 @@
       "range": "For this trade {where}, jobs posted on Rabotka pay between {low} and {high} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
       "about": "For this trade {where}, jobs posted on Rabotka pay about {amount} {per} ({count, plural, one {# job} other {{offers} jobs}}).",
       "median": "Median: {amount} {per}."
-    },
-    "cover": {
-      "title": "Job photo",
-      "hint": "On the job's card, on your careers page and on your website. Without one, your careers page cover.",
-      "add": "Add a photo",
-      "change": "Change",
-      "remove": "Remove the job photo",
-      "format": "Wide format · JPG, PNG or WEBP · 8 MB at most",
-      "tooBig": "This photo is over 8 MB.",
-      "failed": "The job is saved, but its photo could not be. Try again from Edit."
     }
   },
   "ai": {
@@ -890,6 +890,10 @@
       "quantity": "{to} people instead of {from}"
     },
     "choosePlace": "Choose the country of {city} in the form.",
+    "filled": "Added to the form:",
+    "closesAt": "applications until {date}",
+    "documents": "{count, plural, one {# document} other {# documents}} to attach when applying ({items})",
+    "presentation": "« About us » stays short: write your <link>organisation's presentation</link> on your careers page, and the AI will use it to make candidates want to join you.",
     "toConfirm": "To fill in before publishing:",
     "toConfirmText": "{items}. The AI doesn't make them up: add them in the form, candidates look for them first.",
     "removed": "Removed from the job: {items}. These criteria rule out candidates for reasons unrelated to the role.",
@@ -1041,13 +1045,16 @@
   "linkedinPost": {
     "remote": "Remote",
     "missionOn": "Mission on {date}",
-    "applyUntil": "Applications until {date}",
-    "hiring": "{company} is hiring: {title}",
-    "weHire": "We are hiring: {title}",
-    "apply": "Apply online, no account needed: {url}",
+    "deadline": "Deadline: {date}",
+    "deadlineAt": "Deadline: {date} at {time}",
+    "hiring": "{company} is hiring!",
+    "weHire": "We're hiring!",
+    "documents": "Application documents:",
+    "apply": "Full job description and online application, no account needed: {url}",
+    "share": "Know someone who fits? Please share this post.",
     "tags": [
-      "hiring",
-      "jobs"
+      "Hiring",
+      "Jobs"
     ]
   },
   "importCvs": {

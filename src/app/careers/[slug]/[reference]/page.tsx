@@ -4,7 +4,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { OfferLanguage } from "#/features/careers/components/offer-language";
 import { OfferPage } from "#/features/careers/components/offer-page";
 import { jobPostingLd, ldScript } from "#/features/careers/job-posting-ld";
+import { titleWithGender } from "#/features/offers/job-title";
 import { EMPLOYMENT_LABEL } from "#/features/offers/offer-labels";
+import { contentLocale } from "#/i18n/content";
 import { careersOfferServer } from "#/lib/api/careers-server";
 import { NOINDEX } from "#/lib/seo/indexed-host";
 import { siteOrigin } from "#/lib/seo/site";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const page = await careersOfferServer(slug, reference);
   if (!page) return { title: "Offre d'emploi", robots: NOINDEX };
   const { indexed } = await siteOrigin();
-  const title = `${page.offer.title} - ${page.company.name}`;
+  const title = `${titleWithGender(page.offer.title, contentLocale([page.offer.description, page.offer.title]))} - ${page.company.name}`;
   const description = excerpt(page.offer.description);
   const o = page.offer;
   return {

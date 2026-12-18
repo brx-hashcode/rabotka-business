@@ -2,7 +2,7 @@
 
 import { useTradeName } from "#/lib/api/use-trade-name";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { debounce, parseAsString, useQueryStates } from "nuqs";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -103,11 +103,44 @@ export function SearchPage() {
 
   const items = results.data?.pages.flatMap((p) => p.items) ?? [];
   const total = results.data?.pages[0]?.total ?? 0;
+  // Ranked by the backend: every word first, then close profiles (some of
+  // the words, or near in meaning). Only page 0 carries the summary.
+  const closeOnly = results.data?.pages[0]?.closeOnly === true;
+  const widen = results.data?.pages[0]?.widen ?? null;
+  const firstClose = closeOnly ? -1 : items.findIndex((c) => c.match === "close");
   const locked = httpStatusOf(results.error) === 403;
   const e = sub.data?.entitlements;
 
   function reset() {
     void setFilters(null);
+  }
+
+  /** One click out of a search with nothing exact: another word, every country. */
+  function widenChips(onPage: boolean) {
+    if (!widen) return null;
+    const chip = cn(
+      "inline-flex h-9 items-center rounded-full px-4 font-medium text-sm",
+      onPage ? "bg-card hover:bg-card/70" : "bg-page hover:bg-page/70",
+    );
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span className="text-muted-foreground text-sm">{t("widenLead")}</span>
+        {widen.words.map((w) => (
+          <button key={w.q} type="button" className={chip} onClick={() => void setFilters({ q: w.q })}>
+            {t("widenWord", { q: w.q, count: w.count })}
+          </button>
+        ))}
+        {widen.otherCountries > 0 && (
+          <button
+            type="button"
+            className={chip}
+            onClick={() => void setFilters({ country: ALL_COUNTRIES, city: null })}
+          >
+            {t("widenCountries", { count: widen.otherCountries })}
+          </button>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -251,7 +284,7 @@ export function SearchPage() {
           <section className="space-y-4 rounded-3xl bg-card p-5 sm:p-6">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-semibold text-xl">
-                {asking ? t("results") : t("all")}
+                {closeOnly ? t("closeTitle") : asking ? t("results") : t("all")}
               </h2>
               {results.data && (
                 <span className="text-muted-foreground text-sm tabular-nums">
@@ -259,6 +292,12 @@ export function SearchPage() {
                 </span>
               )}
             </div>
+            {closeOnly && !results.isLoading && (
+              <div className="space-y-3">
+                <p className="text-muted-foreground text-sm">{t("closeText", { q: filters.q ?? "" })}</p>
+                {widenChips(false)}
+              </div>
+            )}
             {results.isLoading ? (
               <CardGridSkeleton kind="profile" />
             ) : !results.data ? (
@@ -267,11 +306,19 @@ export function SearchPage() {
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-page px-6 py-12 text-center">
                 <p className="font-medium">{t("noMatch")}</p>
                 <p className="max-w-sm text-muted-foreground text-sm">{t("noMatchText")}</p>
+                <div className="mt-2">
+                  {widenChips(true)}
+                </div>
               </div>
             ) : (
               <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {items.map((c) => (
-                  <CandidateCard key={c.id} candidate={c} country={abroad} />
+                {items.map((c, i) => (
+                  <Fragment key={c.id}>
+                    {i === firstClose && i > 0 && (
+                      <li className="col-span-full pt-2 font-semibold text-lg">{t("closeTitle")}</li>
+                    )}
+                    <CandidateCard candidate={c} country={abroad} />
+                  </Fragment>
                 ))}
               </ul>
             )}

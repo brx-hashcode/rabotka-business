@@ -154,7 +154,17 @@
       "amount": "Rémunération ({currency})",
       "paymentFlow": "Période",
       "pay": "Rémunération",
+      "hours": "Horaires",
+      "benefits": "Avantages",
+      "paidLeave": "Congés payés",
+      "probation": "Période d'essai",
       "conditions": "Conditions",
+      "termsTitle": "Autres conditions",
+      "termsNote": "Facultatif : ce qui n'est pas rempli n'apparaît pas dans la lettre.",
+      "hoursPlaceholder": "Du lundi au vendredi, 8h-17h",
+      "probationPlaceholder": "3 mois, renouvelable une fois",
+      "paidLeavePlaceholder": "2,5 jours par mois travaillé",
+      "benefitsPlaceholder": "Transport, repas, assurance santé…",
       "conditionsPlaceholder": "Période d’essai, avantages, horaires…",
       "days": "Jours pour répondre",
       "daysInvalid": "Entre 1 et 30 jours.",
@@ -861,16 +871,6 @@
       "range": "Pour ce métier {where}, les offres publiées sur Rabotka paient entre {low} et {high} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
       "about": "Pour ce métier {where}, les offres publiées sur Rabotka paient environ {amount} {per} ({count, plural, one {# offre} other {{offers} offres}}).",
       "median": "Médiane : {amount} {per}."
-    },
-    "cover": {
-      "title": "Photo de l'offre",
-      "hint": "Sur la carte de l'offre, sur votre page carrières et sur votre site. Sans photo, la couverture de votre page carrières.",
-      "add": "Ajouter une photo",
-      "change": "Changer",
-      "remove": "Retirer la photo de l'offre",
-      "format": "Format large · JPG, PNG ou WEBP · 8 Mo au plus",
-      "tooBig": "Cette photo dépasse 8 Mo.",
-      "failed": "L'offre est enregistrée, mais sa photo n'a pas pu l'être. Réessayez depuis « Modifier »."
     }
   },
   "ai": {
@@ -890,6 +890,10 @@
       "quantity": "{to} personnes au lieu de {from}"
     },
     "choosePlace": "Choisissez le pays de {city} dans le formulaire.",
+    "filled": "Ajouté au formulaire :",
+    "closesAt": "candidatures jusqu'au {date}",
+    "documents": "{count, plural, one {# pièce à joindre} other {# pièces à joindre}} à la candidature ({items})",
+    "presentation": "« Qui sommes-nous » reste court : écrivez la <link>présentation de votre organisation</link> sur votre page carrières, l'IA s'en servira pour donner envie de vous rejoindre.",
     "toConfirm": "À préciser avant de publier :",
     "toConfirmText": "{items}. L'IA ne les invente pas : ajoutez-les dans le formulaire, les candidats les recherchent en premier.",
     "removed": "Retiré de l'offre : {items}. Ces critères écartent des candidats pour des raisons sans rapport avec le poste.",
@@ -1041,13 +1045,16 @@
   "linkedinPost": {
     "remote": "Télétravail",
     "missionOn": "Mission le {date}",
-    "applyUntil": "Candidatures jusqu'au {date}",
-    "hiring": "{company} recrute : {title}",
-    "weHire": "Nous recrutons : {title}",
-    "apply": "Postulez en ligne, sans créer de compte : {url}",
+    "deadline": "Date limite : {date}",
+    "deadlineAt": "Date limite : {date} à {time}",
+    "hiring": "{company} recrute !",
+    "weHire": "Nous recrutons !",
+    "documents": "Dossier de candidature :",
+    "apply": "Fiche de poste et candidature en ligne, sans créer de compte : {url}",
+    "share": "N'hésitez pas à partager cette offre autour de vous.",
     "tags": [
-      "recrutement",
-      "emploi"
+      "Recrutement",
+      "Emploi"
     ]
   },
   "importCvs": {

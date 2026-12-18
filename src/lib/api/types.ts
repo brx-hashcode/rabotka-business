@@ -696,6 +696,12 @@ export type OfferDraft = {
   removed: string[];
   /** What candidates look for and the request did not say (never invented). Absent from an older backend. */
   toConfirm?: string[];
+  /** The application deadline the request gives, for the form's date (time null: end of the day). Absent from an older backend. */
+  closesAt?: { date: string; time: string | null } | null;
+  /** Documents the request asks for besides the CV: each becomes a file to attach. Absent from an older backend. */
+  documents?: string[];
+  /** No presentation on the careers page yet: « Qui sommes-nous » stays one plain line. Absent from an older backend. */
+  presentationMissing?: boolean;
   /** Drafts left this period. Null: unlimited. */
   remaining: number | null;
 };

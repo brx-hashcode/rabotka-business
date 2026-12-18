@@ -75,7 +75,11 @@ export function OfferLetterCard({ token, business, letter }: Readonly<{ token: s
         ? new Date(`${letter.startDate}T00:00:00Z`).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         : t("toAgree"),
     ],
+    ...stated(t("hours"), letter.hours),
     [t("pay"), letter.pay ?? t("toAgree")],
+    ...stated(t("benefits"), letter.benefits),
+    ...stated(t("paidLeave"), letter.paidLeave),
+    ...stated(t("probation"), letter.probation),
   ];
 
   return (
@@ -94,7 +98,7 @@ export function OfferLetterCard({ token, business, letter }: Readonly<{ token: s
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2.5">
             <dt className="text-muted-foreground">{k}</dt>
-            <dd className="text-right font-medium">{v}</dd>
+            <dd className="whitespace-pre-wrap text-right font-medium">{v}</dd>
           </div>
         ))}
         {letter.conditions && (
@@ -164,4 +168,9 @@ export function OfferLetterCard({ token, business, letter }: Readonly<{ token: s
       <p className="text-muted-foreground text-xs leading-relaxed">{t("notBinding", { business })}</p>
     </section>
   );
+}
+
+/** A term the business stated, as a row; none when it left it empty. */
+function stated(label: string, value: string | null | undefined): [string, string][] {
+  return value?.trim() ? [[label, value.trim()]] : [];
 }

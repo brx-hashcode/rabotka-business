@@ -127,7 +127,12 @@
     "noMatch": "Aucun profil ne correspond",
     "noMatchText": "Élargissez la recherche : un autre métier, une autre ville, un autre pays, moins de critères.",
     "loading": "Chargement…",
-    "more": "Voir plus de profils ({count})"
+    "more": "Voir plus de profils ({count})",
+    "closeTitle": "Profils proches",
+    "closeText": "Aucun profil ne correspond exactement à « {q} ». Voici les plus proches.",
+    "widenLead": "Élargir la recherche :",
+    "widenCountries": "{count, plural, one {# profil} other {# profils}} dans d'autres pays",
+    "widenWord": "« {q} » seulement ({count})"
   },
   "linkedin": {
     "open": "LinkedIn",
