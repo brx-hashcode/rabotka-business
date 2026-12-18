@@ -10,6 +10,7 @@ import {
   fromDraft,
   readNumber,
   rightAnswerText,
+  askedCount,
   suggestionPlan,
   toDraft,
   withSuggestions,
@@ -97,6 +98,43 @@ describe("« Suggérer d'autres questions »", () => {
     expect(suggestionPlan(loaded(14)).count).toBe(10);
     const full = Array.from({ length: 20 }, (_, i) => ({ ...toDraft(q(`M${i} ?`)), edited: true }));
     expect(suggestionPlan(full).count).toBe(0);
+  });
+
+  it("asks for the number the recruiter wrote, within 10 and the test's room", () => {
+    const loaded = (n: number) => Array.from({ length: n }, (_, i) => toDraft(q(`Q${i} ?`)));
+    expect(suggestionPlan(loaded(4), "generate 10 questions").count).toBe(10);
+    expect(suggestionPlan(loaded(8), "trois questions").count).toBe(3);
+    expect(suggestionPlan(loaded(4), "15 questions").count).toBe(10);
+    const mine = Array.from({ length: 15 }, (_, i) => ({ ...toDraft(q(`M${i} ?`)), edited: true }));
+    expect(suggestionPlan(mine, "génère 10 questions").count).toBe(5);
+    expect(suggestionPlan(loaded(4), "niveau senior").count).toBe(5);
+  });
+});
+
+describe("how many questions the recruiter's words ask for", () => {
+  it.each([
+    ["generate 10 questions", 10],
+    ["Generate 10 questions about Excel", 10],
+    ["dix questions", 10],
+    ["Dix-huit questions.", 18],
+    ["génère 8 questions sur Excel", 8],
+    ["Fais-moi 6 questions de calcul", 6],
+    ["propose huit questions", 8],
+    ["8", 8],
+    ["15 questions", 15],
+    ["niveau senior, 12 questions", 12],
+    ["I want twelve questions", 12],
+  ])("reads « %s » as %i", (text, n) => {
+    expect(askedCount(text)).toBe(n);
+  });
+
+  it.each([
+    "niveau senior, deux questions de calcul",
+    "niveau senior, droit pénal des affaires",
+    "propose une liste de cas pratiques",
+    "",
+  ])("reads no number in « %s »", (text) => {
+    expect(askedCount(text)).toBeNull();
   });
 });
 

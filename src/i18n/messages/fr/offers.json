@@ -360,6 +360,8 @@
     "copyShort": "Reprendre un autre test",
     "instructionsLabel": "Ce que vous attendez de l’IA (facultatif)",
     "instructionsPlaceholder": "Ex. : niveau senior, droit pénal des affaires, deux questions de calcul",
+    "instructionsSend": "Proposer les questions",
+    "askedCapped": "Rabotka propose au plus {max} questions à la fois.",
     "replaceHint": "Les questions que vous avez écrites ou modifiées sont gardées ; les autres sont remplacées."
   },
   "approval": {

@@ -360,6 +360,8 @@
     "copyShort": "Reuse another test",
     "instructionsLabel": "What you want from the AI (optional)",
     "instructionsPlaceholder": "E.g. senior level, white-collar criminal law, two calculation questions",
+    "instructionsSend": "Suggest the questions",
+    "askedCapped": "Rabotka suggests at most {max} questions at a time.",
     "replaceHint": "Questions you wrote or changed are kept; the others are replaced."
   },
   "approval": {
