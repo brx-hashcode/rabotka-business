@@ -3,6 +3,7 @@ import type { EmploymentType, PaymentFlow } from "#/lib/api/offer-controller";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
 import { formatMoney, isCfa } from "#/features/money/money";
 import { contentLocale, contentMessages } from "#/i18n/content";
+import { titleWithGender } from "./job-title";
 
 /** What the LinkedIn post says about the offer. */
 export type LinkedinOfferText = {
@@ -21,6 +22,8 @@ export type LinkedinOfferText = {
   categoryName: string | null;
   /** The careers page, where candidates apply (tagged ?source=linkedin). */
   url: string;
+  /** The job's country, for the place and a hashtag. */
+  countryName?: string | null;
 };
 
 /** The pay in its currency: « 15 000 FCFA » (plain spaces, as LinkedIn shows them), « 50 $ ». */
@@ -49,11 +52,53 @@ export function descriptionExcerpt(text: string, max = 380): string {
   return `${cut.slice(0, cut.lastIndexOf(" ")).trimEnd()}…`;
 }
 
+/** The organisation presenting itself: its name is already in the post. */
+const ORG = /^(qui sommes-nous|à propos|a propos|présentation|about us|who we are)\b/i;
+/** The list of documents the ad asks for. */
+const DOSSIER =
+  /^(dossier de candidature|pi[eè]ces? (?:à|a) fournir|documents? (?:à|a) fournir|documents? requis|application documents|documents required)\s*:?$/i;
+const BULLET = /^\s*[-–•*]\s+/;
+
+/** A section's title: a short line with no sentence's end, more lines under it. */
+const isHeading = (line: string) => line.length <= 60 && !/[.!?]$/.test(line.trim());
+
 /**
- * The post's text before the recruiter edits it: who hires and what, the
- * essentials in one glance, the start of the description, and the link to
- * apply — the picture above carries no link of its own. Written in the
- * offer's language (its title and description tell), not the screen's.
+ * What opens the post: the first paragraph about the job (not the one
+ * presenting the organisation, not a list): its question to the candidate
+ * and who is looked for, when the AI wrote the ad.
+ */
+export function postIntro(description: string, max = 280): string | null {
+  for (const block of description.split(/\n\s*\n/)) {
+    const lines = block
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const heading = lines.length > 1 && isHeading(lines[0]) ? lines[0] : null;
+    if (heading && ORG.test(heading)) continue;
+    const body = heading ? lines.slice(1) : lines;
+    if (!body.length || body.some((l) => BULLET.test(l))) continue;
+    return descriptionExcerpt(body.join(" "), max);
+  }
+  return null;
+}
+
+/** The documents the ad asks for (« Dossier de candidature »), as listed. */
+export function applicationDocuments(description: string): string[] {
+  const lines = description.split("\n").map((l) => l.trim());
+  const at = lines.findIndex((l) => DOSSIER.test(l));
+  if (at < 0) return [];
+  const out: string[] = [];
+  for (let i = at + 1; i < lines.length && BULLET.test(lines[i]); i++) out.push(lines[i].replace(BULLET, ""));
+  return out.slice(0, 8);
+}
+
+/**
+ * The post's text before the recruiter edits it, as recruitment posts are
+ * written: who hires, a line to the right candidate, the job (« (H/F) » in
+ * French) and its essentials, the documents to prepare, the deadline, the
+ * link to apply (the picture above carries no link of its own), a call to
+ * share. Written in the offer's language (its title and description tell),
+ * not the screen's.
  */
 export function defaultLinkedinText(
   o: LinkedinOfferText,
@@ -61,25 +106,42 @@ export function defaultLinkedinText(
 ): string {
   const { offers, labels } = contentMessages(locale);
   const place = o.isRemote ? offers("linkedinPost.remote") : o.city?.trim();
+  // « Brazzaville, Cameroun » but not « Brazzaville, Congo-Brazzaville ».
+  const country = o.countryName?.trim() && !(place && o.countryName.toLowerCase().includes(place.toLowerCase())) ? o.countryName.trim() : null;
   const facts = [
-    place ? `📍 ${place}` : null,
     `💼 ${labels(`employmentType.${o.employmentType}`)}`,
+    place ? `📍 ${[place, o.isRemote ? null : country].filter(Boolean).join(", ")}` : null,
     o.amount && o.amount > 0 ? `💰 ${pay(o.amount, o.currency)}${o.paymentFlow ? ` ${labels(`paymentSuffix.${o.paymentFlow}`)}` : ""}` : null,
   ].filter(Boolean);
   const date = o.scheduledAt ? new Date(o.scheduledAt) : null;
-  const when =
-    date && !Number.isNaN(date.getTime())
-      ? `📅 ${offers(o.employmentType === "MISSION" ? "linkedinPost.missionOn" : "linkedinPost.applyUntil", {
-          date: date.toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long" }),
-        })}`
-      : null;
-  const tags = [...(offers.raw("linkedinPost.tags") as string[]).map((tag) => `#${tag}`), hashtag(place), hashtag(o.categoryName)].filter((t, i, all): t is string => !!t && all.indexOf(t) === i);
+  const known = date && !Number.isNaN(date.getTime()) ? date : null;
+  const mission = o.employmentType === "MISSION";
+  const day = known?.toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", ...(mission ? {} : { year: "numeric" }) });
+  // No hour chosen is the end of the day: the date alone says it.
+  const hour = known && !(known.getHours() === 23 && known.getMinutes() === 59) ? known.toLocaleTimeString(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }) : null;
+  const when = day
+    ? mission
+      ? `📅 ${offers("linkedinPost.missionOn", { date: day })}`
+      : `🗓️ ${hour ? offers("linkedinPost.deadlineAt", { date: day, time: hour }) : offers("linkedinPost.deadline", { date: day })}`
+    : null;
+  const intro = o.description.trim() ? postIntro(o.description) : null;
+  const documents = applicationDocuments(o.description);
+  const tags = [
+    ...(offers.raw("linkedinPost.tags") as string[]).map((tag) => `#${tag}`),
+    hashtag(o.companyName),
+    hashtag(o.isRemote ? null : o.city),
+    hashtag(o.isRemote ? null : o.countryName),
+    hashtag(o.categoryName),
+  ].filter((t, i, all): t is string => !!t && all.indexOf(t) === i);
 
   return [
-    `🚀 ${o.companyName ? offers("linkedinPost.hiring", { company: o.companyName, title: o.title }) : offers("linkedinPost.weHire", { title: o.title })}`,
-    [facts.join(" · "), when].filter(Boolean).join("\n"),
-    o.description.trim() ? descriptionExcerpt(o.description) : null,
+    `🚀 ${o.companyName ? offers("linkedinPost.hiring", { company: o.companyName }) : offers("linkedinPost.weHire")}`,
+    intro,
+    [`📌 ${titleWithGender(o.title, locale)}`, facts.join(" · ")].join("\n"),
+    documents.length ? [`📋 ${offers("linkedinPost.documents")}`, ...documents.map((d) => `- ${d}`)].join("\n") : null,
+    when,
     `👉 ${offers("linkedinPost.apply", { url: o.url })}`,
+    `🔄 ${offers("linkedinPost.share")}`,
     hashtags ? tags.join(" ") : null,
   ]
     .filter(Boolean)
@@ -117,6 +179,7 @@ export function linkedinOffer(
     employmentType: EmploymentType;
     isRemote: boolean;
     city: string | null;
+    countryName?: string | null;
     amount: number | null;
     currency: string;
     paymentFlow: PaymentFlow | null;
@@ -134,6 +197,7 @@ export function linkedinOffer(
     employmentType: o.employmentType,
     isRemote: o.isRemote,
     city: o.city,
+    countryName: o.countryName ?? null,
     amount: o.amount,
     currency: o.currency,
     paymentFlow: o.paymentFlow,

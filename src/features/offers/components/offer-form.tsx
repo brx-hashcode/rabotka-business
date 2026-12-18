@@ -27,6 +27,7 @@ import {
   type EmploymentType,
   type Offer,
   type OfferInput,
+  type OfferQuestion,
   type PaymentFlow,
 } from "#/lib/api/offer-controller";
 import { currencyLabel, currencyOption, formatMoney, isCfa } from "#/features/money/money";
@@ -37,12 +38,10 @@ import type { Translator } from "#/i18n/translator";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { AVAILABLE_EMPLOYMENT_TYPES, EMPLOYMENT_TYPES, isDatedMission, paymentFlowsFor } from "../offer-labels";
-import { cleanQuestions, questionProblem } from "../offer-questions";
+import { cleanQuestions, MAX_QUESTIONS, questionProblem } from "../offer-questions";
 import { OfferLanguageProvider } from "../offer-language";
 import { AUTO_REFUSE_DEFAULT_DAYS, AUTO_REFUSE_MESSAGE_MAX, AutoRefuseField } from "./auto-refuse-field";
-import type { CoverPick } from "../offer-cover";
 import { OfferAiDialog } from "./offer-ai-dialog";
-import { OfferCoverField } from "./offer-cover-field";
 import { PayBenchmarkLine } from "./pay-benchmark-line";
 import { OfferQuestionsField } from "./offer-questions-field";
 import { OfferSummary } from "./offer-summary";
@@ -216,7 +215,6 @@ export function OfferForm({
   pending,
   keepSchedule,
   aside,
-  cover,
   onSubmit,
   onCancel,
 }: Readonly<{
@@ -225,8 +223,6 @@ export function OfferForm({
   pending?: boolean;
   keepSchedule?: string;
   aside?: ReactNode;
-  /** « Photo de l'offre »: held by the page, which sends it once the offer is saved. */
-  cover?: { value: CoverPick; onChange: (v: CoverPick) => void };
   onSubmit: (values: OfferFormValues, countryName: string | undefined) => void;
   onCancel?: () => void;
 }>) {
@@ -385,6 +381,20 @@ export function OfferForm({
                   form.setValue("employmentType", draft.employmentType, set);
                 }
                 if (draft.quantity) form.setValue("quantity", String(draft.quantity), set);
+                // The deadline the request gives is the offer's date, not a line of its text.
+                if (draft.closesAt && form.getValues("employmentType") !== "MISSION") {
+                  form.setValue("scheduledDate", draft.closesAt.date, set);
+                  form.setValue("scheduledTime", draft.closesAt.time ?? "", set);
+                }
+                // Each document asked for, a file to attach when applying.
+                const questions = form.getValues("questions");
+                const already = new Set(questions.map((q) => q.label.trim().toLowerCase()));
+                const files = (draft.documents ?? [])
+                  .map((label) => label.trim().slice(0, 140))
+                  .filter((label) => label.length >= 3 && !already.has(label.toLowerCase()))
+                  .slice(0, Math.max(0, MAX_QUESTIONS - questions.length))
+                  .map((label): OfferQuestion => ({ kind: "FILE", label, options: [], required: true, knockout: false, accepted: [], scoring: null }));
+                if (files.length) form.setValue("questions", [...questions, ...files], set);
                 if (draft.place?.remote) {
                   form.setValue("isRemote", true, set);
                 } else if (draft.place?.city) {
@@ -435,7 +445,6 @@ export function OfferForm({
                 </FormItem>
               )}
             />
-            {cover && <OfferCoverField value={cover.value} onChange={cover.onChange} />}
           </Section>
 
           <Section title={t("typeAndDate")}>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useTradeName } from "#/lib/api/use-trade-name";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconArrowsExchange, IconInfoCircle, IconListCheck, IconRefresh, IconWand } from "@tabler/icons-react";
+import { IconArrowsExchange, IconBuildingStore, IconCalendarEvent, IconInfoCircle, IconListCheck, IconRefresh, IconWand } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "#/components/ui/dialog";
@@ -13,6 +14,7 @@ import { draftOffer, mySubscriptionKey } from "#/lib/api/business-controller";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import type { OfferDraft, OfferDraftInput } from "#/lib/api/types";
 import { useWhyNot } from "#/lib/use-why-not";
+import { INTL_LOCALE, type Locale } from "#/i18n/config";
 
 
 /**
@@ -34,6 +36,7 @@ export function OfferAiDialog({
 }>) {
   const queryClient = useQueryClient();
   const t = useTranslations("offers.ai");
+  const locale = useLocale() as Locale;
   const whyNot = useWhyNot();
   const trade = useTradeName();
   const friendlyError = useFriendlyError();
@@ -113,6 +116,31 @@ export function OfferAiDialog({
                   </span>
                 </div>
               )}
+              {(draft.closesAt || !!draft.documents?.length) && (
+                <div className="flex gap-2 rounded-xl bg-chip-green px-3 py-2 text-chip-green-foreground text-xs">
+                  <IconCalendarEvent className="mt-px size-4 shrink-0" />
+                  <span>
+                    <span className="font-medium">{t("filled")}</span>{" "}
+                    {[
+                      draft.closesAt
+                        ? t("closesAt", {
+                            date: new Date(`${draft.closesAt.date}T12:00`).toLocaleDateString(INTL_LOCALE[locale], {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            }),
+                          })
+                        : null,
+                      draft.documents?.length
+                        ? t("documents", { count: draft.documents.length, items: draft.documents.join(", ") })
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" ; ")}
+                    .
+                  </span>
+                </div>
+              )}
               {!!draft.toConfirm?.length && (
                 <div className="flex gap-2 rounded-xl bg-card px-3 py-2 text-xs">
                   <IconListCheck className="mt-px size-4 shrink-0 text-whatsapp-dark" />
@@ -121,6 +149,20 @@ export function OfferAiDialog({
                     <span className="text-muted-foreground">{t("toConfirmText", { items: draft.toConfirm.join(", ") })}</span>
                   </span>
                 </div>
+              )}
+              {draft.presentationMissing && (
+                <p className="flex gap-2 rounded-xl bg-card px-3 py-2 text-xs">
+                  <IconBuildingStore className="mt-px size-4 shrink-0 text-whatsapp-dark" />
+                  <span className="text-muted-foreground">
+                    {t.rich("presentation", {
+                      link: (chunks) => (
+                        <Link href="/app/careers-page#presentation" className="font-medium text-foreground underline underline-offset-2">
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  </span>
+                </p>
               )}
               {draft.removed.length > 0 && (
                 <p className="flex gap-2 rounded-xl bg-chip-amber/60 px-3 py-2 text-chip-amber-foreground text-xs">

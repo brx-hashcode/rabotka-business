@@ -19,7 +19,6 @@ import { offerShareUrl } from "../share-url";
 import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { createOffer, getJobCategories, offersKey } from "#/lib/api/offer-controller";
 import type { MySubscription } from "#/lib/api/types";
-import { coverPick, saveOfferCover, type CoverPick } from "../offer-cover";
 import { OfferForm, offerFormValues, toOfferInput, type OfferFormValues } from "./offer-form";
 import { HiringManagerSelect } from "./offer-approval";
 import { offersFull, offersUsed } from "#/features/subscription/offers-quota";
@@ -46,15 +45,11 @@ export function NewOfferPage() {
   // « Responsable du recrutement »: none until picked.
   const [managerId, setManagerId] = useState<string | null>(null);
   // « Photo de l'offre »: sent once the offer exists.
-  const [cover, setCover] = useState<CoverPick>(coverPick);
-  const tCover = useTranslations("offers.form.cover");
   const categories = useQuery({ queryKey: ["job-categories"], queryFn: getJobCategories, staleTime: Infinity });
   const create = useMutation({
     mutationFn: async ({ v, country }: { v: OfferFormValues; country: string | undefined }) => {
       const input = toOfferInput(v, country);
       const created = await createOffer(managerId ? { ...input, hiring_manager_member_id: managerId } : input);
-      // The offer is online either way: a photo that fails is said, and can be added from « Modifier ».
-      await saveOfferCover(created.id, null, cover).catch((err) => toast.error(friendlyError(err, tCover("failed"))));
       return { ...created, input };
     },
     onSuccess: ({ id, reference, status, input }) => {
@@ -67,6 +62,7 @@ export function NewOfferPage() {
           employmentType: input.employment_type,
           isRemote: input.isRemote,
           city: input.city ?? null,
+          countryName: input.countryName ?? null,
           amount: input.amount ?? null,
           currency: input.currency ?? "XAF",
           paymentFlow: input.payment_flow ?? null,
@@ -106,7 +102,6 @@ export function NewOfferPage() {
         defaultValues={offerFormValues(undefined, business)}
         submitLabel={t("submit")}
         pending={create.isPending}
-        cover={{ value: cover, onChange: setCover }}
         aside={
           <>
             {subscription.data && <PlanCard subscription={subscription.data} />}

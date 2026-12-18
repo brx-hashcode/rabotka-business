@@ -87,14 +87,18 @@ function Terms({ letter }: Readonly<{ letter: OfferLetter }>) {
         ? new Date(`${letter.startDate}T00:00:00Z`).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         : t("toAgree"),
     ],
+    ...stated(t("hours"), letter.hours),
     [t("pay"), letter.pay ?? t("toAgree")],
+    ...stated(t("benefits"), letter.benefits),
+    ...stated(t("paidLeave"), letter.paidLeave),
+    ...stated(t("probation"), letter.probation),
   ];
   return (
     <dl className="divide-y divide-page rounded-2xl bg-page/60 px-4 text-sm">
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between gap-4 py-2.5">
           <dt className="text-muted-foreground">{k}</dt>
-          <dd className="text-right font-medium">{v}</dd>
+          <dd className="whitespace-pre-wrap text-right font-medium">{v}</dd>
         </div>
       ))}
       {letter.conditions && (
@@ -207,6 +211,10 @@ function LetterForm({
   const [amount, setAmount] = useState(draft.amount == null ? "" : String(draft.amount));
   const [paymentFlow, setPaymentFlow] = useState<PaymentFlow>(draft.paymentFlow ?? "MONTHLY");
   const [conditions, setConditions] = useState("");
+  const [hours, setHours] = useState("");
+  const [probation, setProbation] = useState("");
+  const [paidLeave, setPaidLeave] = useState("");
+  const [benefits, setBenefits] = useState("");
   const [days, setDays] = useState(String(draft.expiresInDays));
 
   const amountValue = amount.trim() === "" ? null : Number(amount.replace(/\s/g, "").replace(",", "."));
@@ -224,6 +232,10 @@ function LetterForm({
         amount: amountValue,
         paymentFlow: amountValue === null ? null : paymentFlow,
         conditions: conditions.trim() || null,
+        hours: hours.trim() || null,
+        probation: probation.trim() || null,
+        paidLeave: paidLeave.trim() || null,
+        benefits: benefits.trim() || null,
         expiresInDays: daysValue,
       }),
     onSuccess: (next) => {
@@ -313,6 +325,30 @@ function LetterForm({
                 </Select>
               </label>
             </div>
+            <div className="space-y-3">
+              <div>
+                <p className="font-medium text-sm">{t("termsTitle")}</p>
+                <p className="text-muted-foreground text-xs">{t("termsNote")}</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5">
+                  <span className="text-sm">{t("hours")}</span>
+                  <Input value={hours} onChange={(e) => setHours(e.target.value)} maxLength={200} placeholder={t("hoursPlaceholder")} className={field} />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm">{t("probation")}</span>
+                  <Input value={probation} onChange={(e) => setProbation(e.target.value)} maxLength={200} placeholder={t("probationPlaceholder")} className={field} />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm">{t("paidLeave")}</span>
+                  <Input value={paidLeave} onChange={(e) => setPaidLeave(e.target.value)} maxLength={200} placeholder={t("paidLeavePlaceholder")} className={field} />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm">{t("benefits")}</span>
+                  <Input value={benefits} onChange={(e) => setBenefits(e.target.value)} maxLength={1000} placeholder={t("benefitsPlaceholder")} className={field} />
+                </label>
+              </div>
+            </div>
             <label className="block space-y-1.5">
               <span className="font-medium text-sm">{t("conditions")}</span>
               <Textarea
@@ -377,4 +413,9 @@ export function OfferLetterChip({ status }: Readonly<{ status: OfferLetterStatus
       {t(status)}
     </span>
   );
+}
+
+/** A term the business stated, as a row; none when it left it empty. */
+function stated(label: string, value: string | null | undefined): [string, string][] {
+  return value?.trim() ? [[label, value.trim()]] : [];
 }

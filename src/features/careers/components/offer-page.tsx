@@ -26,6 +26,8 @@ import type { Translator } from "#/i18n/translator";
 import { getCareersOffer } from "#/lib/api/careers-controller";
 import { CareersShell, CompanyLogo, offerPlace } from "./careers-shell";
 import { OfferCover } from "./offer-cover";
+import { titleWithGender } from "#/features/offers/job-title";
+import { contentLocale } from "#/i18n/content";
 
 const longDate = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleDateString(INTL_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" });
@@ -172,7 +174,7 @@ export function OfferPage({
               </Link>
             </div>
             <div className="space-y-2">
-              <h1 className="font-semibold text-2xl leading-tight tracking-tight sm:text-3xl">{o.title}</h1>
+              <h1 className="font-semibold text-2xl leading-tight tracking-tight sm:text-3xl">{titleWithGender(o.title, contentLocale([o.description, o.title]))}</h1>
               <p className="text-muted-foreground text-sm">
                 {t("offer.published", { date: longDate(o.publishedAt, locale) })}
                 {o.categoryName ? ` · ${o.categoryName}` : ""}
