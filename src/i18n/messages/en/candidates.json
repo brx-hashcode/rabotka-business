@@ -127,7 +127,12 @@
     "noMatch": "No profiles match",
     "noMatchText": "Widen the search: another trade, another city, another country, fewer criteria.",
     "loading": "Loading…",
-    "more": "See more profiles ({count})"
+    "more": "See more profiles ({count})",
+    "closeTitle": "Close profiles",
+    "closeText": "No profile matches « {q} » exactly. Here are the closest.",
+    "widenLead": "Widen the search:",
+    "widenCountries": "{count, plural, one {# profile} other {# profiles}} in other countries",
+    "widenWord": "« {q} » only ({count})"
   },
   "linkedin": {
     "open": "LinkedIn",
