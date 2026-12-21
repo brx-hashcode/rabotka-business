@@ -41,7 +41,7 @@ export function CompanyHero({
       <div className="relative aspect-[4/1] w-full">
         {company.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- the business's own upload, any host
-          <img src={company.coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+          <img src={company.coverUrl} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
         ) : (
           <div aria-hidden className="absolute inset-0 bg-linear-to-br from-brand-lime/80 via-whatsapp/25 to-whatsapp-dark/40" />
         )}

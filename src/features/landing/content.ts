@@ -63,11 +63,7 @@ export const PRODUCT_HUNT = {
   launchAt: new Date("2026-11-20T08:00:00Z"),
 };
 
-/**
- * Whether the launch has started. Read per request: the landing renders on
- * the server each time (the root layout reads the cookies), so the pill turns
- * into the badge on launch day without a deploy.
- */
+/** Whether the launch has started: the hero then shows the badge, not the « soon » pill. */
 export function isProductHuntLaunched(now: Date = new Date()): boolean {
   return now.getTime() >= PRODUCT_HUNT.launchAt.getTime();
 }
@@ -100,9 +96,6 @@ export function parseProductHuntVotes(svg: string): number | null {
   const raw = match?.[1]?.trim().replace(/[\s,.\u202f]/g, "") ?? "";
   return /^\d+$/.test(raw) ? Number(raw) : null;
 }
-
-/** Prefix of the cookie the top banner sets when dismissed: variant appended (soon|live). */
-export const PH_BANNER_COOKIE_PREFIX = "rb_ph_banner_";
 
 export type NavLink = {
   href: string;

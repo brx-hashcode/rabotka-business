@@ -3,8 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { DEFAULT_LOCALE, OFFERED_LOCALES, OG_LOCALE, type Locale } from "#/i18n/config";
 import { localizedPath } from "#/i18n/routing";
-import { NOINDEX } from "./indexed-host";
-import { siteOrigin } from "./site";
 
 /**
  * The share card (src/app/opengraph-image.tsx). Named here because a page
@@ -68,7 +66,6 @@ export async function marketingMetadata({
   path,
   keywords = [],
 }: Readonly<{ title: string; description: string; path: string; keywords?: string[] }>): Promise<Metadata> {
-  const { indexed } = await siteOrigin();
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("site.pages.seo");
   const full = path === "/" ? title : t("suffix", { title });
@@ -77,7 +74,9 @@ export async function marketingMetadata({
     title: full,
     description,
     keywords: [...new Set([...keywords, ...BASE_KEYWORDS[locale]])],
-    robots: indexed ? { index: true, follow: true } : NOINDEX,
+    // Built ahead, so the same on every host: develop and previews get a
+    // noindex header from the proxy instead (src/proxy.ts).
+    robots: { index: true, follow: true },
     alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: {
       type: "website",

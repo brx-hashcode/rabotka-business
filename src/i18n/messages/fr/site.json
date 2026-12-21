@@ -174,11 +174,7 @@
     "productHuntEyebrowLive": "En direct sur",
     "productHuntEyebrowFeatured": "À la une sur",
     "productHuntUpvote": "Voter",
-    "productHuntVotes": "{count, plural, one {# vote} other {# votes}}",
-    "productHuntBannerSoon": "Nous nous lançons sur Product Hunt — suivez-nous pour être alerté",
-    "productHuntBannerLive": "Nous sommes EN DIRECT sur Product Hunt aujourd'hui — votez pour nous",
-    "productHuntBannerAction": "Y aller",
-    "productHuntBannerDismiss": "Fermer"
+    "productHuntVotes": "{count, plural, one {# vote} other {# votes}}"
   },
   "buttons": {
     "demo": "Demander une démo",

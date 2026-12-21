@@ -27,7 +27,11 @@ export const PLACES: Record<string, { lat: number; lng: number; region: Region }
   MZ: { lat: -17.9, lng: 35.3, region: "Afrique de l'Est et australe" },
 };
 
-/** A small PNG of the country's flag (flagcdn, public, cached). */
+/**
+ * A small PNG of the country's flag, served from this site (public/flags:
+ * flagcdn's, every country, so one the backend opens later has its flag too):
+ * no connection to another server before the hero's flags show.
+ */
 export function flagUrl(code: string, width: 40 | 80 = 40): string {
-  return `https://flagcdn.com/w${width}/${code.toLowerCase()}.png`;
+  return `/flags/w${width}/${code.toLowerCase()}.png`;
 }
