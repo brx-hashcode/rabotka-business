@@ -223,7 +223,7 @@ export default function Globe({ countries }: Readonly<{ countries: BusinessCount
           className="group pointer-events-auto absolute top-0 left-0 opacity-0"
           title={c.name}
         >
-          {/* A flag from flagcdn: nothing next/image could do better at this size. */}
+          {/* A flag from public/flags: nothing next/image could do better at this size. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={flagUrl(c.code, 80)}

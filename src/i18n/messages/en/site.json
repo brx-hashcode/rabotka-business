@@ -174,11 +174,7 @@
     "productHuntEyebrowLive": "Live on",
     "productHuntEyebrowFeatured": "Featured on",
     "productHuntUpvote": "Upvote",
-    "productHuntVotes": "{count, plural, one {# upvote} other {# upvotes}}",
-    "productHuntBannerSoon": "We're launching on Product Hunt — follow us to be notified",
-    "productHuntBannerLive": "We're LIVE on Product Hunt today — upvote us",
-    "productHuntBannerAction": "Go",
-    "productHuntBannerDismiss": "Dismiss"
+    "productHuntVotes": "{count, plural, one {# upvote} other {# upvotes}}"
   },
   "buttons": {
     "demo": "Request a demo",

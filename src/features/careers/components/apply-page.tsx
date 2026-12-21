@@ -53,7 +53,6 @@ const label = "font-medium text-sm";
 /** The tab's storage is only written by this page: nothing to listen to. */
 const noChanges = () => () => {};
 
-/** Step 2: who they are, their CV, and the offer's own questions. No account. */
 /** The form's own `?source=`, else what the offer page noted, else « direct ». */
 function sentFrom(param: string | null): string {
   if (param && /^[a-z0-9-]{1,30}$/.test(param)) return param;
@@ -64,13 +63,21 @@ function sentFrom(param: string | null): string {
   }
 }
 
-export function ApplyPage({ slug, reference }: Readonly<{ slug: string; reference: string }>) {
+/** Step 2: who they are, their CV, and the offer's own questions. No account. */
+export function ApplyPage({
+  slug,
+  reference,
+  initial,
+}: Readonly<{ slug: string; reference: string; initial?: Awaited<ReturnType<typeof getCareersOffer>> }>) {
   const t = useTranslations("careers");
   const friendlyError = useFriendlyError();
   const whyNot = useWhyNot();
   const query = useQuery({
     queryKey: ["careers", slug, reference],
     queryFn: () => getCareersOffer(slug, reference),
+    // Read on the server already (the page's language needs it): the form
+    // shows at once instead of after a skeleton and a second call.
+    initialData: initial,
     retry: false,
   });
   const page = query.data;

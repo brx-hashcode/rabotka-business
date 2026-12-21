@@ -10,7 +10,6 @@ import { TooltipProvider } from "#/components/ui/tooltip";
 import { Toaster } from "#/components/ui/sonner";
 import { setSessionExpiredHandler } from "#/lib/auth/session-client";
 import { httpStatusOf } from "#/lib/api/friendly-error";
-import { SessionProvider } from "./session-context";
 import { ThemeColor } from "./theme-color";
 
 function makeQueryClient() {
@@ -46,12 +45,7 @@ export function getQueryClient(): QueryClient {
   return browserQueryClient;
 }
 
-type ProvidersProps = Readonly<{
-  children: ReactNode;
-  isAuthenticated: boolean;
-}>;
-
-export function Providers({ children, isAuthenticated }: ProvidersProps) {
+export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   const queryClient = getQueryClient();
   const router = useRouter();
 
@@ -69,24 +63,22 @@ export function Providers({ children, isAuthenticated }: ProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider isAuthenticated={isAuthenticated}>
-        {/* The device's theme until one is chosen (ThemeToggle), then that one, on every page. */}
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          storageKey="theme"
-          disableTransitionOnChange
-        >
-          <ThemeColor />
-          <NuqsAdapter>
-            <TooltipProvider>
-              {children}
-              <Toaster position="top-center" />
-            </TooltipProvider>
-          </NuqsAdapter>
-        </ThemeProvider>
-      </SessionProvider>
+      {/* The device's theme until one is chosen (ThemeToggle), then that one, on every page. */}
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        storageKey="theme"
+        disableTransitionOnChange
+      >
+        <ThemeColor />
+        <NuqsAdapter>
+          <TooltipProvider>
+            {children}
+            <Toaster position="top-center" />
+          </TooltipProvider>
+        </NuqsAdapter>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
