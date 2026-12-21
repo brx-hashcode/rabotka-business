@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DemoButton, SignUpButton } from "./demo-button";
+import { DemoButton, SignUpButton, SignUpTime } from "./demo-button";
 
 /** The lime opening of an inner page: what comes before the title (a way back), title, lead, the two ways in, and a picture. */
 export function PageHero({
@@ -24,9 +24,12 @@ export function PageHero({
           <h1 className="hero-title text-4xl sm:text-5xl">{title}</h1>
           <p className="text-header-muted text-lg">{text}</p>
           {actions && (
-            <div className={aside ? "flex flex-wrap gap-3" : "flex flex-wrap justify-center gap-3"}>
-              <DemoButton />
-              <SignUpButton />
+            <div className="space-y-2.5">
+              <div className={aside ? "flex flex-wrap gap-3" : "flex flex-wrap justify-center gap-3"}>
+                <DemoButton />
+                <SignUpButton />
+              </div>
+              <SignUpTime className="text-header-muted" />
             </div>
           )}
         </div>

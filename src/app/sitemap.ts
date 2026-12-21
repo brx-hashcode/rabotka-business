@@ -9,6 +9,13 @@ import { careersSitemapServer } from "#/lib/api/careers-server";
 import { languageAlternates, MARKETING_PATHS } from "#/lib/seo/marketing";
 import { siteOrigin } from "#/lib/seo/site";
 
+/**
+ * When the public site's words last changed (messages site.json/siteCopy):
+ * set by hand with the copy, so `lastModified` means something to a search
+ * engine. A deploy that leaves the words alone leaves it alone.
+ */
+const SITE_COPY_UPDATED = "2026-12-21";
+
 /** The public site's pages and the careers pages; empty anywhere but production. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { origin, indexed } = await siteOrigin();
@@ -20,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const languages = languageAlternates(path);
       return {
         url: absolute(localizedPath(path, locale)),
+        lastModified: SITE_COPY_UPDATED,
         changeFrequency,
         ...(languages && {
           alternates: { languages: Object.fromEntries(Object.entries(languages).map(([l, p]) => [l, absolute(p)])) },

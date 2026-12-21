@@ -10,3 +10,10 @@ export const DEMO_INTERESTS = [
   { value: "trouver-des-profils" },
   { value: "equipe" },
 ] as const;
+
+/**
+ * Where the visitor is (Cloudflare's CF-IPCountry), set by the proxy on
+ * `/demo`: the page is built ahead, so the form reads it in the browser to
+ * pick their country.
+ */
+export const VISITOR_COUNTRY_COOKIE = "rb-visitor-country";

@@ -19,9 +19,13 @@ import { Input } from "#/components/ui/input";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 
-/** Borderless fields on the grey page tint, as the sign-in form. */
+/**
+ * Borderless fields on the grey page tint, as the sign-in form. `dark:bg-page`:
+ * the shared Input lightens itself in dark mode, which left the text fields a
+ * different shade from the pickers and the size buttons beside them.
+ */
 export const FIELD_CLASS =
-  "h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none md:text-[15px] focus-visible:ring-2 focus-visible:ring-whatsapp/40";
+  "h-12 rounded-xl border-0 bg-page px-4 text-base shadow-none dark:bg-page md:text-[15px] focus-visible:ring-2 focus-visible:ring-whatsapp/40";
 
 /** One labelled text input bound to react-hook-form. */
 export function TextField<T extends FieldValues>({
@@ -62,7 +66,7 @@ export function TextField<T extends FieldValues>({
                   {...input}
                   {...field}
                   value={field.value ?? ""}
-                  className={cn(FIELD_CLASS, "bg-transparent pl-3 focus-visible:ring-0")}
+                  className={cn(FIELD_CLASS, "min-w-0 bg-transparent pl-3 focus-visible:ring-0 dark:bg-transparent")}
                 />
               </FormControl>
             </div>

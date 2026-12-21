@@ -178,7 +178,8 @@
   },
   "buttons": {
     "demo": "Request a demo",
-    "signUp": "Open a business account"
+    "signUp": "Open a business account",
+    "signUpTime": "Opening an account: {steps} steps, about {minutes} min."
   },
   "ats": {
     "kicker": "Next-generation ATS",
@@ -264,9 +265,7 @@
     "emailInvalid": "This email doesn't look valid.",
     "phoneInvalid": "This number doesn't look valid.",
     "companyRequired": "Enter your company's name.",
-    "jobTitleRequired": "Enter your job title.",
     "countryRequired": "Choose your country.",
-    "sizeRequired": "Choose your company's size.",
     "messageTooLong": "Your message is too long (2,000 characters at most).",
     "failed": "Your request could not be sent. Try again in a moment.",
     "lastName": "Last name",
@@ -282,7 +281,7 @@
     "country": "Country",
     "countryPlaceholder": "Choose your country",
     "phone": "Phone",
-    "phonePlaceholder": "Your number, without the country code",
+    "phonePlaceholder": "Without the country code",
     "size": "Company size",
     "employees": "employees",
     "interests": "What interests you",

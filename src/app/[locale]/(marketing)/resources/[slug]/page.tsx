@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { getSiteCopy } from "#/features/landing/copy";
 import { notFound } from "next/navigation";
 import { IconArrowLeft, IconCheck, IconClock } from "@tabler/icons-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Illustration } from "#/components/illustration";
 import { LocalLink as Link } from "#/components/local-link";
 import { DemoBlock } from "#/features/landing/components/demo-block";
 import { PageHero } from "#/features/landing/components/page-hero";
 import { GUIDE_SLUGS, guides } from "#/features/landing/site-content";
-import { marketingMetadata } from "#/lib/seo/marketing";
+import type { Locale } from "#/i18n/config";
+import { SITE_ORIGIN } from "#/lib/seo/indexed-host";
+import { articleLd, breadcrumbLd, jsonLd, marketingMetadata } from "#/lib/seo/marketing";
 
 export const dynamicParams = false;
 
@@ -26,15 +28,33 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/resource
 
 export default async function GuidePage({ params }: PageProps<"/[locale]/resources/[slug]">) {
   const { slug } = await params;
-  const GUIDES = guides(await getSiteCopy());
-  const t = await getTranslations("site.pages.guide");
+  const [copy, t, tHeader, locale] = await Promise.all([
+    getSiteCopy(),
+    getTranslations("site.pages.guide"),
+    getTranslations("site.header"),
+    getLocale() as Promise<Locale>,
+  ]);
+  const GUIDES = guides(copy);
   const guide = GUIDES.find((g) => g.slug === slug);
   if (!guide) notFound();
+  const path = `/resources/${guide.slug}`;
+  // The guide, as search engines read it, and its place in the site.
+  const structured = [
+    articleLd(SITE_ORIGIN, locale, { path, headline: guide.title, description: guide.description }),
+    breadcrumbLd(SITE_ORIGIN, locale, [
+      { name: "Rabotka Business", path: "/" },
+      { name: tHeader("resources"), path: "/resources" },
+      { name: guide.title, path },
+    ]),
+  ];
 
   const others = GUIDES.filter((g) => g.slug !== guide.slug);
 
   return (
     <>
+      {structured.map((data) => (
+        <script key={data["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />
+      ))}
       <PageHero
         before={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

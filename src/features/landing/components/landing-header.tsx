@@ -33,6 +33,7 @@ import { guides } from "../site-content";
 import { stages } from "./feature-stages";
 import { SmartLink } from "./smart-link";
 import { IconTile } from "./icon-tile";
+import { SignUpTime } from "./demo-button";
 
 type Menu = { label: string; links: NavLink[]; wide?: boolean };
 
@@ -377,6 +378,7 @@ function MobileMenu() {
             >
               {t("signUp")}
             </Button>
+            <SignUpTime className="text-center text-muted-foreground text-xs" />
             <Button
               variant="ghost"
               render={<Link href={SIGN_IN_HREF} onClick={() => setOpen(false)} />}

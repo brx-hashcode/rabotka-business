@@ -70,8 +70,12 @@ function contactCards(contact: SupportContact | undefined, t: (key: "email" | "c
  * field that is filled in, none of it in the code. On the home page and on
  * /contact.
  */
-export function ContactCards({ title, text }: Readonly<{ title?: string; text?: string }>) {
-  const { data: contact } = useSupportContact();
+export function ContactCards({
+  title,
+  text,
+  initial,
+}: Readonly<{ title?: string; text?: string; initial?: SupportContact }>) {
+  const { data: contact } = useSupportContact(initial);
   const t = useTranslations("site.footer");
 
   return (
@@ -139,8 +143,11 @@ const MAX_FLAGS = 7;
  * open, how to reach the team and where to follow it (as admins set it), the links in five
  * columns, the legal line, then the name in large outlined capitals.
  */
-export function LandingFooter({ countries }: Readonly<{ countries: BusinessCountryName[] }>) {
-  const { data: contact } = useSupportContact();
+export function LandingFooter({
+  countries,
+  contact: initial,
+}: Readonly<{ countries: BusinessCountryName[]; contact?: SupportContact }>) {
+  const { data: contact } = useSupportContact(initial);
   const t = useTranslations("site.footer");
   const FOOTER_COLUMNS = useFooterColumns();
   const cards = contactCards(contact, t);
