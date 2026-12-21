@@ -159,7 +159,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
             type="tel"
             inputMode="tel"
             autoComplete="tel-national"
-            prefix={dialCode(country)}
+            prefix={`+${dialCode(country)}`}
             placeholder={t("phonePlaceholder")}
           />
         </div>
