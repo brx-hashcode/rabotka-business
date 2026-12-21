@@ -8,9 +8,21 @@
   "description": {
     "labelled": "{label}: "
   },
+  "company": {
+    "notFoundTitle": "Page not found",
+    "notFound": "This link is no longer valid.",
+    "seeOffers": "{count, plural, =0 {Jobs} one {See the job} other {See the # jobs}}",
+    "website": "Website",
+    "about": "About",
+    "benefits": "Benefits",
+    "noOffers": "No open jobs right now.",
+    "openOffers": "{count, plural, one {# open job} other {# open jobs}}",
+    "life": "Life at {company}"
+  },
   "closed": {
     "title": "This job is no longer open",
     "hint": "It may have been filled or withdrawn.",
+    "openNow": "Still open at {company}",
     "seeOthers": "See other jobs"
   },
   "recruits": " is hiring",
@@ -29,8 +41,6 @@
     },
     "type": "{type} · {quantity, plural, one {# position} other {# positions}}",
     "toDiscuss": "To be discussed",
-    "amount": "{amount}",
-    "amountWithSuffix": "{amount} {suffix}",
     "until": "Until {date}"
   },
   "apply": {
@@ -54,7 +64,7 @@
     "cv": "CV",
     "removeCv": "Remove this CV",
     "addCv": "Add your CV",
-    "cvHint": "PDF or Word, 10 MB at most",
+    "cvHint": "PDF, Word or photo, 10 MB at most",
     "tooBig": "This file is larger than 10 MB.",
     "removeFile": "Remove this file",
     "attach": "Attach a file",
@@ -92,6 +102,7 @@
     "keepHint": "Optional; you can withdraw it at any time.",
     "failed": "Your application could not be sent. Please try again.",
     "submit": "Send my application",
+    "sending": "Sending… {percent}%",
     "sent": {
       "title": "Application sent",
       "body": "{company} has received your application. A confirmation email has been sent to you.",

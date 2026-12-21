@@ -16,7 +16,7 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 const key = (slug: string, reference: string) => `careers-sent:${slug}:${reference}`;
 
 /** The tab's storage, or null where the browser refuses it (private mode, SSR). */
-export function tabStorage(): Store | null {
+export function tabStorage(): Storage | null {
   try {
     return typeof window === "undefined" ? null : window.sessionStorage;
   } catch {

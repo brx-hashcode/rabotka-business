@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { IconArrowLeft } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 
 import { BusinessLockup } from "#/components/business-lockup";
@@ -40,3 +42,34 @@ export function CompanyLogo({
 /** `remote` is the translated « À distance »; the other callers are French-only. */
 export const offerPlace = (o: { isRemote: boolean; city: string | null; countryName: string | null }, remote = "À distance") =>
   o.isRemote ? remote : [o.city, o.countryName].filter(Boolean).join(", ");
+
+/**
+ * The top of an offer and of its form: back, and who recruits, on one line,
+ * so the title below has the whole width.
+ */
+export function OfferHeaderBar({
+  href,
+  backLabel,
+  company,
+}: Readonly<{ href: string; backLabel: string; company: Pick<CareersCompany, "name" | "logoUrl"> }>) {
+  const t = useTranslations("careers");
+  return (
+    <div className="flex items-center gap-3">
+      <Link
+        href={href}
+        aria-label={backLabel}
+        title={backLabel}
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
+      >
+        <IconArrowLeft className="size-5" />
+      </Link>
+      <Link href={href} className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page">
+        <CompanyLogo company={company} size="sm" />
+        <span className="min-w-0 truncate text-sm">
+          <span className="font-semibold">{company.name}</span>
+          <span className="text-muted-foreground">{t("recruits")}</span>
+        </span>
+      </Link>
+    </div>
+  );
+}

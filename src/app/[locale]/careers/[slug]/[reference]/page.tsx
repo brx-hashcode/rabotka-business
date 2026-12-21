@@ -71,7 +71,7 @@ export default async function Page({ params }: Params) {
   const { origin, indexed } = await siteOrigin();
   const ld =
     page && indexed && page.company.indexable
-      ? jobPostingLd(page.company, page.offer, `${origin}/careers/${slug}/${reference}`)
+      ? jobPostingLd(page.company, page.offer, `${origin}/careers/${slug}/${reference}`, `${origin}/careers/${slug}`)
       : null;
 
   return (
