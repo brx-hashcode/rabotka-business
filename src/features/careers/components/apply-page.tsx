@@ -29,6 +29,7 @@ import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { appConfig } from "#/config";
 import { CareersShell, CompanyLogo } from "./careers-shell";
+import { NoInputZoom } from "./no-input-zoom";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
 import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
@@ -169,6 +170,7 @@ export function ApplyPage({ slug, reference }: Readonly<{ slug: string; referenc
 
   return (
     <CareersShell>
+      <NoInputZoom />
       <section className="space-y-7 rounded-3xl bg-card p-5 sm:p-10">
         {query.isLoading ? (
           <div className="space-y-4">
