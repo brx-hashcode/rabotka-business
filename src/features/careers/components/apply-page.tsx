@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useQueryState } from "nuqs";
 import {
-  IconArrowLeft,
   IconBrandWhatsapp,
   IconFileText,
   IconUpload,
@@ -28,18 +27,23 @@ import { useFriendlyError } from "#/lib/api/use-friendly-error";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { appConfig } from "#/config";
-import { CareersShell, CompanyLogo } from "./careers-shell";
+import { CareersShell, OfferHeaderBar } from "./careers-shell";
+import { OfferClosed } from "./offer-closed";
 import { NoInputZoom } from "./no-input-zoom";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
 import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
+import { clearDraft, readDraft, writeDraft } from "../apply-draft";
 import { pastedShare, usePasted, type PasteHandlers } from "../pasted";
 import { VoiceQuestionField } from "./voice-question-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-/** A « Fichier » answer: a document or a photo of it. */
-const FILE_ACCEPT = `${ACCEPT},image/jpeg,image/png,image/webp`;
+/**
+ * The CV and a « Fichier » answer: a document, or a photo of it (a paper CV
+ * photographed with the phone is often all a candidate has).
+ */
+const ACCEPT =
+  ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp";
 // `dark:bg-page`: the shared Input lightens itself in dark mode, which left
 // these fields a different shade from the phone and the CV.
 // The focus mark is drawn INSIDE the field: the shared Input's 3px ring grew
@@ -96,12 +100,44 @@ export function ApplyPage({
   const [trap, setTrap] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const sourceParam = useSearchParams().get("source");
+  // How much of the application has gone up (0 to 1), while it is sent.
+  const [progress, setProgress] = useState(0);
 
   const questions = page?.offer.questions ?? [];
   const missing = questions.some((q) => q.required && !answers[q.id]?.trim());
   // The number's country: the one picked, else the offer's when offered, else Congo.
   const offered = useApplyCountries();
   const [pickedCountry, setPickedCountry] = useState<string | null>(null);
+
+  // What was typed before the page was left (apply-draft.ts): put back on the
+  // first render after hydration (the server has no tab storage), then kept
+  // as it changes. Files are picked again.
+  const onClient = useSyncExternalStore(noChanges, () => true, () => false);
+  const draftKey = `${slug}:${reference}`;
+  const [restoredFor, setRestoredFor] = useState<string | null>(null);
+  const restored = restoredFor === draftKey;
+  if (onClient && !restored) {
+    setRestoredFor(draftKey);
+    const draft = readDraft(tabStorage(), slug, reference);
+    if (draft) {
+      setDetails(draft.details);
+      setPickedCountry(draft.country);
+      setAnswers((prev) => ({ ...draft.answers, ...prev }));
+      setConsent(draft.consent);
+      setKeep(draft.keep);
+    }
+  }
+  const typedAnswers = Object.fromEntries(
+    Object.entries(answers).filter(([id]) => {
+      const kind = page?.offer.questions.find((q) => q.id === id)?.kind;
+      return kind !== "FILE" && kind !== "VOICE";
+    }),
+  );
+  const draftJson = JSON.stringify({ details, country: pickedCountry, answers: typedAnswers, consent, keep });
+  useEffect(() => {
+    if (!restored) return;
+    writeDraft(tabStorage(), slug, reference, JSON.parse(draftJson));
+  }, [restored, draftJson, slug, reference]);
   const offerCountry = page?.offer.countryCode?.toUpperCase();
   const phoneCountry = pickedCountry ?? (offerCountry && offered.includes(offerCountry) ? offerCountry : "CG");
   const phone = applicantPhone(phoneCountry, details.phone, offered);
@@ -135,19 +171,28 @@ export function ApplyPage({
   }, [legacySent, setLegacySent]);
   const send = useMutation({
     mutationFn: () =>
-      applyToOffer(slug, reference, {
-        ...details,
-        phone: phone ?? details.phone,
-        cv: cv as File,
-        website: trap,
-        source: sentFrom(sourceParam),
-        poolConsent: keep,
-        ...withFiles(questions, answers, files, aiSignals ? pasted.counts : undefined),
-      }),
+      applyToOffer(
+        slug,
+        reference,
+        {
+          ...details,
+          phone: phone ?? details.phone,
+          cv: cv as File,
+          website: trap,
+          source: sentFrom(sourceParam),
+          poolConsent: keep,
+          ...withFiles(questions, answers, files, aiSignals ? pasted.counts : undefined),
+        },
+        setProgress,
+      ),
+    onMutate: () => setProgress(0),
     // Remembered in this tab, so a refresh or « back » shows the confirmation
     // again rather than an empty form that invites a second application.
-    // (send.isSuccess shows it at once.)
-    onSuccess: () => markSentHere(tabStorage(), slug, reference),
+    // (send.isSuccess shows it at once.) The draft is done with.
+    onSuccess: () => {
+      markSentHere(tabStorage(), slug, reference);
+      clearDraft(tabStorage(), slug, reference);
+    },
   });
 
   function pick(file: File | undefined) {
@@ -178,230 +223,215 @@ export function ApplyPage({
   return (
     <CareersShell>
       <NoInputZoom />
-      <section className="space-y-7 rounded-3xl bg-card p-5 sm:p-10">
-        {query.isLoading ? (
-          <div className="space-y-4">
-            <Bone className="h-6 w-2/3" />
-            <Bone className="h-48 w-full rounded-2xl" />
-          </div>
-        ) : !page ? (
-          <div className="space-y-3 text-center">
-            <h1 className="font-semibold text-lg">{t("closed.title")}</h1>
-            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
-              {t("closed.seeOthers")}
-            </Link>
-          </div>
-        ) : send.isSuccess || sent ? (
-          // Flat, full width: on a phone, boxes inside the card squeezed the text.
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <h1 className="font-semibold text-2xl tracking-tight">{t("apply.sent.title")}</h1>
-              <p className="text-[15px] text-foreground/80 leading-relaxed">
-                {t("apply.sent.body", { company: page.company.name })}
-              </p>
+      {!query.isLoading && !page ? (
+        <OfferClosed slug={slug} />
+      ) : (
+        <section className="space-y-7 rounded-3xl bg-card p-5 sm:p-10">
+          {query.isLoading || !page ? (
+            <div className="space-y-4">
+              <Bone className="h-6 w-2/3" />
+              <Bone className="h-48 w-full rounded-2xl" />
             </div>
-            <JoinRabotka />
-            <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
-              {t("apply.sent.seeOthers", { company: page.company.name })}
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={submit} noValidate className="space-y-6">
-            {/* As on the offer: back, and who recruits, on one line; the heading below. */}
-            <div className="flex items-center gap-3">
-              <Link
-                href={`/careers/${slug}/${reference}`}
-                aria-label={t("apply.back")}
-                title={t("apply.back")}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
-              >
-                <IconArrowLeft className="size-5" />
-              </Link>
-              <Link
-                href={`/careers/${slug}/${reference}`}
-                className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page"
-              >
-                <CompanyLogo company={page.company} size="sm" />
-                <span className="min-w-0 truncate text-sm">
-                  <span className="font-semibold">{page.company.name}</span>
-                  <span className="text-muted-foreground">{t("recruits")}</span>
-                </span>
+          ) : send.isSuccess || sent ? (
+            // Flat, full width: on a phone, boxes inside the card squeezed the text.
+            <div className="space-y-8">
+              <div className="space-y-3">
+                <h1 className="font-semibold text-2xl tracking-tight">{t("apply.sent.title")}</h1>
+                <p className="text-[15px] text-foreground/80 leading-relaxed">
+                  {t("apply.sent.body", { company: page.company.name })}
+                </p>
+              </div>
+              <JoinRabotka />
+              <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
+                {t("apply.sent.seeOthers", { company: page.company.name })}
               </Link>
             </div>
-            <div className="space-y-1">
-              <h1 className="font-semibold text-2xl leading-tight tracking-tight sm:text-3xl">{t("apply.title")}</h1>
-              <p className="text-muted-foreground">{page.offer.title}</p>
-            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="space-y-6">
+              {/* As on the offer: back, and who recruits, on one line; the heading below. */}
+              <OfferHeaderBar href={`/careers/${slug}/${reference}`} backLabel={t("apply.back")} company={page.company} />
+              <div className="space-y-1">
+                <h1 className="font-semibold text-2xl leading-tight tracking-tight sm:text-3xl">{t("apply.title")}</h1>
+                <p className="text-muted-foreground">{page.offer.title}</p>
+              </div>
 
-            <div className="grid gap-4">
-              {/* Nom first, as people here write their name (and as the CV and the ID do). */}
-              <TextField title={t("apply.lastName")} placeholder={t("apply.lastNamePlaceholder")} autoComplete="family-name" value={details.lastName} error={shown(errors.lastName)} onChange={(v) => setDetails({ ...details, lastName: v })} />
-              <TextField title={t("apply.firstName")} placeholder={t("apply.firstNamePlaceholder")} autoComplete="given-name" value={details.firstName} error={shown(errors.firstName)} onChange={(v) => setDetails({ ...details, firstName: v })} />
-              <TextField title={t("apply.email")} placeholder={t("apply.emailPlaceholder")} type="email" autoComplete="email" value={details.email} error={shown(errors.email)} onChange={(v) => setDetails({ ...details, email: v })} />
-              <PhoneField
-                country={phoneCountry}
-                onCountryChange={setPickedCountry}
-                value={details.phone}
-                onChange={(v) => setDetails({ ...details, phone: v })}
-                offered={offered}
-                showErrors={tried}
-              />
-            </div>
+              <div className="grid gap-4">
+                {/* Nom first, as people here write their name (and as the CV and the ID do). */}
+                <TextField title={t("apply.lastName")} placeholder={t("apply.lastNamePlaceholder")} autoComplete="family-name" value={details.lastName} error={shown(errors.lastName)} onChange={(v) => setDetails({ ...details, lastName: v })} />
+                <TextField title={t("apply.firstName")} placeholder={t("apply.firstNamePlaceholder")} autoComplete="given-name" value={details.firstName} error={shown(errors.firstName)} onChange={(v) => setDetails({ ...details, firstName: v })} />
+                <TextField title={t("apply.email")} placeholder={t("apply.emailPlaceholder")} type="email" autoComplete="email" value={details.email} error={shown(errors.email)} onChange={(v) => setDetails({ ...details, email: v })} />
+                <PhoneField
+                  country={phoneCountry}
+                  onCountryChange={setPickedCountry}
+                  value={details.phone}
+                  onChange={(v) => setDetails({ ...details, phone: v })}
+                  offered={offered}
+                  showErrors={tried}
+                />
+              </div>
 
-            <div className="space-y-1.5" data-invalid={!!shown(errors.cv) || undefined}>
-              <p className={label}>{t("apply.cv")}</p>
-              <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
-              {cv ? (
-                <div className="flex items-center gap-3 rounded-xl bg-page p-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-lime text-[#0f2414]">
-                    <IconFileText className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-medium text-sm">{cv.name}</span>
-                  <button
-                    type="button"
-                    aria-label={t("apply.removeCv")}
-                    onClick={() => {
+              <div className="space-y-1.5" data-invalid={!!shown(errors.cv) || undefined}>
+                <p className={label}>{t("apply.cv")}</p>
+                <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+                {cv ? (
+                  <PickedFile
+                    name={cv.name}
+                    icon={<IconFileText className="size-5" />}
+                    iconClassName="bg-brand-lime text-[#0f2414]"
+                    removeLabel={t("apply.removeCv")}
+                    onRemove={() => {
                       setCv(null);
                       if (input.current) input.current.value = "";
                     }}
-                    className="rounded-lg p-2 hover:bg-card"
-                  >
-                    <IconX className="size-4" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => input.current?.click()}
-                  // A file dropped from the desktop, as well as picked.
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragging(false);
-                    pick(e.dataTransfer.files?.[0]);
-                  }}
-                  className={cn(
-                    "flex w-full flex-col items-center gap-1.5 rounded-xl bg-page px-4 py-7 text-center transition-colors hover:bg-page/70",
-                    dragging && "bg-brand-lime/20 ring-2 ring-brand-lime",
-                    shown(errors.cv) && "ring-2 ring-destructive/60 ring-inset",
-                  )}
-                >
-                  <IconUpload className="size-6" />
-                  <span className="font-medium">{dragging ? t("apply.dropCv") : t("apply.addCv")}</span>
-                  <span className="text-foreground/60 text-xs">{t("apply.cvHint")}</span>
-                </button>
-              )}
-              {(cvError || shown(errors.cv)) && <p className="text-destructive text-sm">{cvError || shown(errors.cv)}</p>}
-            </div>
-
-            {aiSignals && (
-              <p className="rounded-xl bg-page px-4 py-3 text-foreground/80 text-sm leading-relaxed">
-                {t("apply.ownWords", { company: page.company.name })}
-              </p>
-            )}
-
-            {questions.map((q) => {
-              // A recording ends after the candidate may have typed elsewhere: from the latest state.
-              const attach = (file: File | null) => {
-                setFiles((prev) => {
-                  const next = { ...prev };
-                  if (file) next[q.id] = file;
-                  else delete next[q.id];
-                  return next;
-                });
-                setAnswers((prev) => ({ ...prev, [q.id]: file?.name ?? "" }));
-              };
-              const error = shown(answerError(q));
-              const fieldFor =
-                q.kind === "FILE" ? (
-                  <FileQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
-                ) : q.kind === "VOICE" ? (
-                  <VoiceQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
-                ) : (
-                  <QuestionField
-                    question={q}
-                    value={answers[q.id] ?? ""}
-                    onChange={(v) => {
-                      setAnswers({ ...answers, [q.id]: v });
-                      pasted.changed(q.id, v);
-                    }}
-                    pasteHandlers={pasted.handlers(q.id)}
                   />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => input.current?.click()}
+                    // A file dropped from the desktop, as well as picked.
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragging(true);
+                    }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragging(false);
+                      pick(e.dataTransfer.files?.[0]);
+                    }}
+                    className={cn(
+                      "flex w-full flex-col items-center gap-1.5 rounded-xl bg-page px-4 py-7 text-center transition-colors hover:bg-page/70",
+                      dragging && "bg-brand-lime/20 ring-2 ring-brand-lime",
+                      shown(errors.cv) && "ring-2 ring-destructive/60 ring-inset",
+                    )}
+                  >
+                    <IconUpload className="size-6" />
+                    <span className="font-medium">{dragging ? t("apply.dropCv") : t("apply.addCv")}</span>
+                    <span className="text-foreground/60 text-xs">{t("apply.cvHint")}</span>
+                  </button>
+                )}
+                {(cvError || shown(errors.cv)) && <p className="text-destructive text-sm">{cvError || shown(errors.cv)}</p>}
+              </div>
+
+              {aiSignals && (
+                <p className="rounded-xl bg-page px-4 py-3 text-foreground/80 text-sm leading-relaxed">
+                  {t("apply.ownWords", { company: page.company.name })}
+                </p>
+              )}
+
+              {questions.map((q) => {
+                // A recording ends after the candidate may have typed elsewhere: from the latest state.
+                const attach = (file: File | null) => {
+                  setFiles((prev) => {
+                    const next = { ...prev };
+                    if (file) next[q.id] = file;
+                    else delete next[q.id];
+                    return next;
+                  });
+                  setAnswers((prev) => ({ ...prev, [q.id]: file?.name ?? "" }));
+                };
+                const error = shown(answerError(q));
+                const fieldFor =
+                  q.kind === "FILE" ? (
+                    <FileQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
+                  ) : q.kind === "VOICE" ? (
+                    <VoiceQuestionField question={q} file={files[q.id] ?? null} onChange={attach} />
+                  ) : (
+                    <QuestionField
+                      question={q}
+                      value={answers[q.id] ?? ""}
+                      onChange={(v) => {
+                        setAnswers({ ...answers, [q.id]: v });
+                        pasted.changed(q.id, v);
+                      }}
+                      pasteHandlers={pasted.handlers(q.id)}
+                    />
+                  );
+                return (
+                  <div key={q.id} className="space-y-1.5" data-invalid={!!error || undefined}>
+                    {fieldFor}
+                    {error && <p className="text-destructive text-sm">{error}</p>}
+                  </div>
                 );
-              return (
-                <div key={q.id} className="space-y-1.5" data-invalid={!!error || undefined}>
-                  {fieldFor}
-                  {error && <p className="text-destructive text-sm">{error}</p>}
-                </div>
-              );
-            })}
+              })}
 
-            {/* Out of sight and of tab order: only a bot fills it. Its name means
-                nothing to autofill or a password manager: named « website », a
-                browser could fill it from the person's contact card, and their
-                application would be dropped as a bot's. */}
-            <input
-              type="text"
-              name="rbk_hp_3"
-              tabIndex={-1}
-              autoComplete="off"
-              data-1p-ignore
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              aria-hidden
-              value={trap}
-              onChange={(e) => setTrap(e.target.value)}
-              className="absolute -left-[9999px] size-px opacity-0"
-            />
+              {/* Out of sight and of tab order: only a bot fills it. Its name means
+                  nothing to autofill or a password manager: named « website », a
+                  browser could fill it from the person's contact card, and their
+                  application would be dropped as a bot's. */}
+              <input
+                type="text"
+                name="rbk_hp_3"
+                tabIndex={-1}
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                aria-hidden
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
+                className="absolute -left-[9999px] size-px opacity-0"
+              />
 
-            <div className="space-y-1.5" data-invalid={!!shown(errors.consent) || undefined}>
+              <div className="space-y-1.5" data-invalid={!!shown(errors.consent) || undefined}>
+                <label className="flex items-start gap-3 text-sm">
+                  <Checkbox
+                    checked={consent}
+                    onCheckedChange={(c) => setConsent(c === true)}
+                    aria-invalid={!!shown(errors.consent) || undefined}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    {t("apply.consent", { company: page.company.name })}{" "}
+                    <a href="https://www.rabotka.work/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      {t("apply.privacy")}
+                    </a>
+                  </span>
+                </label>
+                {shown(errors.consent) && <p className="pl-7 text-destructive text-sm">{errors.consent}</p>}
+              </div>
+
               <label className="flex items-start gap-3 text-sm">
-                <Checkbox
-                  checked={consent}
-                  onCheckedChange={(c) => setConsent(c === true)}
-                  aria-invalid={!!shown(errors.consent) || undefined}
-                  className="mt-0.5"
-                />
+                <Checkbox checked={keep} onCheckedChange={(c) => setKeep(c === true)} className="mt-0.5" />
                 <span>
-                  {t("apply.consent", { company: page.company.name })}{" "}
-                  <a href="https://www.rabotka.work/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                    {t("apply.privacy")}
-                  </a>
+                  {t("apply.keep", { company: page.company.name })}{" "}
+                  <span className="text-muted-foreground">{t("apply.keepHint")}</span>
                 </span>
               </label>
-              {shown(errors.consent) && <p className="pl-7 text-destructive text-sm">{errors.consent}</p>}
-            </div>
 
-            <label className="flex items-start gap-3 text-sm">
-              <Checkbox checked={keep} onCheckedChange={(c) => setKeep(c === true)} className="mt-0.5" />
-              <span>
-                {t("apply.keep", { company: page.company.name })}{" "}
-                <span className="text-muted-foreground">{t("apply.keepHint")}</span>
-              </span>
-            </label>
+              {send.isError && (
+                <p className="text-destructive text-sm">{friendlyError(send.error, t("apply.failed"))}</p>
+              )}
 
-            {send.isError && (
-              <p className="text-destructive text-sm">{friendlyError(send.error, t("apply.failed"))}</p>
-            )}
-
-            <button
-              type="submit"
-              // Never greyed out for something missing: pressing it says what.
-              disabled={send.isPending}
-              title={whyNot([send.isPending, "wait"])}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {send.isPending && <Loader className="size-5 animate-spin" />}
-              {t("apply.submit")}
-            </button>
-          </form>
-        )}
-      </section>
+              <button
+                type="submit"
+                // Never greyed out for something missing: pressing it says what.
+                disabled={send.isPending}
+                title={whyNot([send.isPending, "wait"])}
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink font-semibold text-[17px] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {send.isPending && <Loader className="size-5 animate-spin" />}
+                {send.isPending && progress > 0 && progress < 1
+                  ? t("apply.sending", { percent: Math.round(progress * 100) })
+                  : t("apply.submit")}
+              </button>
+              {send.isPending && (
+                <div
+                  role="progressbar"
+                  aria-label={t("apply.submit")}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress * 100)}
+                  className="-mt-3 h-1 overflow-hidden rounded-full bg-page"
+                >
+                  <div className="h-full rounded-full bg-brand-lime transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+                </div>
+              )}
+            </form>
+          )}
+        </section>
+      )}
     </CareersShell>
   );
 }
@@ -430,6 +460,25 @@ function TextField({
       />
       {error && <span className="block text-destructive text-sm">{error}</span>}
     </label>
+  );
+}
+
+/** A file chosen for the form: its name, and the way to take it out. */
+function PickedFile({
+  name,
+  icon,
+  iconClassName,
+  removeLabel,
+  onRemove,
+}: Readonly<{ name: string; icon: ReactNode; iconClassName: string; removeLabel: string; onRemove: () => void }>) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl bg-page p-3">
+      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", iconClassName)}>{icon}</span>
+      <span className="min-w-0 flex-1 truncate font-medium text-sm">{name}</span>
+      <button type="button" aria-label={removeLabel} onClick={onRemove} className="rounded-lg p-2 hover:bg-card">
+        <IconX className="size-4" />
+      </button>
+    </div>
   );
 }
 
@@ -477,7 +526,7 @@ function FileQuestionField({
       <input
         ref={input}
         type="file"
-        accept={FILE_ACCEPT}
+        accept={ACCEPT}
         className="hidden"
         onChange={(e) => {
           const picked = e.target.files?.[0];
@@ -492,15 +541,13 @@ function FileQuestionField({
         }}
       />
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl bg-page p-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card">
-            <IconPaperclip className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1 truncate font-medium text-sm">{file.name}</span>
-          <button type="button" aria-label={t("removeFile")} onClick={() => onChange(null)} className="rounded-lg p-2 hover:bg-card">
-            <IconX className="size-4" />
-          </button>
-        </div>
+        <PickedFile
+          name={file.name}
+          icon={<IconPaperclip className="size-5" />}
+          iconClassName="bg-card"
+          removeLabel={t("removeFile")}
+          onRemove={() => onChange(null)}
+        />
       ) : (
         <button
           type="button"

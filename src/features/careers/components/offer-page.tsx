@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  IconArrowLeft,
   IconArrowRight,
   IconBriefcase,
   IconCalendarEvent,
@@ -21,10 +20,11 @@ import { Bone } from "#/components/page-skeletons";
 import { DescriptionText } from "#/features/careers/components/description-text";
 import { SOURCE_KEY, visitSource } from "#/features/careers/candidate-source";
 import { INTL_LOCALE, type Locale } from "#/i18n/config";
-import { formatMoney } from "#/features/money/money";
 import type { Translator } from "#/i18n/translator";
 import { getCareersOffer } from "#/lib/api/careers-controller";
-import { CareersShell, CompanyLogo, offerPlace } from "./careers-shell";
+import { CareersShell, OfferHeaderBar, offerPlace } from "./careers-shell";
+import { OfferClosed } from "./offer-closed";
+import { offerPay } from "../offer-facts";
 import { OfferCover } from "./offer-cover";
 import { titleWithGender } from "#/features/offers/job-title";
 import { contentLocale } from "#/i18n/content";
@@ -41,8 +41,6 @@ function facts(
   labels: Translator<"labels">,
   locale: Locale,
 ): { icon: TablerIcon; label: string; text: string }[] {
-  // The pay in the offer's own currency (« 15 000 FCFA », « 50 $ »).
-  const amount = (n: number) => formatMoney(n, o.currency ?? "XAF", locale);
   return [
     { icon: IconMapPin, label: t("offer.facts.place"), text: offerPlace(o, t("place.remote")) },
     {
@@ -56,12 +54,8 @@ function facts(
     {
       icon: IconCash,
       label: t("offer.facts.pay"),
-      text:
-        o.amount === null
-          ? t("offer.toDiscuss")
-          : o.paymentFlow
-            ? t("offer.amountWithSuffix", { amount: amount(o.amount), suffix: labels(`paymentSuffix.${o.paymentFlow}`) })
-            : t("offer.amount", { amount: amount(o.amount) }),
+      // In the offer's own currency (« 15 000 FCFA / mois »); none shown, none declared.
+      text: offerPay(o, locale, (flow) => labels(`paymentSuffix.${flow}`)) ?? t("offer.toDiscuss"),
     },
     ...(o.closesAt
       ? [{ icon: IconCalendarEvent, label: t("offer.facts.applications"), text: t("offer.until", { date: longDate(o.closesAt, locale) }) }]
@@ -133,13 +127,7 @@ export function OfferPage({
   if (!page || !o) {
     return (
       <CareersShell>
-        <section className="space-y-3 rounded-3xl bg-card p-6 text-center sm:p-10">
-          <h1 className="font-semibold text-lg">{t("closed.title")}</h1>
-          <p className="text-muted-foreground text-sm">{t("closed.hint")}</p>
-          <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
-            {t("closed.seeOthers")}
-          </Link>
-        </section>
+        <OfferClosed slug={slug} />
       </CareersShell>
     );
   }
@@ -155,24 +143,7 @@ export function OfferPage({
             <OfferCover offer={o} priority className="-mx-5 -mt-5 -mb-4 aspect-[21/9] sm:-mx-10 sm:-mt-10" />
           )}
           <header className="space-y-5">
-            {/* Back, and who recruits, on one line; the title has the whole width. */}
-            <div className="flex items-center gap-3">
-              <Link
-                href={`/careers/${slug}`}
-                aria-label={t("offer.allOffers", { company: company.name })}
-                title={t("offer.allOffers", { company: company.name })}
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-page text-foreground transition-colors hover:bg-page/70"
-              >
-                <IconArrowLeft className="size-5" />
-              </Link>
-              <Link href={`/careers/${slug}`} className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 transition-colors hover:bg-page">
-                <CompanyLogo company={company} size="sm" />
-                <span className="min-w-0 truncate text-sm">
-                  <span className="font-semibold">{company.name}</span>
-                  <span className="text-muted-foreground">{t("recruits")}</span>
-                </span>
-              </Link>
-            </div>
+            <OfferHeaderBar href={`/careers/${slug}`} backLabel={t("offer.allOffers", { company: company.name })} company={company} />
             <div className="space-y-2">
               <h1 className="font-semibold text-2xl leading-tight tracking-tight sm:text-3xl">{titleWithGender(o.title, contentLocale([o.description, o.title]))}</h1>
               <p className="text-muted-foreground text-sm">
