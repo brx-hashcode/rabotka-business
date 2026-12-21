@@ -24,6 +24,7 @@ import { dialCode } from "#/lib/phone";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
 import { DEMO_INTERESTS, DEMO_SIZES, VISITOR_COUNTRY_COOKIE } from "../demo-options";
+import { demoPayload } from "../demo-payload";
 
 /** The visitor's country as the proxy saw it, or null. */
 function visitorCountry(): string | null {
@@ -99,14 +100,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
     setError(null);
     try {
       const v = schema.parse(values);
-      await requestDemo({
-        ...v,
-        jobTitle: v.jobTitle || undefined,
-        companySize: v.companySize || undefined,
-        phone: `${dialCode(v.country)} ${v.phone}`,
-        message: v.message || undefined,
-        website: v.botCheck || undefined,
-      });
+      await requestDemo(demoPayload(v));
       setSent({ firstName: v.firstName, email: v.email });
     } catch (err) {
       setError(friendlyError(err, t("failed")));
