@@ -1,11 +1,13 @@
 import type { LabelsT } from "#/i18n/translator";
 
 /** Where an outside candidate came from, in words: a name as written, or labels.source.* . */
-const TRANSLATED = new Set(["agent", "alert", "careers", "referral", "direct", "qr", "site"] as const);
+const TRANSLATED = new Set(["agent", "alert", "careers", "referral", "direct", "qr", "site", "jobBoard"] as const);
 type Translated = typeof TRANSLATED extends Set<infer K> ? K : never;
 
 /** The French keys stored before 2026-12-09 (the backend migrated them). */
 const LEGACY: Record<string, Translated> = { alerte: "alert", carrieres: "careers", cooptation: "referral" };
+/** Stored values that are not label keys as such: www.rabotka.work/job-board sends `job-board`. */
+const ALIAS: Record<string, Translated> = { ...LEGACY, "job-board": "jobBoard" };
 const LABEL: Record<string, string> = {
   rabotka: "Rabotka",
   google: "Google",
@@ -32,7 +34,7 @@ export function sourceLabel(source: string, t: LabelsT): string {
   if (source === "import-gmail") return t("source.importGmail");
   if (source === "import-whatsapp") return t("source.importWhatsapp");
   if (source === "import-sheet") return t("source.importSheet");
-  const key = LEGACY[source] ?? source;
+  const key = ALIAS[source] ?? source;
   if ((TRANSLATED as Set<string>).has(key)) return t(`source.${key as Translated}`);
   return LABEL[source] ?? source.charAt(0).toUpperCase() + source.slice(1);
 }
