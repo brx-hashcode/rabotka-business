@@ -30,6 +30,9 @@ describe("sourceLabel", () => {
     expect(sourceLabel("referral", labelsIn("fr"))).toBe("Cooptation");
     expect(sourceLabel("referral", labelsIn("en"))).toBe("Staff referral");
     expect(sourceLabel("alert", labelsIn("fr"))).toBe("Alerte e-mail");
+    // www.rabotka.work/job-board.
+    expect(sourceLabel("job-board", labelsIn("fr"))).toBe("Offres Rabotka");
+    expect(sourceLabel("job-board", labelsIn("en"))).toBe("Rabotka job board");
     // A key stored before 2026-12-09, until the migration has run.
     expect(sourceLabel("cooptation", labelsIn("fr"))).toBe("Cooptation");
     expect(sourceLabel("emploicg", labelsIn("fr"))).toBe("Emploicg");
