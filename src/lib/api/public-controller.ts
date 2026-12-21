@@ -21,9 +21,9 @@ export type DemoRequestInput = {
   email: string;
   phone: string;
   company: string;
-  jobTitle: string;
+  jobTitle?: string;
   country: string;
-  companySize: string;
+  companySize?: string;
   interests: string[];
   message?: string;
   /** The hidden honeypot: only a bot fills it. */

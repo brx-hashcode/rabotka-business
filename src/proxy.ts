@@ -3,9 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "#/lib/auth/cookies";
 import { englishUrl } from "#/lib/legacy-urls";
 import { safeRedirectPath } from "#/lib/safe-redirect";
+import { isIndexedHost } from "#/lib/seo/indexed-host";
 import { appConfig } from "#/config";
 import { DEFAULT_LOCALE, isOffered, LOCALE_COOKIE, LOCALE_HEADER, LOCALE_PARAM, type Locale } from "#/i18n/config";
 import { isMarketingPath, isPublicSitePath, localizedPath, preferredLocale, stripLocalePrefix } from "#/i18n/routing";
+import { VISITOR_COUNTRY_COOKIE } from "#/features/demo/demo-options";
 
 export { isMarketingPath };
 
@@ -20,6 +22,14 @@ export function proxy(request: NextRequest) {
   // redirects away a trailing slash, so it arrives without the one the
   // server's path has (see use-notifications-socket).
   if (pathname === "/socket.io") return forwardApi(request, locale, "/socket.io/");
+  // The streams' route handlers (src/app/stream) are not pages: no language.
+  if (pathname.startsWith("/stream/")) return requireSession(request) ?? NextResponse.next();
+  // A page's own share image or icon: Next writes its address with the
+  // page's language folder (/fr/careers/…/opengraph-image). Served as is.
+  if (isLocalizedMetadataImage(pathname)) return NextResponse.next();
+  // The language folder pages are rewritten to is never an address of its own.
+  const french = stripFolder(pathname, DEFAULT_LOCALE);
+  if (french !== null) return movedTo(request, french, request.nextUrl.searchParams);
   // A French address from before 2026-12-09: its English one, for good.
   const english = englishUrl(pathname, request.nextUrl.searchParams);
   if (english) return movedTo(request, english.pathname, english.search);
@@ -115,14 +125,41 @@ export function isCrossSiteWrite(request: Pick<NextRequest, "method" | "headers"
   }
 }
 
-/** A page, told its language (src/i18n/request.ts reads the header). */
-function page(request: NextRequest, locale: Locale, rewriteTo?: string) {
+/**
+ * A page in `locale`: rewritten to its language folder (src/app/[locale]),
+ * where the language is part of the route, so a public page can be built
+ * ahead. `pathname` is the page's path without any language prefix. The
+ * header is for route handlers, which have no folder (src/i18n/request.ts).
+ */
+function page(request: NextRequest, locale: Locale, pathname = request.nextUrl.pathname) {
   // Always overwritten: a visitor cannot pick the language by sending it.
   const headers = new Headers(request.headers);
   headers.set(LOCALE_HEADER, locale);
-  if (rewriteTo === undefined) return NextResponse.next({ request: { headers } });
-  const url = new URL(rewriteTo + request.nextUrl.search, request.url);
-  return NextResponse.rewrite(url, { request: { headers } });
+  const url = new URL(`/${locale}${pathname === "/" ? "" : pathname}${request.nextUrl.search}`, request.url);
+  const res = NextResponse.rewrite(url, { request: { headers } });
+  // Develop and previews serve the production pages, built ahead with the
+  // production address: this keeps them out of search engines.
+  if (!isIndexedHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"))) {
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  // « Demander une démo » is built ahead: it learns the visitor's country here.
+  const visitor = request.headers.get("cf-ipcountry")?.toUpperCase();
+  if (pathname === "/demo" && visitor && /^[A-Z]{2}$/.test(visitor)) {
+    res.cookies.set(VISITOR_COUNTRY_COOKIE, visitor, { path: "/demo", maxAge: 60 * 60 * 24, sameSite: "lax" });
+  }
+  return res;
+}
+
+/** `pathname` without its `/locale` folder, or null when it has none. */
+function stripFolder(pathname: string, locale: Locale): string | null {
+  if (pathname === `/${locale}`) return "/";
+  if (pathname.startsWith(`/${locale}/`)) return pathname.slice(locale.length + 1);
+  return null;
+}
+
+/** A share image or icon Next generated under a page's language folder. */
+function isLocalizedMetadataImage(pathname: string): boolean {
+  return /^\/(fr|en)\/(.+\/)?(opengraph-image|twitter-image|icon|apple-icon)[^/]*$/.test(pathname);
 }
 
 /**
@@ -141,8 +178,8 @@ function publicPage(request: NextRequest, locale: Locale) {
  * it is not offered — has no /en URL: Next answers 404.
  */
 function englishPublicPage(request: NextRequest, pathname: string) {
-  // No such page: Next answers 404, in English when English is offered.
-  if (!isOffered("en")) return NextResponse.next();
+  // No such page: a 404 (a path no route has), in English when English is offered.
+  if (!isOffered("en")) return page(request, DEFAULT_LOCALE);
   if (!isPublicSitePath(pathname)) return page(request, "en");
   const res = (pathname === "/" && landing(request)) || page(request, "en", pathname);
   return remember(request, res, "en");
@@ -217,6 +254,6 @@ export const config = {
   // Pages and the API; never Next's assets, the session routes or files in public/
   // (embed.js among them: loaded by other sites, with no session).
   matcher: [
-    "/((?!_next/|session/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|manifest.json|robots.txt|sitemap.xml|embed.js|fonts/|media/|illustrations/|rabotka-).*)",
+    "/((?!_next/|session/|favicon.ico|icon|apple-icon|opengraph-image|twitter-image|manifest.json|robots.txt|sitemap.xml|embed.js|fonts/|flags/|media/|illustrations/|rabotka-).*)",
   ],
 };

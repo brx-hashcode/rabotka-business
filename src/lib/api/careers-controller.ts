@@ -3,6 +3,7 @@ import type { MailAttachmentRef } from "./mailbox-controller";
 import type { WhatsappFileRef } from "./whatsapp-numbers-controller";
 import type { CvAnalysis, EmploymentType, PaymentFlow, QuestionKind } from "./offer-controller";
 import type { CandidateTestCard, TestBadge } from "./practical-test-controller";
+import { postWithProgress } from "./upload-with-progress";
 
 export type CareersCompany = {
   slug: string;
@@ -387,7 +388,13 @@ class CareersController extends BusinessBaseController {
     return this.get(`/public/careers/${encodeURIComponent(slug)}/offers/${encodeURIComponent(reference)}`);
   }
 
-  apply(slug: string, reference: string, { cv, answers, poolConsent, answerFiles = [], ...fields }: ApplyInput): Promise<{ sent: boolean }> {
+  /** Sent with progress (`onProgress`, 0 to 1): the CV and the answers' files can take a while on a phone. */
+  apply(
+    slug: string,
+    reference: string,
+    { cv, answers, poolConsent, answerFiles = [], ...fields }: ApplyInput,
+    onProgress?: (fraction: number) => void,
+  ): Promise<{ sent: boolean; statusUrl?: string | null }> {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.append(key, value);
     form.append("consent", "true");
@@ -395,7 +402,8 @@ class CareersController extends BusinessBaseController {
     form.append("answers", JSON.stringify(answers));
     form.append("cv", cv);
     for (const file of answerFiles) form.append("answerFiles", file);
-    return this.post(`/public/careers/${encodeURIComponent(slug)}/offers/${encodeURIComponent(reference)}/apply`, form);
+    const path = `/public/careers/${encodeURIComponent(slug)}/offers/${encodeURIComponent(reference)}/apply`;
+    return postWithProgress(this.getApiUrl(path), form, onProgress);
   }
 
   /** The candidate's status page, from the link in each e-mail. */

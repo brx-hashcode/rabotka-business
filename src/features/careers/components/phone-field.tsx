@@ -23,14 +23,17 @@ export function PhoneField({
   onChange,
   offered,
   showErrors = false,
+  optional = false,
 }: Readonly<{
   country: string;
   onCountryChange: (code: string) => void;
   value: string;
   onChange: (typed: string) => void;
   offered: readonly string[];
-  /** After « Envoyer »: an empty number is an error too. */
+  /** After « Envoyer »: an empty number is an error too (unless `optional`). */
   showErrors?: boolean;
+  /** An e-mail can stand in for it: empty is fine, a wrong number is not. */
+  optional?: boolean;
 }>) {
   const t = useTranslations("careers.apply");
   const locale = useLocale();
@@ -39,7 +42,7 @@ export function PhoneField({
   const sorted = useMemo(() => [...offered].sort((a, b) => (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale)), [offered, names, locale]);
   const example = exampleNumber(country);
   const invalid = (touched || showErrors) && value.trim() !== "" && !applicantPhone(country, value, offered);
-  const empty = showErrors && value.trim() === "";
+  const empty = showErrors && !optional && value.trim() === "";
 
   return (
     <div className="space-y-1.5" data-invalid={invalid || empty || undefined}>

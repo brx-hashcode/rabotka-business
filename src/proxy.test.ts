@@ -43,6 +43,10 @@ describe("isMarketingPath", () => {
   });
 });
 
+function proxyOn(host: string, path: string, mod: typeof import("./proxy")) {
+  return mod.proxy(new NextRequest(`https://${host}${path}`, { headers: { host } }));
+}
+
 describe("languages", () => {
   // OFFERED_LOCALES is read when the module loads: each case loads it afresh.
   async function load(english: boolean) {
@@ -55,14 +59,63 @@ describe("languages", () => {
   }
   const locale = (res: Response) => res.headers.get("x-middleware-request-x-rb-locale");
   const location = (res: Response) => res.headers.get("location")?.replace("https://business.rabotka.work", "");
+  const rewrite = (res: Response) => res.headers.get("x-middleware-rewrite")?.replace("https://business.rabotka.work", "");
 
   afterEach(() => vi.unstubAllEnvs());
+
+  it("renders every page from its language folder, which is never an address", async () => {
+    const get = await load(true);
+    expect(rewrite(get("/"))).toBe("/fr");
+    expect(rewrite(get("/features?x=1"))).toBe("/fr/features?x=1");
+    expect(rewrite(get("/careers/acme/RBT-1"))).toBe("/fr/careers/acme/RBT-1");
+    expect(rewrite(get("/app/jobs", { cookie: "rb_rt=x; rb_lang=en" }))).toBe("/en/app/jobs");
+    const folder = get("/fr/about?x=1");
+    expect(folder.status).toBe(308);
+    expect(location(folder)).toBe("/about?x=1");
+    expect(location(get("/fr"))).toBe("/");
+  });
+
+  it("serves a page's share image and icon at the address Next gives them", async () => {
+    const get = await load(true);
+    for (const path of ["/fr/careers/acme/RBT-1/opengraph-image", "/fr/careers/acme/icon", "/en/careers/acme/RBT-1/twitter-image-x1"]) {
+      const res = get(path);
+      expect(res.headers.get("location")).toBeNull();
+      expect(rewrite(res)).toBeUndefined();
+    }
+  });
+
+  it("keeps every host but production out of search engines", async () => {
+    await load(true);
+    const mod = await import("./proxy");
+    expect(proxyOn("business.rabotka.work", "/features", mod).headers.get("x-robots-tag")).toBeNull();
+    const preview = proxyOn("business-rabotka.preview.test", "/features", mod);
+    expect(preview.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+
+  it("tells the demo page, built ahead, which country the visitor is in", async () => {
+    await load(true);
+    const { proxy } = await import("./proxy");
+    const at = (path: string, country: string) =>
+      proxy(new NextRequest(`https://business.rabotka.work${path}`, { headers: { "cf-ipcountry": country } }));
+    expect(at("/demo", "cd").cookies.get("rb-visitor-country")?.value).toBe("CD");
+    expect(at("/demo", "XX1").cookies.get("rb-visitor-country")).toBeUndefined();
+    expect(at("/features", "CD").cookies.get("rb-visitor-country")).toBeUndefined();
+  });
+
+  it("leaves the stream handlers unrewritten, behind the session", async () => {
+    const get = await load(true);
+    expect(rewrite(get("/stream/cv-chat/s/r", { cookie: "rb_rt=x" }))).toBeUndefined();
+    expect(location(get("/stream/cv-chat/s/r"))).toBe("/auth/sign-in?next=%2Fstream%2Fcv-chat%2Fs%2Fr");
+  });
 
   it("stays French, with no /en pages, while English is not offered", async () => {
     const get = await load(false);
     expect(locale(get("/features", { lang: "en-US" }))).toBe("fr");
     expect(locale(get("/auth/sign-in", { cookie: "rb_lang=en" }))).toBe("fr");
-    expect(locale(get("/en/features"))).toBeNull();
+    // No /en page: a path no route has, so a 404, in French.
+    const english = get("/en/features");
+    expect(locale(english)).toBe("fr");
+    expect(rewrite(english)).toBe("/fr/en/features");
     expect(location(get("/contact?lang=en"))).toBe("/contact");
   });
 
@@ -77,11 +130,11 @@ describe("languages", () => {
     const get = await load(true);
     const res = get("/en/features/analyse-cv");
     expect(locale(res)).toBe("en");
-    expect(res.headers.get("x-middleware-rewrite")).toBe("https://business.rabotka.work/features/analyse-cv");
+    expect(rewrite(res)).toBe("/en/features/analyse-cv");
     expect(res.headers.get("set-cookie")).toContain("rb_lang=en");
-    // Not the public site: no English URL, so no rewrite (a 404, said in English).
+    // Not the public site: no English URL, so a path no route has (a 404, said in English).
     const space = get("/en/app");
-    expect(space.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(rewrite(space)).toBe("/en/en/app");
     expect(locale(space)).toBe("en");
   });
 

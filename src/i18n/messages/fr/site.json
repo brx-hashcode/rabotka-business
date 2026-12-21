@@ -174,15 +174,12 @@
     "productHuntEyebrowLive": "En direct sur",
     "productHuntEyebrowFeatured": "À la une sur",
     "productHuntUpvote": "Voter",
-    "productHuntVotes": "{count, plural, one {# vote} other {# votes}}",
-    "productHuntBannerSoon": "Nous nous lançons sur Product Hunt — suivez-nous pour être alerté",
-    "productHuntBannerLive": "Nous sommes EN DIRECT sur Product Hunt aujourd'hui — votez pour nous",
-    "productHuntBannerAction": "Y aller",
-    "productHuntBannerDismiss": "Fermer"
+    "productHuntVotes": "{count, plural, one {# vote} other {# votes}}"
   },
   "buttons": {
     "demo": "Demander une démo",
-    "signUp": "Ouvrir un compte entreprise"
+    "signUp": "Ouvrir un compte entreprise",
+    "signUpTime": "Ouverture de compte : {steps} étapes, environ {minutes} min."
   },
   "ats": {
     "kicker": "ATS nouvelle génération",
@@ -268,9 +265,7 @@
     "emailInvalid": "Cet e-mail ne semble pas valide.",
     "phoneInvalid": "Ce numéro ne semble pas valide.",
     "companyRequired": "Indiquez le nom de votre entreprise.",
-    "jobTitleRequired": "Indiquez votre fonction.",
     "countryRequired": "Choisissez votre pays.",
-    "sizeRequired": "Choisissez la taille de votre entreprise.",
     "messageTooLong": "Votre message est trop long (2 000 caractères au plus).",
     "failed": "Votre demande n'a pas pu être envoyée. Réessayez dans un instant.",
     "lastName": "Nom",
@@ -286,7 +281,7 @@
     "country": "Pays",
     "countryPlaceholder": "Choisissez votre pays",
     "phone": "Téléphone",
-    "phonePlaceholder": "Votre numéro, sans indicatif",
+    "phonePlaceholder": "Sans l'indicatif",
     "size": "Taille de l'entreprise",
     "employees": "salariés",
     "interests": "Ce qui vous intéresse",

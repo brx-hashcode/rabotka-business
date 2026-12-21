@@ -16,7 +16,7 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 const key = (slug: string, reference: string) => `careers-sent:${slug}:${reference}`;
 
 /** The tab's storage, or null where the browser refuses it (private mode, SSR). */
-export function tabStorage(): Store | null {
+export function tabStorage(): Storage | null {
   try {
     return typeof window === "undefined" ? null : window.sessionStorage;
   } catch {
@@ -27,17 +27,33 @@ export function tabStorage(): Store | null {
 /** Whether this tab sent an application to this offer. */
 export function wasSentHere(store: Store | null, slug: string, reference: string): boolean {
   try {
-    return store?.getItem(key(slug, reference)) === "1";
+    const value = store?.getItem(key(slug, reference));
+    return value === "1" || isStatusUrl(value);
   } catch {
     return false;
   }
 }
 
-/** This tab sent an application to this offer. */
-export function markSentHere(store: Store | null, slug: string, reference: string): void {
+/**
+ * The status page of what this tab sent, for someone who gave no e-mail: the
+ * confirmation shows it, and a refresh must not lose it.
+ */
+export function sentStatusUrl(store: Store | null, slug: string, reference: string): string | null {
   try {
-    store?.setItem(key(slug, reference), "1");
+    const value = store?.getItem(key(slug, reference));
+    return isStatusUrl(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** This tab sent an application to this offer (and its status page, when there is one). */
+export function markSentHere(store: Store | null, slug: string, reference: string, statusUrl?: string | null): void {
+  try {
+    store?.setItem(key(slug, reference), isStatusUrl(statusUrl) ? statusUrl : "1");
   } catch {
     // Full or refused: the confirmation still shows until the page is left.
   }
 }
+
+const isStatusUrl = (value: string | null | undefined): value is string => !!value && /^https?:\/\//.test(value);

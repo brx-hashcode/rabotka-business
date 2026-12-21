@@ -8,9 +8,21 @@
   "description": {
     "labelled": "{label} : "
   },
+  "company": {
+    "notFoundTitle": "Page introuvable",
+    "notFound": "Ce lien n'est plus valable.",
+    "seeOffers": "{count, plural, =0 {Offres} one {Voir l'offre} other {Voir les # offres}}",
+    "website": "Site web",
+    "about": "À propos",
+    "benefits": "Avantages",
+    "noOffers": "Aucune offre ouverte pour le moment.",
+    "openOffers": "{count, plural, one {# offre ouverte} other {# offres ouvertes}}",
+    "life": "La vie chez {company}"
+  },
   "closed": {
     "title": "Cette offre n'est plus ouverte",
     "hint": "Elle a peut-être été pourvue ou retirée.",
+    "openNow": "Encore ouvert chez {company}",
     "seeOthers": "Voir les autres offres"
   },
   "recruits": " recrute",
@@ -29,8 +41,6 @@
     },
     "type": "{type} · {quantity, plural, one {# poste} other {# postes}}",
     "toDiscuss": "À discuter",
-    "amount": "{amount}",
-    "amountWithSuffix": "{amount} {suffix}",
     "until": "Jusqu'au {date}"
   },
   "apply": {
@@ -47,6 +57,8 @@
     "phoneInvalid": "Ce numéro n'est pas valide pour ce pays ({country}). Exemple : {example}",
     "required": "Ce champ est obligatoire.",
     "emailInvalid": "Vérifiez l'adresse e-mail.",
+    "contactHint": "Un téléphone ou un e-mail suffit.",
+    "contactMissing": "Indiquez un téléphone ou un e-mail.",
     "cvMissing": "Ajoutez votre CV.",
     "dropCv": "Déposez votre CV ici",
     "consentMissing": "Cochez cette case pour envoyer votre candidature.",
@@ -54,7 +66,7 @@
     "cv": "CV",
     "removeCv": "Retirer ce CV",
     "addCv": "Ajouter votre CV",
-    "cvHint": "PDF ou Word, 10 Mo au plus",
+    "cvHint": "PDF, Word ou photo, 10 Mo au plus",
     "tooBig": "Ce fichier dépasse 10 Mo.",
     "removeFile": "Retirer ce fichier",
     "attach": "Joindre un fichier",
@@ -92,9 +104,14 @@
     "keepHint": "Facultatif ; vous pourrez la retirer à tout moment.",
     "failed": "La candidature n'a pas pu être envoyée. Réessayez.",
     "submit": "Envoyer ma candidature",
+    "sending": "Envoi… {percent} %",
     "sent": {
       "title": "Candidature envoyée",
       "body": "{company} a bien reçu votre dossier. Un e-mail de confirmation vous a été envoyé.",
+      "bodyNoEmail": "{company} a bien reçu votre dossier. Sans e-mail, vous ne recevrez pas de confirmation : gardez ce lien pour suivre votre candidature.",
+      "follow": "Suivre ma candidature",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
       "seeOthers": "Voir les autres offres de {company}"
     },
     "join": {

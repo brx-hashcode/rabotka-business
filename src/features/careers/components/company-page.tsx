@@ -25,6 +25,7 @@ export function CompanyPage({
   openAlert?: boolean;
 }>) {
   const t = useTranslations("careers.alert");
+  const tc = useTranslations("careers.company");
   const [alertOpen, setAlertOpen] = useState(openAlert);
   const query = useQuery({
     queryKey: ["careers", slug],
@@ -42,8 +43,8 @@ export function CompanyPage({
         <CompanyPageSkeleton />
       ) : !page ? (
         <section className="space-y-2 rounded-3xl bg-card p-6 text-center sm:p-8">
-          <h1 className="font-semibold text-lg">Page introuvable</h1>
-          <p className="text-muted-foreground text-sm">Ce lien n&apos;est plus valable.</p>
+          <h1 className="font-semibold text-lg">{tc("notFoundTitle")}</h1>
+          <p className="text-muted-foreground text-sm">{tc("notFound")}</p>
         </section>
       ) : (
         <>
@@ -56,21 +57,19 @@ export function CompanyPage({
                   className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 font-medium text-sm text-white max-sm:h-11"
                 >
                   <IconBriefcase className="size-4" />
-                  {page.offers.length > 0
-                    ? `Voir ${page.offers.length > 1 ? `les ${page.offers.length} offres` : "l'offre"}`
-                    : "Offres"}
+                  {tc("seeOffers", { count: page.offers.length })}
                 </a>
                 {websiteHref(page.company.website) && (
                   <a
                     href={websiteHref(page.company.website)!}
                     target="_blank"
                     rel="noreferrer nofollow"
-                    title="Site web"
+                    title={tc("website")}
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-page px-5 font-medium text-sm max-sm:size-11 max-sm:px-0"
                   >
                     <IconExternalLink className="size-4" />
                     {/* On a phone, an icon beside « Voir les offres »: the three on one row. */}
-                    <span className="max-sm:sr-only">Site web</span>
+                    <span className="max-sm:sr-only">{tc("website")}</span>
                   </a>
                 )}
                 <button
@@ -90,13 +89,13 @@ export function CompanyPage({
             <section className="space-y-5 rounded-3xl bg-card p-5 sm:p-8">
               {page.company.description && (
                 <div className="space-y-2">
-                  <h2 className="font-semibold text-lg">À propos</h2>
+                  <h2 className="font-semibold text-lg">{tc("about")}</h2>
                   <p className="whitespace-pre-line text-[15px] text-foreground/85 leading-relaxed">{page.company.description}</p>
                 </div>
               )}
               {!!page.company.benefits?.length && (
                 <div className="space-y-2.5">
-                  <h2 className="font-semibold text-lg">Avantages</h2>
+                  <h2 className="font-semibold text-lg">{tc("benefits")}</h2>
                   <ul className="flex flex-wrap gap-2">
                     {page.company.benefits.map((b) => (
                       <li key={b} className="rounded-full bg-page px-3 py-1.5 font-medium text-sm">
@@ -111,9 +110,7 @@ export function CompanyPage({
 
           <section id="jobs" className="scroll-mt-6 space-y-3">
             <h2 className="px-2 font-semibold text-lg">
-              {page.offers.length === 0
-                ? "Aucune offre ouverte pour le moment."
-                : `${page.offers.length} offre${page.offers.length > 1 ? "s" : ""} ouverte${page.offers.length > 1 ? "s" : ""}`}
+              {page.offers.length === 0 ? tc("noOffers") : tc("openOffers", { count: page.offers.length })}
             </h2>
             {page.offers.length === 0 && (
               <button
@@ -143,8 +140,8 @@ export function CompanyPage({
 
           {!!page.company.photos?.length && (
             <section className="space-y-3 rounded-3xl bg-card p-5 sm:p-8">
-              <h2 className="font-semibold text-lg">La vie chez {page.company.name}</h2>
-              <PhotoBento photos={page.company.photos} title={`La vie chez ${page.company.name}`} />
+              <h2 className="font-semibold text-lg">{tc("life", { company: page.company.name })}</h2>
+              <PhotoBento photos={page.company.photos} title={tc("life", { company: page.company.name })} />
             </section>
           )}
 

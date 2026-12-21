@@ -5,7 +5,7 @@ import { GoogleLogo, LinkedInLogo, ProductHuntLogo } from "#/components/brand-lo
 
 import type { BusinessCountryName } from "#/lib/api/catalog-server";
 import { isProductHuntLaunchDay, isProductHuntLaunched, PRODUCT_HUNT } from "../content";
-import { DemoButton, SignUpButton } from "./demo-button";
+import { DemoButton, SignUpButton, SignUpTime } from "./demo-button";
 import { flagUrl } from "../globe/country-places";
 import { HeroMockup } from "../mockups/mockups";
 import { Highlighter } from "./highlighter";
@@ -49,9 +49,12 @@ export function LandingHero({
               ),
             })}
           </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <DemoButton />
-            <SignUpButton />
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <DemoButton />
+              <SignUpButton />
+            </div>
+            <SignUpTime className="text-header-muted" />
           </div>
           {/* One quiet line: where the offers go, and where Rabotka is open. */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2 text-header-muted text-sm">

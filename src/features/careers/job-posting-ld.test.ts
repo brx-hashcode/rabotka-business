@@ -54,6 +54,12 @@ describe("jobPostingLd", () => {
     expect(ld).not.toHaveProperty("baseSalary");
   });
 
+  it("leaves out a pay of 0, and links the company's careers page", () => {
+    const ld = jobPostingLd(company, { ...offer, amount: 0 }, "u", "https://business.rabotka.work/careers/kamoa");
+    expect(ld).not.toHaveProperty("baseSalary");
+    expect(ld.hiringOrganization).toMatchObject({ url: "https://business.rabotka.work/careers/kamoa" });
+  });
+
   it("names the country by its code, and the sector", () => {
     const ld = jobPostingLd(company, { ...offer, countryCode: "CG", countryName: "Congo-Brazzaville" }, "u");
     expect(ld).toMatchObject({ jobLocation: { address: { addressCountry: "CG" } }, industry: "Finance" });

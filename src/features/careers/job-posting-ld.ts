@@ -33,8 +33,13 @@ function descriptionHtml(text: string): string {
 /**
  * The offer as Google for Jobs reads it, from what the page itself shows: the
  * same title, text, place and pay. Applying happens on the page (`directApply`).
+ * `companyUrl` is the company's careers page, its other offers.
+ *
+ * No `validThrough` without a closing date: a CDI or CDD stays open until the
+ * business closes it, and a made-up date would take a live offer out of
+ * Google's results.
  */
-export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: string) {
+export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: string, companyUrl?: string) {
   const unit = offer.paymentFlow ? SALARY_UNIT[offer.paymentFlow] : undefined;
   return {
     "@context": "https://schema.org",
@@ -48,6 +53,7 @@ export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: 
     hiringOrganization: {
       "@type": "Organization",
       name: company.name,
+      ...(companyUrl ? { url: companyUrl } : {}),
       ...(company.website ? { sameAs: company.website } : {}),
       ...(company.logoUrl ? { logo: company.logoUrl } : {}),
     },
@@ -67,7 +73,8 @@ export function jobPostingLd(company: CareersCompany, offer: CareersOffer, url: 
             },
           },
         }),
-    ...(offer.amount !== null && unit
+    // No pay shown, none declared: 0 means « à discuter », as on the page.
+    ...(offer.amount != null && offer.amount > 0 && unit
       ? {
           baseSalary: {
             "@type": "MonetaryAmount",

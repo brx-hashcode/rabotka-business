@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { IconCheck } from "@tabler/icons-react";
 import { Loader } from "lucide-react";
 
 import { Illustration } from "#/components/illustration";
@@ -24,7 +23,14 @@ import { requestDemo } from "#/lib/api/public-controller";
 import { dialCode } from "#/lib/phone";
 import { cn } from "#/lib/utils";
 import { useWhyNot } from "#/lib/use-why-not";
-import { DEMO_INTERESTS, DEMO_SIZES } from "../demo-options";
+import { DEMO_INTERESTS, DEMO_SIZES, VISITOR_COUNTRY_COOKIE } from "../demo-options";
+import { demoPayload } from "../demo-payload";
+
+/** The visitor's country as the proxy saw it, or null. */
+function visitorCountry(): string | null {
+  const match = new RegExp(`(?:^|; )${VISITOR_COUNTRY_COOKIE}=([A-Z]{2})(?:;|$)`).exec(document.cookie);
+  return match?.[1] ?? null;
+}
 
 const required = (message: string, max = 120) => z.string().trim().min(1, message).max(max);
 
@@ -39,9 +45,10 @@ const demoSchema = (t: Translator<"site.demoForm">) =>
       .trim()
       .regex(/^[0-9 ().-]{6,20}$/, t("phoneInvalid")),
     company: required(t("companyRequired")),
-    jobTitle: required(t("jobTitleRequired")),
+    // Four things asked (name, e-mail, phone, company); the rest helps, if given.
+    jobTitle: z.string().trim().max(120),
     country: z.string().length(2, t("countryRequired")),
-    companySize: z.string().refine((v) => (DEMO_SIZES as readonly string[]).includes(v), t("sizeRequired")),
+    companySize: z.string().refine((v) => v === "" || (DEMO_SIZES as readonly string[]).includes(v)),
     interests: z.array(z.string()),
     message: z.string().trim().max(2000, t("messageTooLong")),
     botCheck: z.string(),
@@ -79,18 +86,21 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
     },
   });
   const country = useWatch({ control: form.control, name: "country" });
+  // Where they are (the proxy's VISITOR_COUNTRY_COOKIE, from Cloudflare): the
+  // country picked for them, unless they already chose one.
+  useEffect(() => {
+    const visitor = visitorCountry();
+    if (visitor && countries.some((c) => c.code === visitor) && !form.getFieldState("country").isDirty) {
+      form.setValue("country", visitor);
+    }
+  }, [countries, form]);
   const pending = form.formState.isSubmitting;
 
   async function onSubmit(values: DemoValues) {
     setError(null);
     try {
       const v = schema.parse(values);
-      await requestDemo({
-        ...v,
-        phone: `${dialCode(v.country)} ${v.phone}`,
-        message: v.message || undefined,
-        website: v.botCheck || undefined,
-      });
+      await requestDemo(demoPayload(v));
       setSent({ firstName: v.firstName, email: v.email });
     } catch (err) {
       setError(friendlyError(err, t("failed")));
@@ -116,7 +126,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField control={form.control} name="company" label={t("company")} autoComplete="organization" placeholder={t("companyPlaceholder")} />
-          <TextField control={form.control} name="jobTitle" label={t("jobTitle")} autoComplete="organization-title" placeholder={t("jobTitlePlaceholder")} />
+          <TextField control={form.control} name="jobTitle" label={t("jobTitle")} optional autoComplete="organization-title" placeholder={t("jobTitlePlaceholder")} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -143,7 +153,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
             type="tel"
             inputMode="tel"
             autoComplete="tel-national"
-            prefix={dialCode(country)}
+            prefix={`+${dialCode(country)}`}
             placeholder={t("phonePlaceholder")}
           />
         </div>
@@ -153,7 +163,7 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
           name="companySize"
           render={({ field }) => (
             <FormItem>
-              <FieldLabel>{t("size")}</FieldLabel>
+              <FieldLabel optional>{t("size")}</FieldLabel>
               <div role="radiogroup" aria-label={t("size")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {DEMO_SIZES.map((size) => {
                   const active = field.value === size;
@@ -163,7 +173,8 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => field.onChange(size)}
+                      // Optional: a second click takes it back.
+                      onClick={() => field.onChange(active ? "" : size)}
                       className={cn(
                         "flex h-12 flex-col items-center justify-center rounded-xl text-sm transition-colors",
                         active ? "bg-ink text-white" : "bg-page hover:bg-page/70",
@@ -202,11 +213,10 @@ export function DemoForm({ countries }: Readonly<{ countries: BusinessCountryNam
                         )
                       }
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors",
+                        "inline-flex items-center rounded-full px-3.5 py-2 text-sm transition-colors",
                         active ? "bg-ink text-white" : "bg-page hover:bg-page/70",
                       )}
                     >
-                      {active && <IconCheck className="size-3.5" strokeWidth={3} />}
                       {t(`interestOptions.${interest.value}`)}
                     </button>
                   );
