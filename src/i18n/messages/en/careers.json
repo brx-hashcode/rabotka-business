@@ -57,6 +57,8 @@
     "phoneInvalid": "This number is not valid for this country ({country}). Example: {example}",
     "required": "This field is required.",
     "emailInvalid": "Check the email address.",
+    "contactHint": "A phone number or an email is enough.",
+    "contactMissing": "Enter a phone number or an email.",
     "cvMissing": "Add your CV.",
     "dropCv": "Drop your CV here",
     "consentMissing": "Tick this box to send your application.",
@@ -106,6 +108,10 @@
     "sent": {
       "title": "Application sent",
       "body": "{company} has received your application. A confirmation email has been sent to you.",
+      "bodyNoEmail": "{company} has received your application. Without an email, you won't get a confirmation: keep this link to follow your application.",
+      "follow": "Follow my application",
+      "copy": "Copy the link",
+      "copied": "Link copied",
       "seeOthers": "See other jobs at {company}"
     },
     "join": {
