@@ -7,6 +7,7 @@ import { LocalLink as Link } from "#/components/local-link";
 import { IconArrowRight, IconHelpCircle, IconPresentation } from "@tabler/icons-react";
 
 import { ContactCards } from "#/features/landing/components/landing-footer";
+import { supportContactServer } from "#/lib/api/catalog-server";
 import { PageHero } from "#/features/landing/components/page-hero";
 import { DEMO_HREF, SIGN_IN_HREF } from "#/features/landing/content";
 import { marketingMetadata } from "#/lib/seo/marketing";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const t = await getTranslations("site.pages.contact");
+  const [t, contact] = await Promise.all([getTranslations("site.pages.contact"), supportContactServer()]);
   const WAYS = [
     {
       icon: IconPresentation,
@@ -75,7 +76,7 @@ export default async function ContactPage() {
               </div>
             ))}
           </div>
-          <ContactCards title={t("directTitle")} text={t("directText")} />
+          <ContactCards title={t("directTitle")} text={t("directText")} initial={contact} />
         </div>
       </section>
     </>

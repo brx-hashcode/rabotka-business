@@ -4,9 +4,9 @@ import { IconArrowRight } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { LocalLink as Link } from "#/components/local-link";
-import { INTL_LOCALE, type Locale } from "#/i18n/config";
+import type { Locale } from "#/i18n/config";
 import type { BusinessCountryName } from "#/lib/api/catalog-server";
-import { countryName } from "../country-name";
+import { countryList } from "../country-name";
 import { AUDIENCE_PHOTO, audiences, faqShown, SIGN_UP_HREF, trust } from "../content";
 import { DemoButton } from "./demo-button";
 import { FaqAccordion } from "./faq-accordion";
@@ -106,10 +106,7 @@ export function AudiencesSection() {
 function useCountriesAnswer(countries: BusinessCountryName[]) {
   const t = useTranslations("site.countriesFaq");
   const locale = useLocale() as Locale;
-  const list = new Intl.ListFormat(INTL_LOCALE[locale], { type: "conjunction" }).format(
-    countries.map((c) => countryName(c, locale)),
-  );
-  return { q: t("q"), a: t("a", { list }) };
+  return { q: t("q"), a: t("a", { list: countryList(countries, locale) }) };
 }
 
 /** The FAQ: the few questions a business asks before it starts; the countries one where faqShown puts it (null). */

@@ -7,6 +7,7 @@ import { isIndexedHost } from "#/lib/seo/indexed-host";
 import { appConfig } from "#/config";
 import { DEFAULT_LOCALE, isOffered, LOCALE_COOKIE, LOCALE_HEADER, LOCALE_PARAM, type Locale } from "#/i18n/config";
 import { isMarketingPath, isPublicSitePath, localizedPath, preferredLocale, stripLocalePrefix } from "#/i18n/routing";
+import { VISITOR_COUNTRY_COOKIE } from "#/features/demo/demo-options";
 
 export { isMarketingPath };
 
@@ -140,6 +141,11 @@ function page(request: NextRequest, locale: Locale, pathname = request.nextUrl.p
   // production address: this keeps them out of search engines.
   if (!isIndexedHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"))) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  // « Demander une démo » is built ahead: it learns the visitor's country here.
+  const visitor = request.headers.get("cf-ipcountry")?.toUpperCase();
+  if (pathname === "/demo" && visitor && /^[A-Z]{2}$/.test(visitor)) {
+    res.cookies.set(VISITOR_COUNTRY_COOKIE, visitor, { path: "/demo", maxAge: 60 * 60 * 24, sameSite: "lax" });
   }
   return res;
 }

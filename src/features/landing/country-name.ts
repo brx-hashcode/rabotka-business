@@ -1,4 +1,4 @@
-import type { Locale } from "#/i18n/config";
+import { INTL_LOCALE, type Locale } from "#/i18n/config";
 
 /**
  * A country's name in the reader's language. The catalog names countries in
@@ -12,4 +12,9 @@ export function countryName(country: { code: string; name: string }, locale: Loc
   } catch {
     return country.name;
   }
+}
+
+/** « Congo-Brazzaville, Gabon et Sénégal »: the countries in one sentence, in the reader's language. */
+export function countryList(countries: { code: string; name: string }[], locale: Locale): string {
+  return new Intl.ListFormat(INTL_LOCALE[locale], { type: "conjunction" }).format(countries.map((c) => countryName(c, locale)));
 }

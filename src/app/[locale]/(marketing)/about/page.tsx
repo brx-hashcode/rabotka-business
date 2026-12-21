@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Illustration } from "#/components/illustration";
+import { CountryPills } from "#/features/landing/components/country-pills";
 import { DemoBlock } from "#/features/landing/components/demo-block";
 import { TrustSection } from "#/features/landing/components/landing-sections";
-import { flagUrl } from "#/features/landing/globe/country-places";
 import { PageHero } from "#/features/landing/components/page-hero";
 import { SectionHeading } from "#/features/landing/components/section-heading";
-import { countryName } from "#/features/landing/country-name";
 import type { Locale } from "#/i18n/config";
-import { businessCountriesServer } from "#/lib/api/catalog-server";
+import { businessCountriesServer, supportContactServer } from "#/lib/api/catalog-server";
 import { jsonLd, marketingMetadata, organizationLd } from "#/lib/seo/marketing";
 import { SITE_ORIGIN } from "#/lib/seo/indexed-host";
 
@@ -26,13 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
 const BELIEF_ILLUSTRATIONS = ["job-hunt", "team", "mobile"] as const;
 
 export default async function AboutPage() {
-  const [countries, { origin }, t, tSeo, locale] = await Promise.all([
+  const [countries, { origin }, t, tSeo, locale, contact] = await Promise.all([
     businessCountriesServer(),
     // Built ahead: the production address (src/lib/seo/indexed-host.ts).
     { origin: SITE_ORIGIN },
     getTranslations("site.pages.about"),
     getTranslations("site.pages.seo"),
     getLocale() as Promise<Locale>,
+    supportContactServer(),
   ]);
   const BELIEFS = (t.raw("beliefs") as { title: string; text: string }[]).map((b, i) => ({
     ...b,
@@ -40,7 +40,7 @@ export default async function AboutPage() {
   }));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd(origin, tSeo("orgDescription"))) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd(origin, tSeo("orgDescription"), contact)) }} />
       <PageHero
         title={t("title")}
         text={t("text")}
@@ -76,15 +76,7 @@ export default async function AboutPage() {
             title={t("whereTitle", { count: countries.length })}
             text={t("whereText")}
           />
-          <ul className="flex flex-wrap gap-2">
-            {countries.map((c) => (
-              <li key={c.code} className="inline-flex items-center gap-2 rounded-full bg-card py-2 pr-4 pl-2 font-medium text-sm">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={flagUrl(c.code, 80)} alt="" className="size-6 rounded-full object-cover" />
-                {countryName(c, locale)}
-              </li>
-            ))}
-          </ul>
+          <CountryPills countries={countries} locale={locale} />
         </div>
       </section>
       <TrustSection />

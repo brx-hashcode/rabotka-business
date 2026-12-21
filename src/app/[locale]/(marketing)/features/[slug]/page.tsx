@@ -3,8 +3,9 @@ import { getSiteCopy, type SiteCopy } from "#/features/landing/copy";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { IconCheck } from "@tabler/icons-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
+import { NumberedCard } from "#/features/landing/components/numbered-card";
 import { DemoBlock } from "#/features/landing/components/demo-block";
 import { PipelinePosition } from "#/features/landing/components/feature-stages";
 import { PageHero } from "#/features/landing/components/page-hero";
@@ -12,7 +13,9 @@ import { SectionHeading } from "#/features/landing/components/section-heading";
 import { features, FEATURE_SLUGS } from "#/features/landing/content";
 import { FeatureMockup } from "#/features/landing/mockups/mockups";
 import { featurePage } from "#/features/landing/site-content";
-import { marketingMetadata } from "#/lib/seo/marketing";
+import type { Locale } from "#/i18n/config";
+import { SITE_ORIGIN } from "#/lib/seo/indexed-host";
+import { breadcrumbLd, jsonLd, marketingMetadata } from "#/lib/seo/marketing";
 
 export const dynamicParams = false;
 
@@ -38,13 +41,24 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/features
 
 /** One tool: what it does, where it sits in the hire (a link to the others), the demo. */
 export default async function FeaturePage({ params }: PageProps<"/[locale]/features/[slug]">) {
-  const found = find((await params).slug, await getSiteCopy());
-  const t = await getTranslations("site.pages.feature");
+  const [copy, t, tHeader, locale] = await Promise.all([
+    getSiteCopy(),
+    getTranslations("site.pages.feature"),
+    getTranslations("site.header"),
+    getLocale() as Promise<Locale>,
+  ]);
+  const found = find((await params).slug, copy);
   if (!found) notFound();
   const { feature, page } = found;
+  const breadcrumb = breadcrumbLd(SITE_ORIGIN, locale, [
+    { name: "Rabotka Business", path: "/" },
+    { name: tHeader("features"), path: "/features" },
+    { name: feature.label, path: feature.href },
+  ]);
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumb) }} />
       <PageHero title={page.heading} text={page.intro} aside={<FeatureMockup id={feature.id} />} />
 
       {page.steps && (
@@ -86,13 +100,7 @@ export default async function FeaturePage({ params }: PageProps<"/[locale]/featu
           {/* Six benefits sit in two rows of three, four in one row. */}
           <div className={`grid gap-4 sm:grid-cols-2 ${page.benefits.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
             {page.benefits.map((b, n) => (
-              <div key={b.title} className="space-y-3 rounded-3xl bg-page p-6">
-                <span className="font-semibold text-muted-foreground text-xs tabular-nums">
-                  {String(n + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-semibold text-lg">{b.title}</h3>
-                <p className="text-muted-foreground text-sm">{b.text}</p>
-              </div>
+              <NumberedCard key={b.title} n={n + 1} title={b.title} text={b.text} className="bg-page" />
             ))}
           </div>
           <div className="space-y-4">

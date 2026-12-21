@@ -4,6 +4,8 @@ import { IconArrowRight } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { LocalLink as Link } from "#/components/local-link";
+import { CountryPills } from "#/features/landing/components/country-pills";
+import { NumberedCard } from "#/features/landing/components/numbered-card";
 import { DemoBlock } from "#/features/landing/components/demo-block";
 import { FaqAccordion } from "#/features/landing/components/faq-accordion";
 import { PageHero } from "#/features/landing/components/page-hero";
@@ -11,7 +13,6 @@ import { SectionHeading } from "#/features/landing/components/section-heading";
 import { features } from "#/features/landing/content";
 import { getSiteCopy } from "#/features/landing/copy";
 import { countryName } from "#/features/landing/country-name";
-import { flagUrl } from "#/features/landing/globe/country-places";
 import { FeatureMockup } from "#/features/landing/mockups/mockups";
 import { SOLUTION_SLUGS, solutions } from "#/features/landing/solutions";
 import type { Locale } from "#/i18n/config";
@@ -76,13 +77,7 @@ export default async function SolutionPage({ params }: PageProps<"/[locale]/recr
           <SectionHeading kicker={page.whyKicker} title={page.whyTitle} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {page.why.map((w, n) => (
-              <div key={w.title} className="space-y-3 rounded-3xl bg-card p-6">
-                <span className="font-semibold text-muted-foreground text-xs tabular-nums">
-                  {String(n + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-semibold text-lg">{w.title}</h3>
-                <p className="text-muted-foreground text-sm">{w.text}</p>
-              </div>
+              <NumberedCard key={w.title} n={n + 1} title={w.title} text={w.text} className="bg-card" />
             ))}
           </div>
         </div>
@@ -116,15 +111,7 @@ export default async function SolutionPage({ params }: PageProps<"/[locale]/recr
         <section className="py-20 md:py-28">
           <div className="mx-auto w-full max-w-7xl space-y-10 px-4 sm:px-6">
             <SectionHeading kicker={t("countriesKicker")} title={t("countriesTitle", { count: countries.length })} />
-            <ul className="flex flex-wrap gap-2">
-              {countries.map((c) => (
-                <li key={c.code} className="inline-flex items-center gap-2 rounded-full bg-card py-2 pr-4 pl-2 font-medium text-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={flagUrl(c.code, 80)} alt="" className="size-6 rounded-full object-cover" />
-                  {countryName(c, locale)}
-                </li>
-              ))}
-            </ul>
+            <CountryPills countries={countries} locale={locale} />
           </div>
         </section>
       )}

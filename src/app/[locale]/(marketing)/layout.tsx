@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { LandingFooter } from "#/features/landing/components/landing-footer";
 import { LandingHeader } from "#/features/landing/components/landing-header";
 import { clientMessages } from "#/i18n/client-messages";
-import { businessCountriesServer } from "#/lib/api/catalog-server";
+import { businessCountriesServer, supportContactServer } from "#/lib/api/catalog-server";
 
 /**
  * What the site's client components read: its buttons and forms, and the
@@ -39,14 +39,18 @@ export const revalidate = 3600;
 
 /** The public site's frame: the same header and footer on every page. */
 export default async function MarketingLayout({ children }: LayoutProps<"/[locale]">) {
-  const [countries, messages] = await Promise.all([businessCountriesServer(), clientMessages(SITE_NAMESPACES)]);
+  const [countries, contact, messages] = await Promise.all([
+    businessCountriesServer(),
+    supportContactServer(),
+    clientMessages(SITE_NAMESPACES),
+  ]);
   return (
     <NextIntlClientProvider messages={messages}>
       <div className="sticky top-0 z-40">
         <LandingHeader />
       </div>
       <main>{children}</main>
-      <LandingFooter countries={countries} />
+      <LandingFooter countries={countries} contact={contact} />
     </NextIntlClientProvider>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DEFAULT_LOCALE, OFFERED_LOCALES, OG_LOCALE, type Locale } from "#/i18n/config";
+import type { SupportContact } from "#/lib/api/public-controller";
 import { localizedPath } from "#/i18n/routing";
 
 /**
@@ -92,7 +93,8 @@ export async function marketingMetadata({
 }
 
 /** schema.org Organization for the home and « À propos » pages; `description` in the page's language. */
-export function organizationLd(origin: string, description: string) {
+export function organizationLd(origin: string, description: string, contact?: SupportContact) {
+  const sameAs = (contact?.socials ?? []).map((s) => s.url).filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -101,6 +103,19 @@ export function organizationLd(origin: string, description: string) {
     logo: `${origin}/icon-512.png`,
     description,
     parentOrganization: { "@type": "Organization", name: "Rabotka", url: "https://www.rabotka.work" },
+    // How to reach the team, as the footer shows it (admins set it).
+    ...(contact && (contact.email || contact.phone)
+      ? {
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            ...(contact.email ? { email: contact.email } : {}),
+            ...(contact.phone ? { telephone: contact.phone.replace(/\s/g, "") } : {}),
+            availableLanguage: ["French", "English"],
+          },
+        }
+      : {}),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
@@ -149,6 +164,25 @@ export function breadcrumbLd(origin: string, locale: Locale, trail: { name: stri
       name: step.name,
       item: `${origin}${localizedPath(step.path, locale) === "/" ? "" : localizedPath(step.path, locale)}`,
     })),
+  };
+}
+
+/** schema.org Article: a guide, by Rabotka Business, in the page's language. */
+export function articleLd(
+  origin: string,
+  locale: Locale,
+  article: { path: string; headline: string; description: string },
+) {
+  const path = localizedPath(article.path, locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.headline,
+    description: article.description,
+    inLanguage: locale,
+    mainEntityOfPage: `${origin}${path}`,
+    author: { "@type": "Organization", name: "Rabotka Business", url: origin },
+    publisher: { "@type": "Organization", name: "Rabotka Business", logo: { "@type": "ImageObject", url: `${origin}/icon-512.png` } },
   };
 }
 

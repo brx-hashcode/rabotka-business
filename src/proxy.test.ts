@@ -92,6 +92,16 @@ describe("languages", () => {
     expect(preview.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
+  it("tells the demo page, built ahead, which country the visitor is in", async () => {
+    await load(true);
+    const { proxy } = await import("./proxy");
+    const at = (path: string, country: string) =>
+      proxy(new NextRequest(`https://business.rabotka.work${path}`, { headers: { "cf-ipcountry": country } }));
+    expect(at("/demo", "cd").cookies.get("rb-visitor-country")?.value).toBe("CD");
+    expect(at("/demo", "XX1").cookies.get("rb-visitor-country")).toBeUndefined();
+    expect(at("/features", "CD").cookies.get("rb-visitor-country")).toBeUndefined();
+  });
+
   it("leaves the stream handlers unrewritten, behind the session", async () => {
     const get = await load(true);
     expect(rewrite(get("/stream/cv-chat/s/r", { cookie: "rb_rt=x" }))).toBeUndefined();

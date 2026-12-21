@@ -178,7 +178,8 @@
   },
   "buttons": {
     "demo": "Demander une démo",
-    "signUp": "Ouvrir un compte entreprise"
+    "signUp": "Ouvrir un compte entreprise",
+    "signUpTime": "Ouverture de compte : {steps} étapes, environ {minutes} min."
   },
   "ats": {
     "kicker": "ATS nouvelle génération",
@@ -264,9 +265,7 @@
     "emailInvalid": "Cet e-mail ne semble pas valide.",
     "phoneInvalid": "Ce numéro ne semble pas valide.",
     "companyRequired": "Indiquez le nom de votre entreprise.",
-    "jobTitleRequired": "Indiquez votre fonction.",
     "countryRequired": "Choisissez votre pays.",
-    "sizeRequired": "Choisissez la taille de votre entreprise.",
     "messageTooLong": "Votre message est trop long (2 000 caractères au plus).",
     "failed": "Votre demande n'a pas pu être envoyée. Réessayez dans un instant.",
     "lastName": "Nom",
