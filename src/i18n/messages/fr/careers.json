@@ -57,6 +57,8 @@
     "phoneInvalid": "Ce numéro n'est pas valide pour ce pays ({country}). Exemple : {example}",
     "required": "Ce champ est obligatoire.",
     "emailInvalid": "Vérifiez l'adresse e-mail.",
+    "contactHint": "Un téléphone ou un e-mail suffit.",
+    "contactMissing": "Indiquez un téléphone ou un e-mail.",
     "cvMissing": "Ajoutez votre CV.",
     "dropCv": "Déposez votre CV ici",
     "consentMissing": "Cochez cette case pour envoyer votre candidature.",
@@ -106,6 +108,10 @@
     "sent": {
       "title": "Candidature envoyée",
       "body": "{company} a bien reçu votre dossier. Un e-mail de confirmation vous a été envoyé.",
+      "bodyNoEmail": "{company} a bien reçu votre dossier. Sans e-mail, vous ne recevrez pas de confirmation : gardez ce lien pour suivre votre candidature.",
+      "follow": "Suivre ma candidature",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
       "seeOthers": "Voir les autres offres de {company}"
     },
     "join": {

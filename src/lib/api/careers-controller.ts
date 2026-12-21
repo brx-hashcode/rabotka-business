@@ -394,7 +394,7 @@ class CareersController extends BusinessBaseController {
     reference: string,
     { cv, answers, poolConsent, answerFiles = [], ...fields }: ApplyInput,
     onProgress?: (fraction: number) => void,
-  ): Promise<{ sent: boolean }> {
+  ): Promise<{ sent: boolean; statusUrl?: string | null }> {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) form.append(key, value);
     form.append("consent", "true");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { markSentHere, wasSentHere } from "./sent-here";
+import { markSentHere, sentStatusUrl, wasSentHere } from "./sent-here";
 
 function memory() {
   const data = new Map<string, string>();
@@ -38,5 +38,15 @@ describe("sent here", () => {
     expect(() => markSentHere(refusing, "s", "r")).not.toThrow();
     expect(wasSentHere(refusing, "s", "r")).toBe(false);
     expect(wasSentHere(null, "s", "r")).toBe(false);
+  });
+
+  it("keeps the status page of an application sent without an e-mail", () => {
+    const tab = memory();
+    markSentHere(tab, "kamoa", "RBT-1", "https://business.rabotka.work/careers/status/abc");
+    expect(wasSentHere(tab, "kamoa", "RBT-1")).toBe(true);
+    expect(sentStatusUrl(tab, "kamoa", "RBT-1")).toBe("https://business.rabotka.work/careers/status/abc");
+    markSentHere(tab, "kamoa", "RBT-2", null);
+    expect(wasSentHere(tab, "kamoa", "RBT-2")).toBe(true);
+    expect(sentStatusUrl(tab, "kamoa", "RBT-2")).toBeNull();
   });
 });

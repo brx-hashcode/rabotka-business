@@ -32,7 +32,7 @@ import { OfferClosed } from "./offer-closed";
 import { NoInputZoom } from "./no-input-zoom";
 import { PhoneField, useApplyCountries } from "./phone-field";
 import { applicantPhone } from "../applicant-phone";
-import { LEGACY_SENT_PARAM, markSentHere, tabStorage, wasSentHere } from "../sent-here";
+import { LEGACY_SENT_PARAM, markSentHere, sentStatusUrl, tabStorage, wasSentHere } from "../sent-here";
 import { clearDraft, readDraft, writeDraft } from "../apply-draft";
 import { pastedShare, usePasted, type PasteHandlers } from "../pasted";
 import { VoiceQuestionField } from "./voice-question-field";
@@ -149,12 +149,15 @@ export function ApplyPage({
   const errors = {
     lastName: details.lastName.trim() ? "" : required,
     firstName: details.firstName.trim() ? "" : required,
-    email: !details.email.trim() ? required : EMAIL.test(details.email.trim()) ? "" : t("apply.emailInvalid"),
+    // A phone or an e-mail: either one, each checked when filled in.
+    email: !details.email.trim() || EMAIL.test(details.email.trim()) ? "" : t("apply.emailInvalid"),
+    contact: details.email.trim() || details.phone.trim() ? "" : t("apply.contactMissing"),
     cv: cv ? "" : t("apply.cvMissing"),
     consent: consent ? "" : t("apply.consentMissing"),
   };
   const answerError = (q: CareersQuestion) => (q.required && !answers[q.id]?.trim() ? t("apply.answerMissing") : "");
-  const ready = !!cv && consent && !missing && !!phone && Object.values(errors).every((e) => !e);
+  const phoneOk = !details.phone.trim() || !!phone;
+  const ready = !!cv && consent && !missing && phoneOk && Object.values(errors).every((e) => !e);
   const shown = (error: string) => (tried ? error : "");
 
   // « Candidature envoyée » for this tab only (sent-here.ts): a refresh or
@@ -163,6 +166,11 @@ export function ApplyPage({
     noChanges,
     () => wasSentHere(tabStorage(), slug, reference),
     () => false,
+  );
+  const storedStatusUrl = useSyncExternalStore(
+    noChanges,
+    () => sentStatusUrl(tabStorage(), slug, reference),
+    () => null,
   );
   const [legacySent, setLegacySent] = useQueryState(LEGACY_SENT_PARAM);
   // An old link copied after applying: the form, never a confirmation nobody earned.
@@ -176,7 +184,7 @@ export function ApplyPage({
         reference,
         {
           ...details,
-          phone: phone ?? details.phone,
+          phone: phone ?? details.phone.trim(),
           cv: cv as File,
           website: trap,
           source: sentFrom(sourceParam),
@@ -189,11 +197,16 @@ export function ApplyPage({
     // Remembered in this tab, so a refresh or « back » shows the confirmation
     // again rather than an empty form that invites a second application.
     // (send.isSuccess shows it at once.) The draft is done with.
-    onSuccess: () => {
-      markSentHere(tabStorage(), slug, reference);
+    onSuccess: (result) => {
+      // Without an e-mail, no confirmation comes: their status page is kept
+      // with the « sent » mark, so a refresh still shows it.
+      markSentHere(tabStorage(), slug, reference, details.email.trim() ? null : result.statusUrl);
       clearDraft(tabStorage(), slug, reference);
     },
   });
+
+  // Their status page, when they gave no e-mail (none will come).
+  const statusLink = send.isSuccess ? (details.email.trim() ? null : (send.data?.statusUrl ?? null)) : storedStatusUrl;
 
   function pick(file: File | undefined) {
     if (!file) return;
@@ -238,8 +251,11 @@ export function ApplyPage({
               <div className="space-y-3">
                 <h1 className="font-semibold text-2xl tracking-tight">{t("apply.sent.title")}</h1>
                 <p className="text-[15px] text-foreground/80 leading-relaxed">
-                  {t("apply.sent.body", { company: page.company.name })}
+                  {statusLink
+                    ? t("apply.sent.bodyNoEmail", { company: page.company.name })
+                    : t("apply.sent.body", { company: page.company.name })}
                 </p>
+                {statusLink && <StatusLink url={statusLink} />}
               </div>
               <JoinRabotka />
               <Link href={`/careers/${slug}`} className="inline-block font-medium text-sm underline underline-offset-2">
@@ -267,7 +283,15 @@ export function ApplyPage({
                   onChange={(v) => setDetails({ ...details, phone: v })}
                   offered={offered}
                   showErrors={tried}
+                  optional
                 />
+                {shown(errors.contact) ? (
+                  <p className="-mt-2 text-destructive text-sm" data-invalid="true">
+                    {errors.contact}
+                  </p>
+                ) : (
+                  <p className="-mt-2 text-muted-foreground text-sm">{t("apply.contactHint")}</p>
+                )}
               </div>
 
               <div className="space-y-1.5" data-invalid={!!shown(errors.cv) || undefined}>
@@ -460,6 +484,31 @@ function TextField({
       />
       {error && <span className="block text-destructive text-sm">{error}</span>}
     </label>
+  );
+}
+
+/**
+ * The status page, for someone who gave no e-mail: nothing will be sent to
+ * them, so the link is the only way back to their application.
+ */
+function StatusLink({ url }: Readonly<{ url: string }>) {
+  const t = useTranslations("careers.apply.sent");
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-1">
+      <a href={url} className="inline-flex h-10 items-center rounded-full bg-ink px-5 font-medium text-sm text-white">
+        {t("follow")}
+      </a>
+      <button
+        type="button"
+        onClick={() => {
+          void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => undefined);
+        }}
+        className="inline-flex h-10 items-center rounded-full bg-page px-5 font-medium text-sm"
+      >
+        {copied ? t("copied") : t("copy")}
+      </button>
+    </div>
   );
 }
 
