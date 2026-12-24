@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isAnalysing } from "./analysing";
+import { isAnalysing, isScoring } from "./analysing";
 
 describe("isAnalysing", () => {
   it("is true while queued before any analysis shows", () => {
@@ -15,5 +15,14 @@ describe("isAnalysing", () => {
     expect(isAnalysing({ analysis: { status: "SCORED" } as never })).toBe(false);
     expect(isAnalysing({ analysis: { status: "FAILED" } as never })).toBe(false);
     expect(isAnalysing({ analysis: null })).toBe(false);
+  });
+});
+
+describe("isScoring", () => {
+  it("waits for the score without AI too, which is not an analysis", () => {
+    const a = { analysis: null, basicCvPending: true };
+    expect(isScoring(a)).toBe(true);
+    expect(isAnalysing(a)).toBe(false);
+    expect(isScoring({ analysis: null, basicCvPending: false })).toBe(false);
   });
 });
