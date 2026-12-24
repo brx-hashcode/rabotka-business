@@ -16,6 +16,7 @@ import { Checkbox } from "#/components/ui/checkbox";
 import { Textarea } from "#/components/ui/textarea";
 import { AnalysingChip, CRITERIA, CvBlockedNote, ScoreRing, VerdictChip } from "#/features/cv-screening/components/cv-bits";
 import { isAnalysing } from "#/features/applications/analysing";
+import { BasicCvInsight } from "#/features/applications/components/basic-cv-insight";
 import { CandidateInsight, detailsLabel } from "#/features/offers/components/candidate-insight";
 import { MoreActionsMenu, opinionLabel, type MoreAction } from "#/features/offers/components/more-actions-menu";
 import { DeleteImportedDialog, useCvBlock } from "#/features/offers/components/import-cvs";
@@ -170,6 +171,11 @@ export function ExternalApplicationCard({
   const canAnalyse = (!a.analysis || analysisFailed) && !analysingNow && a.status === "PENDING" && recruiting(a) && a.hasCv;
   const blocked = canAnalyse && cvBlock !== null;
   const insight = score !== null && !!a.analysis && hasInsight(a.analysis);
+  // Not read by the AI: its score, if any, comes from the words of the CV, the
+  // answers and the test.
+  const withoutAi = score === null && a.hasCv && !analysingNow;
+  const basicCv = withoutAi && a.basicCv?.readable && a.basicCv.marks.length > 0 ? a.basicCv : null;
+  const explained = insight || basicCv !== null;
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState(false);
   const cvUrl = `/api/v1/business/me/external-applications/${encodeURIComponent(a.id)}/cv`;
@@ -411,7 +417,12 @@ export function ExternalApplicationCard({
                 title={shownKind === "CV_TEST" && score !== null ? t("cvTestHint", { cv: score, test: a.test?.score ?? 0 }) : undefined}
                 className="rounded-full bg-card px-2 py-0.5 font-medium text-[11px] text-muted-foreground"
               >
-                {shownKind === "CV_TEST" ? t("cvTestScore") : shownKind === "RULES" ? t("rulesScore") : t("answersScore")}
+                {shownKind === "CV_TEST" ? t("cvTestScore") : shownKind === "RULES" || shownKind === "BASIC" ? t("rulesScore") : t("answersScore")}
+              </span>
+            )}
+            {withoutAi && (
+              <span title={t("basicCv.note")} className="rounded-full bg-chip-amber px-2 py-0.5 font-medium text-[11px] text-chip-amber-foreground">
+                {t("basicCv.tag")}
               </span>
             )}
             {a.identity && <IdentityChip identity={a.identity} />}
@@ -431,6 +442,9 @@ export function ExternalApplicationCard({
             )}
           </p>
           {analysingNow && <AnalysingChip className="mt-1.5" />}
+          {withoutAi && !a.analysis && a.basicCv?.readable === false && (
+            <p className="mt-1 text-muted-foreground text-xs">{t("basicCv.unreadable")}</p>
+          )}
           {a.analysis && a.analysis.status !== "QUEUED" && score === null && (
             <p className="mt-1 text-muted-foreground text-xs">{analysisFailed ? t("analysisFailed") : t("unreadable")}</p>
           )}
@@ -484,14 +498,14 @@ export function ExternalApplicationCard({
 
       {/* The same row, in the same order, as a Rabotka applicant's: read, then decide. */}
       <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-1">
-        {(insight || a.answers.length > 0 || a.signals) && (
+        {(explained || a.answers.length > 0 || a.signals) && (
           <button
             type="button"
             aria-expanded={showDetails}
             onClick={() => setShowDetails(!showDetails)}
             className="mr-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-card px-3.5 font-medium text-sm hover:bg-card/70"
           >
-            {insight || a.answers.length > 0 ? detailsLabel(insight, a.answers.length > 0, t) : t("signals.see")}
+            {basicCv ? t("basicCv.why") : explained || a.answers.length > 0 ? detailsLabel(insight, a.answers.length > 0, t) : t("signals.see")}
             <IconChevronDown className={cn("size-4 transition-transform", showDetails && "rotate-180")} />
           </button>
         )}
@@ -598,6 +612,7 @@ export function ExternalApplicationCard({
         </dl>
       )}
       {showDetails && a.signals && <WritingSignals signals={a.signals} />}
+      {showDetails && basicCv && <BasicCvInsight cv={basicCv} />}
       {showDetails && insight && a.analysis && (
         <CandidateInsight
           strengths={a.analysis.strengths ?? []}

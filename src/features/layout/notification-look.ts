@@ -82,6 +82,8 @@ const LOOK: Record<string, Look> = {
   BUSINESS_SUBSCRIPTION_EXPIRING: { icon: IconHourglassFilled, tone: WATCH },
   BUSINESS_SUBSCRIPTION_EXPIRED: { icon: IconHourglassFilled, tone: BAD },
   BUSINESS_SUBSCRIPTION_CANCELLED: { icon: IconHourglassFilled, tone: BAD },
+  // Few or none of the period's CV analyses left: the title says which.
+  BUSINESS_CV_QUOTA: { icon: IconFileSearch, tone: WATCH },
   CLAIM_COMMENTED: { icon: IconMessageFilled, tone: NEUTRAL },
   CLAIM_STATUS_CHANGED: { icon: IconMessageFilled, tone: NEUTRAL },
   ACCOUNT_SUSPENDED: { icon: IconShieldOff, tone: BAD },
