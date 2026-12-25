@@ -107,6 +107,8 @@ export function englishPath(pathname: string): string {
   const [, root, ...rest] = pathname.split("/");
   let parts: string[] | null = null;
   if (root === "espace") parts = ["app", ...englishSpace(rest)];
+  // `/app/abonnement`: the subscription e-mails' link until 2026-12-25.
+  else if (root === "app" && rest[0] !== undefined && Object.hasOwn(SPACE, rest[0])) parts = ["app", ...englishSpace(rest)];
   else if (root === "carrieres") parts = ["careers", ...englishCareers(rest)];
   else if (root === "entretien") parts = ["interview", ...englishInterview(rest)];
   else if (root !== undefined && PUBLIC[root]) parts = [PUBLIC[root], ...rest];
