@@ -12,7 +12,6 @@ import { AudiencesSection, FaqSection } from "#/features/landing/components/land
 import { countryList, countryName } from "#/features/landing/country-name";
 import { faqShown } from "#/features/landing/content";
 import { getSiteCopy } from "#/features/landing/copy";
-import { productHuntVotesServer } from "#/features/landing/product-hunt-server";
 import { businessCountriesServer, supportContactServer } from "#/lib/api/catalog-server";
 import { careersPartnersServer } from "#/lib/api/careers-server";
 import { faqLd, jsonLd, marketingMetadata, organizationLd, softwareLd } from "#/lib/seo/marketing";
@@ -35,14 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
  * The detail lives on the other pages, never repeated here.
  */
 export default async function LandingPage() {
-  const [countries, { origin }, partners, t, locale, productHuntVotes, contact, copy, tCountries] = await Promise.all([
+  const [countries, { origin }, partners, t, locale, contact, copy, tCountries] = await Promise.all([
     businessCountriesServer(),
     // Built ahead: the production address (src/lib/seo/indexed-host.ts).
     { origin: SITE_ORIGIN },
     careersPartnersServer(),
     getTranslations("site.pages.seo"),
     getLocale() as Promise<Locale>,
-    productHuntVotesServer(),
     supportContactServer(),
     getSiteCopy(),
     getTranslations("site.countriesFaq"),
@@ -58,7 +56,7 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: jsonLd(softwareLd(origin, t("orgDescription"), countries.map((c) => countryName(c, locale)))) }}
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqLd(faq)) }} />
-      <LandingHero countries={countries} productHuntVotes={productHuntVotes} />
+      <LandingHero countries={countries} />
       <PartnersStrip partners={partners} className="py-14" />
       <AtsSection />
       <FeatureStages />

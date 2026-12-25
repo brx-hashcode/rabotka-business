@@ -1,29 +1,21 @@
 import { IconArrowRight, IconWorld } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 
-import { GoogleLogo, LinkedInLogo, ProductHuntLogo } from "#/components/brand-logos";
+import { GoogleLogo, LinkedInLogo } from "#/components/brand-logos";
 
 import type { BusinessCountryName } from "#/lib/api/catalog-server";
-import { isProductHuntLaunchDay, isProductHuntLaunched, PRODUCT_HUNT } from "../content";
 import { DemoButton, SignUpButton, SignUpTime } from "./demo-button";
 import { flagUrl } from "../globe/country-places";
 import { HeroMockup } from "../mockups/mockups";
 import { Highlighter } from "./highlighter";
-import { ProductHuntBadge } from "./product-hunt-badge";
 
 /**
  * The opening: an ATS, said plainly; the demo first and the account beside
  * it; the product itself on the right. Then the four steps of a hire as
  * cards, each a link to its feature page.
  */
-export function LandingHero({
-  countries,
-  productHuntVotes,
-}: Readonly<{ countries: BusinessCountryName[]; productHuntVotes: number | null }>) {
+export function LandingHero({ countries }: Readonly<{ countries: BusinessCountryName[] }>) {
   const t = useTranslations("site.hero");
-  const isLaunched = isProductHuntLaunched();
-  const isLaunchDay = isProductHuntLaunchDay();
-  const productHuntLabel = isLaunchDay ? t("productHuntLive") : isLaunched ? t("productHuntFeatured") : t("productHuntSoon");
   return (
     <section className="overflow-hidden bg-header text-header-foreground">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pt-10 pb-14 sm:px-6 md:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pb-20">
@@ -91,33 +83,6 @@ export function LandingHero({
               <IconArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </a>
           </div>
-          <a
-            href={PRODUCT_HUNT.postUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={
-              isLaunched && productHuntVotes !== null
-                ? `${productHuntLabel} · ${t("productHuntVotes", { count: productHuntVotes })}`
-                : productHuntLabel
-            }
-            className="group inline-flex items-center gap-3"
-          >
-            {isLaunchDay && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 font-bold text-white text-xs uppercase tracking-wider motion-safe:animate-pulse">
-                <span aria-hidden className="size-2 rounded-full bg-white" />
-                {t("productHuntLiveShort")}
-              </span>
-            )}
-            {isLaunched ? (
-              <ProductHuntBadge live={isLaunchDay} votes={productHuntVotes} />
-            ) : (
-              <span className="group inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm shadow-soft">
-                <ProductHuntLogo className="size-5" />
-                <span className="font-medium text-brand-lime-foreground">{t("productHuntSoon")}</span>
-                <IconArrowRight className="size-4 text-brand-lime-foreground transition-transform group-hover:translate-x-0.5" />
-              </span>
-            )}
-          </a>
         </div>
 
         <div className="min-w-0 text-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:delay-150 motion-safe:duration-700 motion-safe:fill-mode-both">

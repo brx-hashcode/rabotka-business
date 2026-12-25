@@ -166,15 +166,7 @@
     "text": "Le logiciel de recrutement des PME en Afrique : vos offres diffusées, <mark>chaque CV lu et classé</mark>, vos entretiens en visio et leur compte rendu.",
     "publishedOn": "Publiées sur",
     "careersPage": "Votre page carrières",
-    "countries": "{count} pays d'Afrique",
-    "productHuntSoon": "Bientôt sur Product Hunt",
-    "productHuntFeatured": "À la une sur Product Hunt",
-    "productHuntLive": "En direct sur Product Hunt — votez aujourd'hui",
-    "productHuntLiveShort": "En direct",
-    "productHuntEyebrowLive": "En direct sur",
-    "productHuntEyebrowFeatured": "À la une sur",
-    "productHuntUpvote": "Voter",
-    "productHuntVotes": "{count, plural, one {# vote} other {# votes}}"
+    "countries": "{count} pays d'Afrique"
   },
   "buttons": {
     "demo": "Demander une démo",

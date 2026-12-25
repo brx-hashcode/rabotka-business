@@ -115,12 +115,22 @@ const SOCIALS: Record<SocialNetwork, { label: string; icon: Icon }> = {
   whatsapp: { label: "WhatsApp", icon: IconBrandWhatsapp },
 };
 
-/** Every link once; the demo block above every page asks for the demo. */
+/** Features named in the footer; the others are one click away, on /features. */
+const MAX_FEATURES = 5;
+
+/** The demo block above every page asks for the demo. */
 function useFooterColumns(): { title: string; links: NavLink[] }[] {
   const t = useTranslations("site.footer");
+  const header = useTranslations("site.header");
   const copy = useSiteCopy();
   return [
-    { title: t("features"), links: solutionLinks(copy) },
+    {
+      title: t("features"),
+      links: [
+        ...solutionLinks(copy).slice(0, MAX_FEATURES),
+        { href: "/features", label: header("allFeatures") },
+      ],
+    },
     { title: t("solutions"), links: solutionPageLinks(copy) },
     { title: t("resources"), links: resourceLinks(copy) },
     { title: t("company"), links: companyLinks(copy) },
