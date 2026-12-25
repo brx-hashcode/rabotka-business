@@ -73,7 +73,7 @@
     "alsoApplied": "A déjà postulé à :",
     "alsoAppliedHint": "Même e-mail ou même numéro sur une autre de vos offres. Rien n'est fusionné : chaque candidature reste à part.",
     "knockedOut": "Ne remplit pas un critère éliminatoire",
-    "analyse": "Analyser le CV",
+    "analyse": "Analyser avec l'IA",
     "ask": "Interroger le CV",
     "refuse": "Refuser",
     "retain": "Retenir",
@@ -82,7 +82,7 @@
     "no": "Non",
     "cvGone": "Ce CV n'est plus disponible.",
     "analyseTitle": "Analyser le CV de {name} ?",
-    "analyseText": "Son CV est lu et noté pour cette offre. Cela utilise 1 CV inclus de votre formule.",
+    "analyseText": "Son CV est lu et noté par l'IA pour cette offre. Cela utilise 1 CV inclus de votre formule.",
     "analyseConfirm": "Analyser",
     "retainTitle": "Retenir {name} ?",
     "retainText": "La personne est prévenue par e-mail, et compte dans vos postes pourvus.",
@@ -115,6 +115,22 @@
     "cvRemoved": "CV supprimé",
     "cvRemovedByTeam": "CV supprimé par votre équipe",
     "points": "{points}/{max} pts",
+    "basicCv": {
+      "tag": "Non analysé par l'IA",
+      "note": "Score calculé sans IA, d'après les mots trouvés dans le CV : à vérifier en lisant le CV, ou en l'analysant avec l'IA.",
+      "unreadable": "CV en photo ou scanné : seule l'analyse par l'IA peut le lire.",
+      "why": "Voir le détail",
+      "found": "Trouvé dans le CV",
+      "missing": "Non trouvé dans le CV",
+      "years": "Expérience : {found} sur {asked} ans demandés",
+      "mark": {
+        "trade": "Métier",
+        "skills": "Compétences demandées",
+        "keywords": "Mots de l'offre",
+        "experience": "Années d'expérience",
+        "location": "Ville"
+      }
+    },
     "answersScore": "Score des réponses",
     "rulesScore": "Score Rabotka",
     "cvTestScore": "CV + test",
@@ -980,7 +996,7 @@
   },
   "referrals": {
     "title": "Liens de cooptation",
-    "text": "Chaque collègue partage l'offre avec son propre lien : les candidatures qu'il amène portent son nom. Il n'a pas besoin de compte.",
+    "text": "Chaque collègue partage l'offre avec son propre lien : les candidatures qu'il amène portent son nom.",
     "namePlaceholder": "Nom du collègue",
     "nameFirst": "Indiquez d'abord son nom.",
     "add": "Ajouter",
@@ -1052,7 +1068,7 @@
     "hiring": "{company} recrute !",
     "weHire": "Nous recrutons !",
     "documents": "Dossier de candidature :",
-    "apply": "Fiche de poste et candidature en ligne, sans créer de compte : {url}",
+    "apply": "Fiche de poste et candidature en ligne : {url}",
     "share": "N'hésitez pas à partager cette offre autour de vous.",
     "tags": [
       "Recrutement",

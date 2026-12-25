@@ -52,7 +52,7 @@
       "title": "Des entretiens menés et suivis au même endroit",
       "text": "Proposez un ou plusieurs créneaux : le candidat choisit depuis l'e-mail qu'il reçoit. Le jour venu, la visio s'ouvre dans Rabotka, vos notes à côté, et le compte rendu est prêt à partager.",
       "points": [
-        "La visio dans Rabotka : le candidat la rejoint par un lien, sans compte",
+        "La visio dans Rabotka : le candidat la rejoint par un lien",
         "Invitez un collègue ou un responsable dans l'appel",
         "L'entretien transcrit automatiquement, le compte rendu rédigé par IA",
         "Vos entretiens dans Google Agenda, Outlook ou Apple Calendrier, mis à jour seuls"
@@ -281,7 +281,7 @@
     },
     {
       "q": "Comment se passe un entretien en visio ?",
-      "a": "Au moment de proposer l'entretien, créez un lien de visio : l'appel a lieu dans Rabotka, sans application à installer. Le candidat le rejoint depuis son invitation, sur ordinateur ou sur téléphone, sans compte. Vous pouvez inviter un collègue ou un responsable : il reçoit son propre lien par e-mail et entre sous son nom. Vous pouvez aussi coller un lien Meet ou Zoom si vous préférez."
+      "a": "Au moment de proposer l'entretien, créez un lien de visio : l'appel a lieu dans Rabotka, sans application à installer. Le candidat le rejoint depuis son invitation, sur ordinateur ou sur téléphone. Vous pouvez inviter un collègue ou un responsable : il reçoit son propre lien par e-mail et entre sous son nom. Vous pouvez aussi coller un lien Meet ou Zoom si vous préférez."
     },
     {
       "q": "Qu'est-ce que le compte rendu d'entretien ?",
@@ -481,7 +481,7 @@
       "benefits": [
         {
           "title": "Plusieurs créneaux au choix",
-          "text": "Proposez jusqu'à trois moments : le candidat choisit celui qui lui convient, ou en demande un autre, sans compte ni mot de passe."
+          "text": "Proposez jusqu'à trois moments : le candidat choisit celui qui lui convient, ou en demande un autre."
         },
         {
           "title": "La visio dans Rabotka",
@@ -508,7 +508,7 @@
         {
           "kicker": "Pendant l'entretien",
           "title": "La visio dans Rabotka",
-          "text": "Le jour venu, l'appel s'ouvre dans votre espace, sans application à installer. Le candidat le rejoint par le lien de son invitation, sur ordinateur ou sur téléphone, sans compte.",
+          "text": "Le jour venu, l'appel s'ouvre dans votre espace, sans application à installer. Le candidat le rejoint par le lien de son invitation, sur ordinateur ou sur téléphone.",
           "points": [
             "Un collègue ou un responsable invité, sous son nom",
             "Une page d'attente pour le candidat, avec l'heure d'ouverture",
@@ -817,7 +817,7 @@
         {
           "heading": "Décider à plusieurs",
           "paragraphs": [
-            "Invitez le responsable du poste dans l'appel : il entre par son propre lien, sans compte. Après l'entretien, Rabotka rédige le compte rendu à partir de vos notes ; relisez-le et envoyez-le à l'équipe. Chaque membre donne son avis (Oui, Peut-être, Non) : la décision se prend sur des éléments partagés, et le candidat retenu reçoit son contrat dans la foulée."
+            "Invitez le responsable du poste dans l'appel : il entre par son propre lien. Après l'entretien, Rabotka rédige le compte rendu à partir de vos notes ; relisez-le et envoyez-le à l'équipe. Chaque membre donne son avis (Oui, Peut-être, Non) : la décision se prend sur des éléments partagés, et le candidat retenu reçoit son contrat dans la foulée."
           ]
         }
       ]
@@ -1120,7 +1120,7 @@
         },
         {
           "q": "Faut-il installer quelque chose ?",
-          "a": "Non. Rabotka Business fonctionne dans le navigateur, sur ordinateur comme sur téléphone. Les entretiens en visio ont lieu dans Rabotka : le candidat les rejoint par un lien, sans compte ni application à installer."
+          "a": "Non. Rabotka Business fonctionne dans le navigateur, sur ordinateur comme sur téléphone. Les entretiens en visio ont lieu dans Rabotka : le candidat les rejoint par un lien, sans application à installer."
         },
         {
           "q": "Combien coûte Rabotka Business ?",
@@ -1156,7 +1156,7 @@
         },
         {
           "title": "Des entretiens sans déplacement",
-          "text": "La visio a lieu dans Rabotka : le candidat la rejoint par un lien depuis son téléphone, sans compte ni application. Le compte rendu est rédigé pour vous."
+          "text": "La visio a lieu dans Rabotka : le candidat la rejoint par un lien depuis son téléphone, sans application. Le compte rendu est rédigé pour vous."
         },
         {
           "title": "La confiance des deux côtés",

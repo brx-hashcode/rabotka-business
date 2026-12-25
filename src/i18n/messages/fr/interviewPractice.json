@@ -138,7 +138,7 @@
   },
   "pay": {
     "title": "Une nouvelle séance",
-    "text": "Payez par mobile money, sans compte : vous validez le paiement sur votre téléphone.",
+    "text": "Payez par mobile money et validez le paiement sur votre téléphone.",
     "total": "À payer",
     "pay": "Payer {amount}",
     "prepareFailed": "Le paiement n'a pas pu être préparé. Réessayez.",

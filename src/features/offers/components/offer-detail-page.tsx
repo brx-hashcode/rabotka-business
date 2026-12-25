@@ -134,7 +134,7 @@ import { PublishedShareCard } from "./published-share-card";
 import { ShareOfferMenu } from "./share-offer-menu";
 import { Checkbox } from "#/components/ui/checkbox";
 import { AnalysingChip, CRITERIA, CvBlockedNote, ScoreRing, VerdictChip } from "#/features/cv-screening/components/cv-bits";
-import { isAnalysing } from "#/features/applications/analysing";
+import { isAnalysing, isScoring } from "#/features/applications/analysing";
 import { scheduledIso } from "./offer-form";
 import { OfferTestSheet } from "#/features/offers/components/offer-test-card";
 import { getOfferTest, offerTestKey } from "#/lib/api/practical-test-controller";
@@ -181,7 +181,7 @@ export function OfferDetailPage({ id }: Readonly<{ id: string }>) {
     queryKey: [...externalApplicationsKey, id],
     queryFn: () => listExternalApplications(id),
     // A CV being read gets its score in a few seconds.
-    refetchInterval: (q) => (q.state.data?.some(isAnalysing) ? pollEvery(4000, 20_000) : false),
+    refetchInterval: (q) => (q.state.data?.some(isScoring) ? pollEvery(4000, 20_000) : false),
   });
   const outsiders = (external.data ?? []).filter((a) => a.offer.id === id);
   // The candidate's side moves on its own (paying their part of an unlock): keep up.

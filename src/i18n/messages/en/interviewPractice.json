@@ -138,7 +138,7 @@
   },
   "pay": {
     "title": "A new session",
-    "text": "Pay by mobile money, no account needed: you approve the payment on your phone.",
+    "text": "Pay by mobile money and approve the payment on your phone.",
     "total": "To pay",
     "pay": "Pay {amount}",
     "prepareFailed": "The payment could not be prepared. Try again.",

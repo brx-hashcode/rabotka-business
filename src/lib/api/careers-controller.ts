@@ -125,7 +125,11 @@ export type ExternalApplication = {
    * Score Rabotka. `scoreKind` says which; null when nothing is scored.
    */
   score?: number | null;
-  scoreKind?: "CV_TEST" | "CV" | "RULES" | "ANSWERS" | null;
+  scoreKind?: "CV_TEST" | "CV" | "RULES" | "ANSWERS" | "BASIC" | null;
+  /** The CV read without AI, until an analysis: null until read, absent from an older backend. */
+  basicCv?: BasicCv | null;
+  /** That reading comes within a minute. */
+  basicCvPending?: boolean;
   /** « Test pratique »: where it stands; its points once handed in. */
   test?: TestBadge | null;
   /** Where they came from: google, jooble, qr… Null before it was tracked. */
@@ -166,6 +170,18 @@ export type ExternalApplication = {
    * older backend.
    */
   signals?: WritingSignals | null;
+};
+
+/** What a CV's text says about the offer, found without AI. */
+export type BasicCv = {
+  /** False: a photo or a scan, for the AI analysis only. */
+  readable: boolean;
+  marks: { key: "trade" | "skills" | "keywords" | "experience" | "location"; mark: number }[];
+  /** The offer's skills the CV names, and those it does not. */
+  found: { fr: string; en: string }[];
+  missing: { fr: string; en: string }[];
+  /** In months; null when the offer asks for none or the CV shows none. */
+  experience: { found: number; asked: number } | null;
 };
 
 /** Why a text may be an AI's: its own words, and what they show. */
