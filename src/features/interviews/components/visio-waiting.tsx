@@ -21,7 +21,7 @@ const TIPS: { icon: TablerIcon; title: string; text: string }[] = [
   { icon: IconCamera, title: "Caméra et micro", text: "Autorisez-les quand votre navigateur le demande, puis vérifiez l'aperçu avant d'entrer." },
   { icon: IconVolume, title: "Au calme", text: "Installez-vous dans un endroit tranquille et bien éclairé, de face à la lumière." },
   { icon: IconWifi, title: "Une connexion stable", text: "Le Wi-Fi est préférable aux données mobiles ; fermez les autres applications." },
-  { icon: IconBrowser, title: "Votre navigateur", text: "Chrome, Safari ou Edge à jour. Aucune application à installer, aucun compte à créer." },
+  { icon: IconBrowser, title: "Votre navigateur", text: "Chrome, Safari ou Edge à jour. Aucune application à installer." },
   { icon: IconLink, title: "Gardez ce lien", text: "C'est le même pour rejoindre l'entretien : cette page s'ouvrira sur la visio à l'heure dite." },
 ];
 

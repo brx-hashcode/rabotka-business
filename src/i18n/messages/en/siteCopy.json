@@ -52,7 +52,7 @@
       "title": "Interviews run and followed up in one place",
       "text": "Offer one or more time slots: the candidate picks from the email they receive. On the day, the video call opens in Rabotka with your notes beside it, and the report is ready to share.",
       "points": [
-        "Video calls in Rabotka: the candidate joins with a link, no account needed",
+        "Video calls in Rabotka: the candidate joins with a link",
         "Invite a colleague or a manager into the call",
         "The interview transcribed automatically, the report written by AI",
         "Your interviews in Google Calendar, Outlook or Apple Calendar, kept up to date on their own"
@@ -281,7 +281,7 @@
     },
     {
       "q": "How does a video interview work?",
-      "a": "When you offer the interview, create a video link: the call takes place in Rabotka, with nothing to install. The candidate joins from their invitation, on a computer or a phone, without an account. You can invite a colleague or a manager: they get their own link by email and join under their name. You can also paste a Meet or Zoom link if you prefer."
+      "a": "When you offer the interview, create a video link: the call takes place in Rabotka, with nothing to install. The candidate joins from their invitation, on a computer or a phone. You can invite a colleague or a manager: they get their own link by email and join under their name. You can also paste a Meet or Zoom link if you prefer."
     },
     {
       "q": "What is the interview report?",
@@ -481,7 +481,7 @@
       "benefits": [
         {
           "title": "A choice of time slots",
-          "text": "Offer up to three times: the candidate picks the one that suits them, or asks for another, with no account or password."
+          "text": "Offer up to three times: the candidate picks the one that suits them, or asks for another."
         },
         {
           "title": "Video calls in Rabotka",
@@ -508,7 +508,7 @@
         {
           "kicker": "During the interview",
           "title": "Video calls in Rabotka",
-          "text": "On the day, the call opens in your workspace, with nothing to install. The candidate joins with the link in their invitation, on a computer or a phone, without an account.",
+          "text": "On the day, the call opens in your workspace, with nothing to install. The candidate joins with the link in their invitation, on a computer or a phone.",
           "points": [
             "A colleague or a manager invited, under their name",
             "A waiting page for the candidate, with the opening time",
@@ -817,7 +817,7 @@
         {
           "heading": "Decide together",
           "paragraphs": [
-            "Invite the hiring manager into the call: they join with their own link, without an account. After the interview, Rabotka writes the report from your notes; review it and send it to the team. Each member gives their opinion (Yes, Maybe, No): the decision is made on shared facts, and the hired candidate gets their contract right away."
+            "Invite the hiring manager into the call: they join with their own link. After the interview, Rabotka writes the report from your notes; review it and send it to the team. Each member gives their opinion (Yes, Maybe, No): the decision is made on shared facts, and the hired candidate gets their contract right away."
           ]
         }
       ]
@@ -1120,7 +1120,7 @@
         },
         {
           "q": "Do I need to install anything?",
-          "a": "No. Rabotka Business runs in the browser, on a computer or a phone. Video interviews take place in Rabotka: the candidate joins from a link, with no account or app to install."
+          "a": "No. Rabotka Business runs in the browser, on a computer or a phone. Video interviews take place in Rabotka: the candidate joins from a link, with no app to install."
         },
         {
           "q": "How much does Rabotka Business cost?",
@@ -1156,7 +1156,7 @@
         },
         {
           "title": "Interviews without travel",
-          "text": "The video call takes place in Rabotka: the candidate joins from a link on their phone, with no account or app. The report is written for you."
+          "text": "The video call takes place in Rabotka: the candidate joins from a link on their phone, with no app. The report is written for you."
         },
         {
           "title": "Trust on both sides",
