@@ -996,7 +996,7 @@
   },
   "referrals": {
     "title": "Referral links",
-    "text": "Each colleague shares the offer with their own link: the applications they bring carry their name. They don't need an account.",
+    "text": "Each colleague shares the offer with their own link: the applications they bring carry their name.",
     "namePlaceholder": "Colleague's name",
     "nameFirst": "Enter their name first.",
     "add": "Add",
@@ -1068,7 +1068,7 @@
     "hiring": "{company} is hiring!",
     "weHire": "We're hiring!",
     "documents": "Application documents:",
-    "apply": "Full job description and online application, no account needed: {url}",
+    "apply": "Full job description and online application: {url}",
     "share": "Know someone who fits? Please share this post.",
     "tags": [
       "Hiring",

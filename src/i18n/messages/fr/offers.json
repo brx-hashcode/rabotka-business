@@ -996,7 +996,7 @@
   },
   "referrals": {
     "title": "Liens de cooptation",
-    "text": "Chaque collègue partage l'offre avec son propre lien : les candidatures qu'il amène portent son nom. Il n'a pas besoin de compte.",
+    "text": "Chaque collègue partage l'offre avec son propre lien : les candidatures qu'il amène portent son nom.",
     "namePlaceholder": "Nom du collègue",
     "nameFirst": "Indiquez d'abord son nom.",
     "add": "Ajouter",
@@ -1068,7 +1068,7 @@
     "hiring": "{company} recrute !",
     "weHire": "Nous recrutons !",
     "documents": "Dossier de candidature :",
-    "apply": "Fiche de poste et candidature en ligne, sans créer de compte : {url}",
+    "apply": "Fiche de poste et candidature en ligne : {url}",
     "share": "N'hésitez pas à partager cette offre autour de vous.",
     "tags": [
       "Recrutement",

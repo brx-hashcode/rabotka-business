@@ -41,7 +41,7 @@ describe("defaultLinkedinText", () => {
         "Entretien des bureaux et des sanitaires. Horaires du matin, du lundi au vendredi.",
         "📌 Agent d'entretien de bureaux (H/F)\n💼 Mission · 📍 Brazzaville · 💰 1 000 FCFA / heure",
         "📅 Mission le 14 novembre",
-        "👉 Fiche de poste et candidature en ligne, sans créer de compte : https://business.rabotka.work/careers/zuafood/RBT-YWK78?source=linkedin",
+        "👉 Fiche de poste et candidature en ligne : https://business.rabotka.work/careers/zuafood/RBT-YWK78?source=linkedin",
         "🔄 N'hésitez pas à partager cette offre autour de vous.",
         "#Recrutement #Emploi #ZuaFood #Brazzaville #Nettoyage",
       ].join("\n\n"),
