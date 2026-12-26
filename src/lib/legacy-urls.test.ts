@@ -19,6 +19,13 @@ describe("englishPath", () => {
     expect(englishPath("/espace/payer")).toBe("/app/pay");
   });
 
+  it("renames a French page under /app, as e-mails already sent have it", () => {
+    expect(englishPath("/app/abonnement")).toBe("/app/subscription");
+    expect(englishPath("/app/payer/t1")).toBe("/app/pay/t1");
+    expect(englishPath("/app/missions")).toBe("/app/missions");
+    expect(englishPath("/app/jobs/o1")).toBe("/app/jobs/o1");
+  });
+
   it("renames the candidates' pages, keeping slugs and tokens", () => {
     expect(englishPath("/carrieres/akieni")).toBe("/careers/akieni");
     expect(englishPath("/carrieres/akieni/OF-12")).toBe("/careers/akieni/OF-12");
